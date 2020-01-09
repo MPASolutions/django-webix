@@ -1,0 +1,297 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2020-01-09 12:06+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: forms/forms.py:346
+msgid "Upload new image"
+msgstr ""
+
+#: forms/forms.py:394
+msgid "Upload file"
+msgstr ""
+
+#: forms/forms.py:407
+msgid "Upload folder"
+msgstr ""
+
+#: forms/forms.py:412
+msgid "Upload files"
+msgstr ""
+
+#: forms/forms.py:455
+msgid "MultipleChoiceField is available only with PRO webix license"
+msgstr ""
+
+#: forms/forms.py:482 forms/forms.py:513 forms/forms.py:555 forms/forms.py:591
+#: forms/forms.py:599 forms/forms.py:616
+msgid "Click to select"
+msgstr ""
+
+#: forms/forms.py:674
+msgid "Initial value {} for geo field {} is not supported"
+msgstr ""
+
+#: forms/forms.py:681
+msgid "Type of field {} not supported"
+msgstr ""
+
+#: forms/formsets.py:87
+msgid "ManagementForm data is missing or has been tampered with"
+msgstr ""
+
+#: templates/django_webix/generic/delete.js:26
+msgid "The following objects will be deleted"
+msgstr ""
+
+#: templates/django_webix/generic/delete.js:56
+msgid "Confirm cancellation"
+msgstr ""
+
+#: templates/django_webix/generic/list.js:26
+msgid "Filters removal"
+msgstr ""
+
+#: templates/django_webix/generic/list.js:38
+msgid "Geographic filter removal"
+msgstr ""
+
+#: templates/django_webix/generic/list.js:143
+msgid "Double click to edit the element"
+msgstr ""
+
+#: templates/django_webix/generic/list.js:162
+#: templates/django_webix/generic/list.js:163
+msgid "Data"
+msgstr ""
+
+#: templates/django_webix/generic/list.js:172
+msgid "Data export"
+msgstr ""
+
+#: templates/django_webix/include/edit_inline/stacked.js:30
+#: templates/django_webix/include/edit_inline/tabular.js:33
+#: templates/django_webix/include/toolbar_navigation.js:34
+msgid "Add"
+msgstr ""
+
+#: templates/django_webix/include/form_standard.js:72
+msgid "You must fill in all the required fields before you can save this form!"
+msgstr ""
+
+#: templates/django_webix/include/form_standard.js:72
+msgid "Error in the following fields"
+msgstr ""
+
+#: templates/django_webix/include/form_validation.js:11
+msgid "Required field"
+msgstr ""
+
+#: templates/django_webix/include/form_validation.js:23
+msgid "Invalid email"
+msgstr ""
+
+#: templates/django_webix/include/list_failure_related_objects.js:7
+msgid "These objects do not allow the requested operation"
+msgstr ""
+
+#: templates/django_webix/include/list_failure_related_objects.js:24
+msgid "Data type"
+msgstr ""
+
+#: templates/django_webix/include/list_failure_related_objects.js:25
+msgid "Description"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_form.js:17
+msgid "Delete"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_form.js:41
+msgid "Save and continue"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_form.js:63
+msgid "Save and add another"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_form.js:85
+msgid "Save"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_list.js:11
+msgid "of"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_list.js:11
+#: templates/django_webix/include/toolbar_list.js:13
+msgid "elements"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_list.js:52
+msgid "Add new"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_list_actions_buttons.js:20
+#: templates/django_webix/include/toolbar_list_actions_select.js:34
+msgid "No row has been selected"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_list_actions_select.js:13
+msgid "Select an action"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_list_actions_select.js:19
+msgid "Go"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_navigation.js:13
+msgid "Back"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_navigation.js:24
+msgid "Back to list"
+msgstr ""
+
+#: templates/django_webix/include/utils.js:92
+msgid "Yes"
+msgstr ""
+
+#: templates/django_webix/include/utils.js:94
+msgid "No"
+msgstr ""
+
+#: templates/django_webix/include/utils.js:99
+msgid "Default"
+msgstr ""
+
+#: templates/django_webix/include/utils.js:106
+msgid "Show on map"
+msgstr ""
+
+#: templates/django_webix/include/utils.js:112
+msgid "Duplicate element"
+msgstr ""
+
+#: templates/django_webix/include/utils.js:116
+msgid "Remove element"
+msgstr ""
+
+#: templates/django_webix/include/utils.js:120
+msgid "Detail"
+msgstr ""
+
+#: templates/django_webix/include/utils.js:131
+msgid "Image"
+msgstr ""
+
+#: templates/django_webix/include/utils.js:132
+msgid "Close"
+msgstr ""
+
+#: templates/django_webix/include/utils.js:171
+#: templates/django_webix/include/utils.js:199
+msgid "Server error"
+msgstr ""
+
+#: templates/django_webix/include/utils.js:293
+msgid "All"
+msgstr ""
+
+#: views/generic/base.py:114
+msgid "You haven't add permission"
+msgstr ""
+
+#: views/generic/base.py:119
+msgid "You haven't change permission"
+msgstr ""
+
+#: views/generic/base.py:124
+msgid "You haven't delete permission"
+msgstr ""
+
+#: views/generic/base.py:129
+msgid "You haven't view permission"
+msgstr ""
+
+#: views/generic/create_update.py:43
+msgid ""
+"Template style is improperly configured only options are 'standard' or "
+"'tabs' (standard by default)."
+msgstr ""
+
+#: views/generic/create_update.py:80 views/generic/delete.py:63
+msgid ""
+"No URL to redirect to.  Either provide a url or define a get_absolute_url "
+"method on the Model."
+msgstr ""
+
+#: views/generic/create_update.py:228 views/generic/create_update.py:316
+#: views/generic/delete.py:36 views/generic/detail.py:23
+#: views/generic/list.py:245
+msgid "View permission is not allowed"
+msgstr ""
+
+#: views/generic/create_update.py:231
+msgid "Add permission is not allowed"
+msgstr ""
+
+#: views/generic/create_update.py:319
+msgid "Change permission is not allowed"
+msgstr ""
+
+#: views/generic/create_update.py:355
+#, python-format
+msgid "Changed %s."
+msgstr ""
+
+#: views/generic/create_update.py:355
+msgid "and"
+msgstr ""
+
+#: views/generic/delete.py:39
+msgid "Delete permission is not allowed"
+msgstr ""
+
+#: views/generic/delete.py:74
+msgid ""
+"No URL to failure redirect to.  Either provide a url or define a "
+"get_absolute_url method on the Model."
+msgstr ""
+
+#: views/generic/list.py:109
+msgid "ERROR: qsets structure is incorrect"
+msgstr ""
+
+#: views/generic/list.py:124
+msgid "ERROR: geo srid is incorrect"
+msgstr ""
+
+#: views/generic/list.py:139
+msgid "ERROR: geo filter is incorrect"
+msgstr ""
+
+#: views/generic/list.py:157
+msgid ""
+"Actions style is improperly configured only options are 'buttons' or "
+"'select' (select by default)."
+msgstr ""
+
+#: views/generic/list.py:285
+msgid "Generic TemplateListView needs to define data for datatable"
+msgstr ""
