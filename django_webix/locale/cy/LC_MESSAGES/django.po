@@ -1,0 +1,673 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2022-02-17 08:48+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n==1) ? 0 : (n==2) ? 1 : (n != 8 && n != "
+"11) ? 2 : 3;\n"
+
+#: admin_webix/apps.py:12
+msgid "Administration"
+msgstr ""
+
+#: admin_webix/django_admin_utils.py:39 admin_webix/forms.py:162
+msgid "Groups"
+msgstr ""
+
+#: admin_webix/forms.py:28 admin_webix/forms.py:131 admin_webix/forms.py:138
+msgid "Available permissions"
+msgstr ""
+
+#: admin_webix/forms.py:29 admin_webix/forms.py:132 admin_webix/forms.py:139
+msgid "Selected"
+msgstr ""
+
+#: admin_webix/forms.py:55 admin_webix/forms.py:235
+msgid "The two password fields didn’t match."
+msgstr ""
+
+#: admin_webix/forms.py:58 admin_webix/forms.py:239
+msgid "Password"
+msgstr ""
+
+#: admin_webix/forms.py:64
+msgid "Password confirmation"
+msgstr ""
+
+#: admin_webix/forms.py:67 admin_webix/forms.py:248
+msgid "Enter the same password as before, for verification."
+msgstr ""
+
+#: admin_webix/forms.py:159
+msgid "Private data"
+msgstr ""
+
+#: admin_webix/forms.py:160
+msgid "Private informations"
+msgstr ""
+
+#: admin_webix/forms.py:161
+msgid "Permissions"
+msgstr ""
+
+#: admin_webix/forms.py:181
+msgid "Change password"
+msgstr ""
+
+#: admin_webix/forms.py:245
+msgid "Password (again)"
+msgstr ""
+
+#: admin_webix/models.py:18
+msgid "Node name"
+msgstr ""
+
+#: admin_webix/models.py:19
+msgid "Icon"
+msgstr ""
+
+#: admin_webix/models.py:20
+msgid "Web link"
+msgstr ""
+
+#: admin_webix/models.py:21
+msgid "Enabled"
+msgstr ""
+
+#: admin_webix/models.py:22
+msgid "Active for all"
+msgstr ""
+
+#: admin_webix/models.py:23
+msgid "Model"
+msgstr ""
+
+#: admin_webix/models.py:24
+msgid "Enabled groups"
+msgstr ""
+
+#: admin_webix/models.py:25
+msgid "Prefix"
+msgstr ""
+
+#: admin_webix/models.py:27
+msgid "Parent"
+msgstr ""
+
+#: admin_webix/models.py:33 admin_webix/models.py:34
+msgid "Webix Admin Menu"
+msgstr ""
+
+#: admin_webix/options.py:179 templates/django_webix/include/utils.js:178
+#: templates/django_webix/include/utils.js:185
+msgid "Yes"
+msgstr ""
+
+#: admin_webix/options.py:179 templates/django_webix/include/utils.js:180
+#: templates/django_webix/include/utils.js:187
+msgid "No"
+msgstr ""
+
+#: admin_webix/sites.py:38
+msgid "Django webix site admin"
+msgstr ""
+
+#: admin_webix/sites.py:41
+msgid "Django webix administration"
+msgstr ""
+
+#: admin_webix/sites.py:44
+msgid "Site administration"
+msgstr ""
+
+#: admin_webix/sites.py:661
+#, python-format
+msgid ""
+"Please enter the correct %(username)s and password for a staff account. Note "
+"that both fields may be case-sensitive."
+msgstr ""
+
+#: admin_webix/sites.py:678
+msgid "Log in"
+msgstr ""
+
+#: admin_webix/templates/admin_webix/account/password_change.js:15
+msgid "Cambio password utente"
+msgstr ""
+
+#: admin_webix/templates/admin_webix/account/password_change.js:43
+msgid "Password attuale"
+msgstr ""
+
+#: admin_webix/templates/admin_webix/account/password_change.js:52
+msgid "Nuova password"
+msgstr ""
+
+#: admin_webix/templates/admin_webix/account/password_change.js:61
+msgid "Conferma password"
+msgstr ""
+
+#: admin_webix/templates/admin_webix/account/password_change.js:70
+msgid "Conferma"
+msgstr ""
+
+#: admin_webix/templates/admin_webix/account/password_change_done.js:15
+msgid "Password cambiata correttamente"
+msgstr ""
+
+#: admin_webix/templates/admin_webix/account/password_reset_email.html:2
+#: auth_webix/templates/auth_webix/password_reset/password_reset_email.html:2
+#, python-format
+msgid ""
+"You're receiving this email because you requested a password reset for your "
+"user account at %(site_name)s."
+msgstr ""
+
+#: admin_webix/templates/admin_webix/account/password_reset_email.html:4
+#: auth_webix/templates/auth_webix/password_reset/password_reset_email.html:4
+msgid "Please go to the following page and choose a new password:"
+msgstr ""
+
+#: admin_webix/templates/admin_webix/account/password_reset_email.html:8
+#: auth_webix/templates/auth_webix/password_reset/password_reset_email.html:8
+msgid "Your username, in case you’ve forgotten:"
+msgstr ""
+
+#: admin_webix/templates/admin_webix/account/password_reset_email.html:10
+#: auth_webix/templates/auth_webix/password_reset/password_reset_email.html:10
+msgid "Thanks for using our site!"
+msgstr ""
+
+#: admin_webix/templates/admin_webix/account/password_reset_email.html:12
+#: auth_webix/templates/auth_webix/password_reset/password_reset_email.html:12
+#, python-format
+msgid "The %(site_name)s team"
+msgstr ""
+
+#: admin_webix/templates/admin_webix/base_site.html:100
+msgid "DATA"
+msgstr ""
+
+#: admin_webix/templates/admin_webix/base_site.html:101
+msgid "WEBGIS"
+msgstr ""
+
+#: admin_webix/templates/admin_webix/include/menu.js:35
+msgid "User"
+msgstr ""
+
+#: admin_webix/templates/admin_webix/include/menu.js:40
+msgid "Profile"
+msgstr ""
+
+#: admin_webix/templates/admin_webix/include/menu.js:47
+msgid "Password change"
+msgstr ""
+
+#: admin_webix/templates/admin_webix/include/menu.js:54
+msgid "Password reset"
+msgstr ""
+
+#: admin_webix/templates/admin_webix/include/menu.js:62
+msgid "2 factor authentication"
+msgstr ""
+
+#: admin_webix/templates/admin_webix/include/menu.js:76
+msgid "Manage users"
+msgstr ""
+
+#: admin_webix/templates/admin_webix/include/menu.js:81
+msgid "Users"
+msgstr ""
+
+#: admin_webix/templates/admin_webix/logged_out.html:58
+msgid "Log in again"
+msgstr ""
+
+#: auth_webix/forms.py:14
+msgid "Username"
+msgstr ""
+
+#: auth_webix/forms.py:42
+msgid "Enter your username"
+msgstr ""
+
+#: forms/forms.py:401
+msgid "Upload new image"
+msgstr ""
+
+#: forms/forms.py:471 forms/forms.py:573
+msgid "Deleted"
+msgstr ""
+
+#: forms/forms.py:502
+msgid "Upload file"
+msgstr ""
+
+#: forms/forms.py:515
+msgid "Upload folder"
+msgstr ""
+
+#: forms/forms.py:520
+msgid "Upload files"
+msgstr ""
+
+#: forms/forms.py:599
+msgid "MultipleChoiceField is available only with PRO webix license"
+msgstr ""
+
+#: forms/forms.py:631 forms/forms.py:655 forms/forms.py:703 forms/forms.py:733
+#: forms/forms.py:742 forms/forms.py:756 forms/forms.py:803
+msgid "Click to select"
+msgstr ""
+
+#: forms/forms.py:842
+msgid "Initial value {} for geo field {} is not supported"
+msgstr ""
+
+#: forms/forms.py:881
+msgid "Edit"
+msgstr ""
+
+#: forms/forms.py:911
+msgid "Type of field {} not supported"
+msgstr ""
+
+#: forms/formsets.py:89
+msgid "ManagementForm data is missing or has been tampered with"
+msgstr ""
+
+#: templates/django_webix/generic/delete.js:26
+msgid "The following objects will be deleted"
+msgstr ""
+
+#: templates/django_webix/generic/delete.js:57
+msgid "Confirm cancellation"
+msgstr ""
+
+#: templates/django_webix/generic/delete.js:63
+msgid "Delete confirmation"
+msgstr ""
+
+#: templates/django_webix/generic/delete.js:64
+msgid "Warning! All linked objects will also be deleted."
+msgstr ""
+
+#: templates/django_webix/generic/form.js:26
+msgid "Send"
+msgstr ""
+
+#: templates/django_webix/generic/list.js:44
+msgid "Extra filters removal"
+msgstr ""
+
+#: templates/django_webix/generic/list.js:61
+msgid "Geographic filter removal"
+msgstr ""
+
+#: templates/django_webix/generic/list.js:79
+msgid "Advanced filter"
+msgstr ""
+
+#: templates/django_webix/generic/list.js:142
+#: templates/django_webix/include/actions_list.js:8
+#: templates/django_webix/include/toolbar_navigation.js:43
+msgid "Go to map"
+msgstr ""
+
+#: templates/django_webix/generic/list.js:226
+msgid "Remove filters"
+msgstr ""
+
+#: templates/django_webix/generic/list.js:227
+msgid "Apply filters"
+msgstr ""
+
+#: templates/django_webix/generic/list.js:227
+msgid "Filter"
+msgstr ""
+
+#: templates/django_webix/generic/list.js:408
+msgid "Double click to edit the element"
+msgstr ""
+
+#: templates/django_webix/include/actions_list.js:33
+#: templates/django_webix/include/utils.js:244
+msgid "Close"
+msgstr ""
+
+#: templates/django_webix/include/actions_utils.js:33
+#: templates/django_webix/include/toolbar_list.js:23
+#: templates/django_webix/include/toolbar_list.js:40
+msgid "elements"
+msgstr ""
+
+#: templates/django_webix/include/actions_utils.js:33
+msgid "selected"
+msgstr ""
+
+#: templates/django_webix/include/actions_utils.js:61
+msgid "Action is not executable"
+msgstr ""
+
+#: templates/django_webix/include/actions_utils.js:76
+msgid "Action successful"
+msgstr ""
+
+#: templates/django_webix/include/actions_utils.js:104
+msgid "Something gone wrong"
+msgstr ""
+
+#: templates/django_webix/include/edit_inline/stacked.js:19
+#: templates/django_webix/include/edit_inline/stacked.js:30
+msgid "New Item"
+msgstr ""
+
+#: templates/django_webix/include/edit_inline/stacked.js:51
+#: templates/django_webix/include/edit_inline/tabular.js:50
+#: templates/django_webix/include/toolbar_navigation.js:35
+msgid "Add"
+msgstr ""
+
+#: templates/django_webix/include/form_standard.js:72
+msgid "You must fill in all the required fields before you can save this form!"
+msgstr ""
+
+#: templates/django_webix/include/form_standard.js:72
+msgid "Error in the following fields"
+msgstr ""
+
+#: templates/django_webix/include/form_validation.js:14
+msgid "Required field"
+msgstr ""
+
+#: templates/django_webix/include/form_validation.js:29
+msgid "Invalid email"
+msgstr ""
+
+#: templates/django_webix/include/form_validation.js:70
+msgid "Not integer field"
+msgstr ""
+
+#: templates/django_webix/include/form_validation.js:74
+#: templates/django_webix/include/form_validation.js:115
+msgid "Value less than "
+msgstr ""
+
+#: templates/django_webix/include/form_validation.js:78
+#: templates/django_webix/include/form_validation.js:119
+msgid "Value greater than "
+msgstr ""
+
+#: templates/django_webix/include/form_validation.js:111
+msgid "Not decimal field"
+msgstr ""
+
+#: templates/django_webix/include/form_validation.js:140
+msgid "String shorter than "
+msgstr ""
+
+#: templates/django_webix/include/form_validation.js:144
+msgid "String longer than "
+msgstr ""
+
+#: templates/django_webix/include/list_failure_add_missing_objects.js:6
+msgid "Missing data to add item"
+msgstr ""
+
+#: templates/django_webix/include/list_failure_related_objects.js:6
+msgid "These objects do not allow the requested operation"
+msgstr ""
+
+#: templates/django_webix/include/list_failure_related_objects.js:23
+msgid "Data type"
+msgstr ""
+
+#: templates/django_webix/include/list_failure_related_objects.js:24
+msgid "Description"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_form.js:18
+#: views/generic/actions.py:18
+msgid "Delete"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_form.js:43
+msgid "Save and continue"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_form.js:70
+msgid "Save and add another"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_form.js:97
+msgid "Save"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_list.js:23
+msgid "of"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_list.js:27
+msgid "Select all"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_list.js:29
+#: templates/django_webix/include/toolbar_list.js:35
+#: templates/django_webix/include/utils.js:542
+msgid "All"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_list.js:29
+#: templates/django_webix/include/toolbar_list.js:35
+msgid "elements selected"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_list.js:30
+msgid "Cancel selection"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_list.js:106
+msgid "No row has been selected"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_list.js:150
+msgid "Add new"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_list_actions_select.js:14
+msgid "Select an action"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_list_actions_select.js:20
+#: views/generic/decorators.py:16 views/generic/list.py:375
+msgid "Go"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_navigation.js:13
+msgid "Back"
+msgstr ""
+
+#: templates/django_webix/include/toolbar_navigation.js:24
+msgid "Back to list"
+msgstr ""
+
+#: templates/django_webix/include/utils.js:199
+msgid "Default"
+msgstr ""
+
+#: templates/django_webix/include/utils.js:206
+msgid "Show on map"
+msgstr ""
+
+#: templates/django_webix/include/utils.js:212
+msgid "Duplicate element"
+msgstr ""
+
+#: templates/django_webix/include/utils.js:216
+msgid "Remove element"
+msgstr ""
+
+#: templates/django_webix/include/utils.js:220
+msgid "Detail"
+msgstr ""
+
+#: templates/django_webix/include/utils.js:241
+msgid "Image"
+msgstr ""
+
+#: templates/django_webix/include/utils.js:321
+#: templates/django_webix/include/utils.js:379
+msgid "Server error"
+msgstr ""
+
+#: templates/django_webix/include/utils.js:576
+msgid "Click and change"
+msgstr ""
+
+#: templates/django_webix/include/utils.js:578
+msgid "Locked data"
+msgstr ""
+
+#: templates/django_webix/redirect_to_login.js:2
+msgid "User is not authenticated"
+msgstr ""
+
+#: templates/django_webix/redirect_to_login.js:5
+msgid "You are no longer authenticated, please login again."
+msgstr ""
+
+#: views/generic/actions.py:26
+#, python-brace-format
+msgid "{count_delete_instances} elements have been deleted"
+msgstr ""
+
+#: views/generic/actions.py:34
+msgid "Download all attachments"
+msgstr ""
+
+#: views/generic/base.py:111
+msgid "You haven't add permission"
+msgstr ""
+
+#: views/generic/base.py:116
+msgid "You haven't change permission"
+msgstr ""
+
+#: views/generic/base.py:121
+msgid "You haven't delete permission"
+msgstr ""
+
+#: views/generic/base.py:126
+msgid "You haven't view permission"
+msgstr ""
+
+#: views/generic/create_update.py:70
+msgid ""
+"Template style is improperly configured only options are 'standard' or "
+"'tabs' (standard by default)."
+msgstr ""
+
+#: views/generic/create_update.py:107 views/generic/delete.py:72
+msgid ""
+"No URL to redirect to.  Either provide a url or define a get_absolute_url "
+"method on the Model."
+msgstr ""
+
+#: views/generic/create_update.py:321 views/generic/create_update.py:402
+#: views/generic/delete.py:42 views/generic/detail.py:21
+#: views/generic/list.py:523
+msgid "View permission is not allowed"
+msgstr ""
+
+#: views/generic/create_update.py:324
+msgid "Add permission is not allowed"
+msgstr ""
+
+#: views/generic/create_update.py:405
+msgid "Change permission is not allowed"
+msgstr ""
+
+#: views/generic/create_update.py:461
+#, python-format
+msgid "Changed %s."
+msgstr ""
+
+#: views/generic/create_update.py:461
+msgid "and"
+msgstr ""
+
+#: views/generic/decorators.py:14 views/generic/list.py:373
+msgid "Fill in the form"
+msgstr ""
+
+#: views/generic/decorators.py:15 views/generic/list.py:374
+msgid "Are you sure you want to proceed with this action?"
+msgstr ""
+
+#: views/generic/decorators.py:17 views/generic/list.py:376
+msgid "Proceed"
+msgstr ""
+
+#: views/generic/decorators.py:18 views/generic/list.py:377
+msgid "Undo"
+msgstr ""
+
+#: views/generic/delete.py:45
+msgid "Delete permission is not allowed"
+msgstr ""
+
+#: views/generic/delete.py:83
+msgid ""
+"No URL to failure redirect to.  Either provide a url or define a "
+"get_absolute_url method on the Model."
+msgstr ""
+
+#: views/generic/list.py:270
+msgid "Paginate count is not integer"
+msgstr ""
+
+#: views/generic/list.py:279
+msgid "Paginate start is not integer"
+msgstr ""
+
+#: views/generic/list.py:410
+msgid ""
+"Actions style is improperly configured only options are 'buttons' or "
+"'select' (select by default)."
+msgstr ""
+
+#: views/generic/list.py:483
+msgid ""
+"Json response is available only if get_queryset() return a queryset and not "
+"a list"
+msgstr ""
+
+#: views/generic/list.py:502
+msgid "This action is not registered"
+msgstr ""
+
+#: views/generic/list.py:508
+msgid "Permission denied: {}"
+msgstr ""
+
+#: views/generic/list.py:510
+msgid "This permission is not registered on this class"
+msgstr ""
+
+#: views/generic/list.py:579
+msgid "Generic TemplateListView needs to define data for datatable"
+msgstr ""
