@@ -1,4 +1,3 @@
-
 from django.core.exceptions import ValidationError
 from django.forms import BaseInlineFormSet
 from django.forms.fields import IntegerField
@@ -27,11 +26,13 @@ class WebixManagementForm(WebixForm):
         # code. The POST value of them returned from the client is not checked.
         self.base_fields[MIN_NUM_FORM_COUNT] = IntegerField(required=False, widget=HiddenInput)
         self.base_fields[MAX_NUM_FORM_COUNT] = IntegerField(required=False, widget=HiddenInput)
-        super(WebixManagementForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
 
 class BaseWebixInlineFormSet(BaseInlineFormSet):
+
     def __init__(self, **kwargs):
+        self.parent_model = kwargs.pop('parent_model', None)
         self.request = kwargs.pop('request', None)
         self.container_id = kwargs.pop('container_id', None)
         self.auto_position = kwargs.pop('auto_position', True)
@@ -39,11 +40,12 @@ class BaseWebixInlineFormSet(BaseInlineFormSet):
         self.has_change_permission = kwargs.pop('has_change_permission', None)
         self.has_delete_permission = kwargs.pop('has_delete_permission', None)
         self.name = kwargs.pop('name', None)
-        super(BaseWebixInlineFormSet, self).__init__(**kwargs)
+        super().__init__(**kwargs)
 
     def get_form_kwargs(self, index):
-        _form_kwargs = super(BaseWebixInlineFormSet, self).get_form_kwargs(index)
+        _form_kwargs = super().get_form_kwargs(index)
         _form_kwargs.update({
+            'parent_model': self.parent_model,
             'request': self.request,
             'inline_id': index,
             'has_add_permission': self.has_add_permission,
@@ -104,14 +106,14 @@ class BaseWebixInlineFormSet(BaseInlineFormSet):
         if self.container_id is not None:
             return self.container_id
         else:
-            return self.webix_id() + '-container' # default
+            return self.webix_id() + '-container'  # default
 
 
 class WebixInlineFormSet(InlineFormSetFactory):
     template_name = None
 
     def __init__(self, parent_model, request, instance, view_kwargs=None, view=None, initial=None):
-        super(WebixInlineFormSet, self).__init__(parent_model, request, instance, view_kwargs, view)
+        super().__init__(parent_model, request, instance, view_kwargs, view)
 
         # Set initial (for copy purpouse)
         if initial is not None:
@@ -140,8 +142,9 @@ class WebixInlineFormSet(InlineFormSetFactory):
                 self.formset_kwargs['queryset'] = self.inline_model.objects.all()
 
     def get_formset_kwargs(self):
-        _formset_kwargs = super(WebixInlineFormSet, self).get_formset_kwargs()
+        _formset_kwargs = super().get_formset_kwargs()
         _formset_kwargs.update({
+            'parent_model': self.model,
             'has_add_permission': self.has_add_permission(),
             'has_delete_permission': self.has_delete_permission(),
             'has_change_permission': self.has_change_permission(),
@@ -155,7 +158,7 @@ class WebixInlineFormSet(InlineFormSetFactory):
 
     def get_factory_kwargs(self):
 
-        _factory_kwargs = super(WebixInlineFormSet, self).get_factory_kwargs()
+        _factory_kwargs = super().get_factory_kwargs()
         if self.has_add_permission():
             extra_forms = _factory_kwargs.get('extra', 3)
             min_num_forms = _factory_kwargs.get('min_num', 0)
@@ -189,7 +192,7 @@ class WebixStackedInlineFormSet(WebixInlineFormSet):
     style = 'stacked'
 
     def __init__(self, parent_model, request, instance, view_kwargs=None, view=None, initial=None):
-        super(WebixStackedInlineFormSet, self).__init__(parent_model, request, instance, view_kwargs, view, initial)
+        super().__init__(parent_model, request, instance, view_kwargs, view, initial)
         self.form_class = type(str('WebixStackedModelForm'), (self.form_class,), {'style': self.style})
 
 
@@ -198,5 +201,5 @@ class WebixTabularInlineFormSet(WebixInlineFormSet):
     style = 'tabular'
 
     def __init__(self, parent_model, request, instance, view_kwargs=None, view=None, initial=None):
-        super(WebixTabularInlineFormSet, self).__init__(parent_model, request, instance, view_kwargs, view, initial)
+        super().__init__(parent_model, request, instance, view_kwargs, view, initial)
         self.form_class = type(str('WebixTabularModelForm'), (self.form_class,), {'style': self.style})
