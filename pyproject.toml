@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "django-webix"
-version = "25.7.0"
+dynamic = ["version"]
 description = ""
 authors = [
     {name = "MPA Solutions soc coop, Enogis srl", email = "info@mpasol.it"},
@@ -68,6 +68,7 @@ exclude = ["tests*", "docs*"]
 namespaces = false
 
 [tool.setuptools.dynamic]
+version = {attr = "django_webix.__init__.__version__"}
 readme = {file = ["README.md"], content-type = "text/markdown"}
 
 [tool.isort]
