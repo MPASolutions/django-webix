@@ -27,3 +27,12 @@ Admin Sites
     :members:
 .. autoclass:: django_webix.contrib.admin.sites.DefaultAdminWebixSite
     :members:
+
+Admin Models
+------------
+.. autoclass:: django_webix.contrib.admin.models.WebixAdminMenuAbstract
+    :members:
+.. autoclass:: django_webix.contrib.admin.models.WebixAdminMenu
+    :members:
+.. autoclass:: django_webix.contrib.admin.models.WebixAdminMenuLanguage
+    :members:
