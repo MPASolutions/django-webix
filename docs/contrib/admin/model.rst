@@ -1,567 +1,619 @@
-Admin Model
-===========
+ModelWebixAdmin
+===============
 
-Example
--------
+``ModelWebixAdmin`` is the central class for configuring how a model is displayed and managed
+in the django-webix admin. It is analogous to Django's ``ModelAdmin`` but generates Webix-based
+CRUD views.
 
-Create the files (e.g. <app_name>/dwadmin.py).
-The main idea is that many properties and functions that are on views are moved (with some other patameters) directly
-on admin class.
-Here there is an example of main list of parameters and functions that can be override.
-
-.. code-block:: python
-
-    from <project_name>.dwadmin import site
-    from django_webix.contrib.admin import dwadmin as admin
-
-    @admin.register(ModelName, site=site)
-    class CustomModelWebixAdmin(admin.ModelWebixAdmin):
-        # WEBIX VIEWS (for fully override)
-        create_view = None
-        update_view = None
-        delete_view = None
-        list_view = None
-
-        # JS TEMPLATES
-        add_form_template = None
-        change_form_template = None
-        change_list_template = None
-        delete_template = None
-
-        # CREATE AND UPDATE SETTINGS
-        enable_button_save_continue = True
-        enable_button_save_addanother = True
-        enable_button_save_gotolist = True
-
-        enable_button_save_continue_create = None
-        enable_button_save_addanother_create = None
-        enable_button_save_gotolist_create = None
-
-        enable_button_save_continue_update = None
-        enable_button_save_addanother_update = None
-        enable_button_save_gotolist_update = None
-
-        # DJANGO WEBIX FORM: OPTION 1
-        autocomplete_fields = []
-        readonly_fields = []
-        fields = None
-        exclude = None
-        # DJANGO WEBIX FORM: OPTION 2
-        form = None
-        form_create = None
-        form_update = None
-
-        # INLINES
-        inlines = []
-
-        # FORM STYLE AND RESPONSE
-        template_form_style = None
-        label_width = None
-        errors_on_popup = False
-
-        # LIST SETTINGS
-        ordering = None
-        actions = []
-        list_display = []
-        list_display_header = {}  # NEW OVERRIDE HEADER MODALITY
-        list_editable = []
-
-        enable_json_loading = True
-        paginate_count_default = 100
-        pk_field = None
-        title = None
-        actions_style = None
-        enable_column_copy = True
-        model_copy_fields = None
-        inlines_copy_fields = None
-        enable_column_delete = True
-        enable_row_click = True
-        type_row_click = 'single'
-        enable_actions = True
-        remove_disabled_buttons = False
-
-        def is_enable_row_click(self, request):
-            return self.enable_row_click
-
-        # GIS
-        qxs_layers = []
-
-        # utils
-        def get_prefix(self):
-            return getattr(self, 'prefix', None)
-
-        def get_extra_context(self, view=None, request=None):
-            return {}
-
-        def get_queryset(self, view=None, request=None):
-            return self.model._default_manager.all()
-
-        # permission custom
-
-        only_superuser = False
-
-        def has_add_permission(self, view, request):
-            ...
-        def has_change_permission(self, view, request, obj=None):
-            ...
-        def has_delete_permission(self, view, request, obj=None):
-            ...
-        def has_view_permission(self, view, request, obj=None):
-            ...
-
-        def get_failure_add_related_objects(self, request):
-            return []
-        def get_failure_change_related_objects(self, request):
-            return []
-        def get_failure_delete_related_objects(self, request):
-            return []
-        def get_failure_view_related_objects(self, request):
-            return []
-
-        def get_info_no_add_permission(self, view, has_permission, request):
-            ...
-        def get_info_no_change_permission(self, view, has_permission, request, obj=None):
-            ...
-        def get_info_no_delete_permission(self, view, has_permission, request, obj=None):
-            ...
-        def get_info_no_view_permission(self, view, has_permission, request, obj=None):
-            ...
-
-        def get_model_perms(self, request, view=None):
-            return {
-                'add': self.has_add_permission(view=None, request=request),
-                'change': self.has_change_permission(view=None, request=request),
-                'delete': self.has_delete_permission(view=None, request=request),
-                'view': self.has_view_permission(view=None, request=request),
-            }
-
-        def has_module_permission(self, request):
-            if self.only_superuser:
-                if request.user.is_superuser:
-                    return True
-                return False
-            return super().has_module_permission(request)
+For each registered model, the admin dynamically creates four views:
+``WebixAdminCreateView``, ``WebixAdminUpdateView``, ``WebixAdminDeleteView``, and
+``WebixAdminListView``.
 
 
-        def get_add_view(self): # for completly override
-            ...
-        def get_change_view(self): # for completly override
-            ...
-        def get_delete_view(self): # for completly override
-            ...
-        def get_list_view(self): # for completly override
-            ...
+Class Attributes Reference
+--------------------------
 
-        # URLS
+View Overrides
+~~~~~~~~~~~~~~
 
-        enable_url_list = True
-        enable_url_create = True
-        enable_url_delete = True
-        enable_url_update = True
+Override the entire view class for full control:
 
-        def get_urls(self):
-            _prefix = self.get_prefix()
-            if _prefix not in [None, '']:
-                _prefix += '/'
-            else:
-                _prefix = ''
+.. list-table::
+   :header-rows: 1
+   :widths: 25 15 60
 
-            _urls = []
-            if self.enable_url_list == True:
-                _urls.append(path(_prefix+'', self.get_list_view().as_view(), name=self.get_url_pattern_list()))
-            if self.enable_url_create == True:
-                _urls.append(path(_prefix+'create/', self.get_add_view().as_view(), name=self.get_url_pattern_create()))
-            if self.enable_url_delete == True:
-                _urls.append(path(_prefix+'<int:pk>/delete/', self.get_delete_view().as_view(), name=self.get_url_pattern_delete()))
-            if self.enable_url_update == True:
-                _urls.append(path(_prefix+'<int:pk>/update/', self.get_change_view().as_view(), name=self.get_url_pattern_update()))
-            return _urls
+   * - Attribute
+     - Default
+     - Description
+   * - ``create_view``
+     - ``None``
+     - Custom ``WebixCreateView`` subclass for the add page.
+   * - ``update_view``
+     - ``None``
+     - Custom ``WebixUpdateView`` subclass for the change page.
+   * - ``delete_view``
+     - ``None``
+     - Custom ``WebixDeleteView`` subclass for the delete page.
+   * - ``list_view``
+     - ``None``
+     - Custom ``WebixListView`` subclass for the list page.
 
-        # EXTRA functions
-        # in all these functions is added view as parameter
-        # you can check it with something like this: if issubclass(type(view), WebixCreateView):
-        # if request is not a parameter you can access ot it by view.request NOT self.request
-
-        def dispatch(self, *args, **kwargs)
-            view = kwargs.pop('view')
-            return super(view.__class__).dispatch(*args, **kwargs)
-
-        def get_url_create_kwargs(self, view=None)
-            return super(view.__class__).get_url_create_kwargs()
-
-        def get_url_create(self, view=None)
-            return super(view.__class__).get_url_create()
-
-        def get_url_update(self, view=None, obj=None)
-            return super(view.__class__).get_url_update(obj=obj)
-
-        def get_url_delete(self, view=None, obj=None)
-            return super(view.__class__).get_url_delete(obj=obj)
-
-        def get_url_list(self, view=None)
-            return super(view.__class__).get_url_list()
-
-        def response_valid(self, view=None, success_url=None, **kwargs):
-            return super(view.__class__).response_valid(success_url=success_url, **kwargs)
-
-        def get_container_id(self, view, request):
-
-        def get_form(self, view, form_class):
-
-        def get_form_kwargs(self, view):
-
-        def pre_forms_valid(self, view, form, inlines, **kwargs):
-
-        def post_form_valid(self, view, form, inlines, **kwargs):
-
-        def post_forms_valid(self, view, form, inlines, **kwargs):
-
-        def get_initial(self, view):
-
-        def get_inlines(self, view, object, request):
-
-        def get_actions(self, view):
-
-Custom view
------------
-
-For each model registration there are a 4 views: CreateView, UpdateView, DeleteView and ListView.
-You can define directly a CustomView for each view
-
-.. code-block:: python
-
-        create_view = None
-        update_view = None
-        delete_view = None
-        list_view = None
-
-or access to a super() costructor by get_XXX_view.
-
-.. code-block:: python
-
-        def get_add_view(self):
-        def get_change_view(self):
-        def get_delete_view(self):
-        def get_list_view(self):
 
 Templates
----------
+~~~~~~~~~
 
-For each 4 views is possibile to set custom JS template
+.. list-table::
+   :header-rows: 1
+   :widths: 30 15 55
 
-.. code-block:: python
+   * - Attribute
+     - Default
+     - Description
+   * - ``add_form_template``
+     - ``None``
+     - JavaScript template for the create form.
+   * - ``change_form_template``
+     - ``None``
+     - JavaScript template for the update form.
+   * - ``change_list_template``
+     - ``None``
+     - JavaScript template for the list view.
+   * - ``delete_template``
+     - ``None``
+     - JavaScript template for the delete confirmation.
 
-    add_form_template = None
-    change_form_template = None
-    change_list_template = None
-    delete_template = None
 
-Also you can set specific container to move loading in extra webix template areas.
+Form Configuration
+~~~~~~~~~~~~~~~~~~
 
-.. code-block:: python
+.. list-table::
+   :header-rows: 1
+   :widths: 30 15 55
 
-    def get_container_id(self, view, request):
+   * - Attribute
+     - Default
+     - Description
+   * - ``form``
+     - ``None``
+     - ``WebixModelForm`` class for both create and update views. If ``None``, a form
+       is auto-generated from the model fields.
+   * - ``form_create``
+     - ``None``
+     - Form class used only for the create view. Overrides ``form``.
+   * - ``form_update``
+     - ``None``
+     - Form class used only for the update view. Overrides ``form``.
+   * - ``form_mobile``
+     - ``None``
+     - Form class for mobile devices.
+   * - ``form_create_mobile``
+     - ``None``
+     - Mobile form class for create only.
+   * - ``form_update_mobile``
+     - ``None``
+     - Mobile form class for update only.
+   * - ``autocomplete_fields``
+     - ``[]``
+     - Fields to render as autocomplete widgets (when form is auto-generated).
+   * - ``readonly_fields``
+     - ``[]``
+     - Fields rendered as read-only (when form is auto-generated).
+   * - ``fields``
+     - ``None``
+     - Explicit list of fields to include (when form is auto-generated).
+   * - ``exclude``
+     - ``None``
+     - Fields to exclude (when form is auto-generated).
+   * - ``inlines``
+     - ``[]``
+     - List of inline formset classes (``WebixTabularInlineFormSet`` or
+       ``WebixStackedInlineFormSet``).
 
-Object / Queryset
+Form Style
+^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 15 55
+
+   * - Attribute
+     - Default
+     - Description
+   * - ``template_form_style``
+     - ``None``
+     - Form rendering style. Set to ``'tabs'`` for tabbed layout.
+   * - ``label_width``
+     - ``None``
+     - Label width in pixels for form fields.
+   * - ``suggest_width``
+     - ``None``
+     - Width of autocomplete suggest popups.
+   * - ``label_align``
+     - ``None``
+     - Label alignment (``'left'``, ``'right'``).
+   * - ``errors_on_popup``
+     - ``False``
+     - If ``True``, display validation errors in a modal popup.
+
+
+Save Buttons
+~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 10 50
+
+   * - Attribute
+     - Default
+     - Description
+   * - ``enable_button_save_continue``
+     - ``True``
+     - Show "Save and continue editing" button.
+   * - ``enable_button_save_addanother``
+     - ``True``
+     - Show "Save and add another" button.
+   * - ``enable_button_save_gotolist``
+     - ``True``
+     - Show "Save and go to list" button.
+   * - ``enable_button_save_continue_create``
+     - ``None``
+     - Override for create view only. Falls back to ``enable_button_save_continue``.
+   * - ``enable_button_save_addanother_create``
+     - ``None``
+     - Override for create view only.
+   * - ``enable_button_save_gotolist_create``
+     - ``None``
+     - Override for create view only.
+   * - ``enable_button_save_continue_update``
+     - ``None``
+     - Override for update view only.
+   * - ``enable_button_save_addanother_update``
+     - ``None``
+     - Override for update view only.
+   * - ``enable_button_save_gotolist_update``
+     - ``None``
+     - Override for update view only.
+   * - ``remove_disabled_buttons``
+     - ``False``
+     - If ``True``, disabled buttons are hidden instead of shown greyed out.
+
+
+List Configuration
+~~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 15 55
+
+   * - Attribute
+     - Default
+     - Description
+   * - ``list_display``
+     - ``[]``
+     - Columns to show in the list. Can be field name strings or dicts with
+       ``field_name`` and ``datalist_column`` keys (see examples below).
+   * - ``list_display_header``
+     - ``{}``
+     - Override header configuration for columns defined by field name.
+   * - ``list_display_mobile``
+     - ``None``
+     - Alternative column list for mobile devices.
+   * - ``extra_header``
+     - ``{}``
+     - Simplified header customization dict (see Basic Usage).
+   * - ``list_editable``
+     - ``[]``
+     - Fields editable directly in the list view.
+   * - ``list_editable_mode``
+     - ``None``
+     - Editable list mode configuration.
+   * - ``ordering``
+     - ``None``
+     - Default ordering for the list queryset.
+   * - ``actions``
+     - ``[]``
+     - List of action functions for bulk operations.
+   * - ``actions_style``
+     - ``None``
+     - Visual style for the actions toolbar.
+   * - ``enable_actions``
+     - ``True``
+     - Whether to show the actions toolbar.
+   * - ``enable_json_loading``
+     - ``True``
+     - Enable server-side pagination and filtering (AJAX data loading).
+   * - ``paginate_count_default``
+     - ``100``
+     - Number of rows per page.
+   * - ``pk_field``
+     - ``None``
+     - Override the primary key field name for list data.
+   * - ``title``
+     - ``None``
+     - Custom title for the list view header.
+
+Row and Column Behavior
+^^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 15 55
+
+   * - Attribute
+     - Default
+     - Description
+   * - ``enable_row_click``
+     - ``True``
+     - Whether clicking a row opens the update view.
+   * - ``type_row_click``
+     - ``'single'``
+     - Row click mode: ``'single'`` or ``'double'``.
+   * - ``enable_column_copy``
+     - ``True``
+     - Show a copy button column in the list.
+   * - ``model_copy_fields``
+     - ``None``
+     - Fields to copy when duplicating an object. If ``None``, all fields are copied.
+   * - ``inlines_copy_fields``
+     - ``None``
+     - Inline fields to copy when duplicating.
+   * - ``enable_column_delete``
+     - ``True``
+     - Show a delete button column in the list.
+   * - ``enable_column_webgis``
+     - ``False``
+     - Show a GIS/map column in the list.
+
+
+URL Configuration
+~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 10 60
+
+   * - Attribute
+     - Default
+     - Description
+   * - ``enable_url_list``
+     - ``True``
+     - Register the list view URL.
+   * - ``enable_url_create``
+     - ``True``
+     - Register the create view URL.
+   * - ``enable_url_update``
+     - ``True``
+     - Register the update view URL.
+   * - ``enable_url_delete``
+     - ``True``
+     - Register the delete view URL.
+
+
+Permission Attributes
+~~~~~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 15 60
+
+   * - Attribute
+     - Default
+     - Description
+   * - ``only_superuser``
+     - ``False``
+     - If ``True``, only superusers can access this model's admin views.
+
+
+GIS Attributes
+~~~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 15 60
+
+   * - Attribute
+     - Default
+     - Description
+   * - ``qxs_layers``
+     - ``[]``
+     - GIS layer identifiers for WebGIS/Leaflet map integration.
+
+
+Methods Reference
 -----------------
 
-Each view works on instances. Force queryset is the method that for example based on request can
-guarantee to check if and user can access to data or not.
+Queryset and Data
+~~~~~~~~~~~~~~~~~
 
 .. code-block:: python
 
-    ordering = None
     def get_queryset(self, view=None, request=None):
+        """Override to filter the queryset. The `view` parameter tells you which
+        view type is requesting data (use issubclass to check)."""
         return self.model._default_manager.all()
 
-For ListView you can also override PK key.
-
-.. code-block:: python
-
-    pk_field = None
-
-Dispatch
---------
-
-To not override standard dispatch method, view parameter is injected by kwargs. In this way you can fully managed dispatch of each type of view.
-
-.. code-block:: python
-
-    def dispatch(self, *args, **kwargs)
-    view = kwargs.pop('view')
-    return super(view.__class__).dispatch(*args, **kwargs)
-
-Permissions
------------
-
-Admin area works expecially with database data. There is a fully support for permission management.
-
-.. code-block:: python
-
-    only_superuser = False
-
-    def has_add_permission(self, view, request):
-        ...
-    def has_change_permission(self, view, request, obj=None):
-        ...
-    def has_delete_permission(self, view, request, obj=None):
-        ...
-    def has_view_permission(self, view, request, obj=None):
-        ...
-
-    def get_failure_add_related_objects(self, request):
-        return []
-    def get_failure_change_related_objects(self, request):
-        return []
-    def get_failure_delete_related_objects(self, request):
-        return []
-    def get_failure_view_related_objects(self, request):
-        return []
-
-    def get_info_no_add_permission(self, view, has_permission, request):
-        ...
-    def get_info_no_change_permission(self, view, has_permission, request, obj=None):
-        ...
-    def get_info_no_delete_permission(self, view, has_permission, request, obj=None):
-        ...
-    def get_info_no_view_permission(self, view, has_permission, request, obj=None):
-        ...
-
-    def get_model_perms(self, request):
-        return {
-            'add': self.has_add_permission(view=None, request=request),
-            'change': self.has_change_permission(view=None, request=request),
-            'delete': self.has_delete_permission(view=None, request=request),
-            'view': self.has_view_permission(view=None, request=request),
-        }
-
-    def has_module_permission(self, request):
-        if self.only_superuser:
-            if request.user.is_superuser:
-                return True
-            return False
-        return super().has_module_permission(request)
-
-GIS layer support
------------------
-
-Mpa Solutions soc coop and Enogis srl have their own GIS module.
-In this way is possibile to assign qxs_layers to a ModelAdmin to better interactive support.
-
-.. code-block:: python
-
-    qxs_layers = []
-
-Buttons
--------
-
-In all views there are buttons. If you disable some of then is possibile to remove it by this settings.
-
-.. code-block:: python
-
-    remove_disabled_buttons
-
-Multiple model admin registration
----------------------------------
-
-If if needed multiple Model registration you have to pass to register decorato a specific prefix for each registration.
-
-.. code-block:: python
-
-    prefix
     def get_prefix(self):
+        """Return the registration prefix (for multiple registrations)."""
         return getattr(self, 'prefix', None)
 
-Context view
-------------
-
-It's possibile to set an extra context when is required into a specific or all views.
-
-.. code-block:: python
-
     def get_extra_context(self, view=None, request=None):
+        """Return extra template context for all views."""
         return {}
 
-Buttons save in UpdateView and CreateView
------------------------------------------
-
-Into UpdateView and CreateView is possibile to show/hide each of 3 main save buttons.
+Form and Inlines
+~~~~~~~~~~~~~~~~
 
 .. code-block:: python
 
-        enable_button_save_continue = True
-        enable_button_save_addanother = True
-        enable_button_save_gotolist = True
+    def get_form(self, view, form_class):
+        """Customize the form instance after creation. Use this to modify
+        querysets on form fields based on the request."""
+        pass
 
-        enable_button_save_continue_create = None
-        enable_button_save_addanother_create = None
-        enable_button_save_gotolist_create = None
+    def get_form_kwargs(self, view):
+        """Add extra kwargs passed to the form constructor."""
+        pass
 
-        enable_button_save_continue_update = None
-        enable_button_save_addanother_update = None
-        enable_button_save_gotolist_update = None
+    def get_initial(self, view):
+        """Return initial data for the form."""
+        pass
 
-Form/Inline in UpdateView and CreateView
-----------------------------------------
+    def get_inlines(self, view, object, request):
+        """Return inline formset classes. Use `issubclass(type(view), WebixCreateView)`
+        to vary by view type."""
+        pass
 
-In UpdateView and CreateView is possibile to set custom form.
+    def get_actions(self, view):
+        """Return the actions dict for the list view."""
+        pass
 
-.. code-block:: python
-
-        form = None
-        form_create = None
-        form_update = None
-
-or like standard django admin give all fields and caracteristics.
-
-.. code-block:: python
-
-        autocomplete_fields = []
-        readonly_fields = []
-        fields = None
-        exclude = None
-
-also you can set some inlines:
+**Example - Filter form fields based on session:**
 
 .. code-block:: python
 
-        inlines = []
+    def get_form(self, view, form_class=None):
+        form = super(view.__class__, view).get_form(form_class)
+        company = get_company(view.request)
+        form.fields['department'].queryset = Department.objects.filter(company=company)
+        return form
 
-You can customizate also form with width of label and style of form.
-
-.. code-block:: python
-
-        template_form_style = None
-        label_width = None
-
-When you want block user on errors you can show these into a popup with a read confirm button.
+**Example - Pass session data to form:**
 
 .. code-block:: python
 
-    errors_on_popup = False
-
-In terms of form support for CreateView and UpdateView is possibile override form and inlines creation and data insert.
-
-.. code-block:: python
-
-        def get_form(self, view, form_class):
-
-        def get_form_kwargs(self, view):
-
-        def get_initial(self, view):
-
-        def get_inlines(self, view, object, request):
+    def get_form_kwargs(self, view=None):
+        kwargs = super(view.__class__, view).get_form_kwargs()
+        kwargs.update({
+            'year': view.request.session['year'],
+            'company_id': view.request.session['company_pk'],
+        })
+        return kwargs
 
 
-Valid sequentiality UpdateView and CreateView
----------------------------------------------
+Lifecycle Hooks
+~~~~~~~~~~~~~~~
 
-Some extra function are available for better interact with complete save process.
+These methods are called during the create/update save sequence:
 
 .. code-block:: python
 
-        def pre_forms_valid(self, view, form, inlines, **kwargs):
+    def pre_forms_valid(self, view, form, inlines, **kwargs):
+        """Called BEFORE the form is saved. Use this to set fields on the
+        instance that aren't in the form (e.g., from session data)."""
+        pass
 
-        def post_form_valid(self, view, form, inlines, **kwargs):
+    def post_form_save(self, view, form, inlines, **kwargs):
+        """Called AFTER the main form is saved but BEFORE inlines are saved."""
+        pass
 
-        def post_forms_valid(self, view, form, inlines, **kwargs):
+    def post_forms_valid(self, view, form, inlines, **kwargs):
+        """Called AFTER all forms (main + inlines) are saved."""
+        pass
 
-
-Valid sequentiality DeleteView
-------------------------------
-
-Some extra function are available for better interact with complete delete process.
+**Example - Set fields from session on create:**
 
 .. code-block:: python
 
-    def pre_delete_valid(self, **kwargs):
-        django_webix_view_pre_delete.send(sender=self, instance=self.object)
+    from django_webix.views import WebixCreateView
 
-    def post_delete_valid(self, **kwargs):
-        django_webix_view_post_delete.send(sender=self, instance=self.copied_object)
+    def pre_forms_valid(self, view, form=None, inlines=None, **kwargs):
+        if issubclass(type(view), WebixCreateView):
+            form.instance.year = view.request.session['year']
+            form.instance.company_id = view.request.session['company_pk']
+            form.instance.user_id = view.request.session['user_pk']
+        return super(view.__class__, view).pre_forms_valid(form, inlines, **kwargs)
+
+Delete hooks:
+
+.. code-block:: python
+
+    def pre_delete_valid(self, view, **kwargs):
+        """Called before the object is deleted."""
+        pass
+
+    def post_delete_valid(self, view, **kwargs):
+        """Called after the object is deleted."""
+        pass
 
 
-Response valid for DeleteView, UpdateViev and CreateView
---------------------------------------------------------
+Permission Methods
+~~~~~~~~~~~~~~~~~~
 
-After valid operation is possibile to customize the response.
+.. code-block:: python
+
+    def has_add_permission(self, view, request):
+        """Return True if the user can create objects."""
+
+    def has_change_permission(self, view, request, obj=None):
+        """Return True if the user can edit the object."""
+
+    def has_delete_permission(self, view, request, obj=None):
+        """Return True if the user can delete the object."""
+
+    def has_view_permission(self, view, request, obj=None):
+        """Return True if the user can view the object."""
+
+    def has_module_permission(self, request):
+        """Return True if the model should appear in the admin menu."""
+
+    def get_model_perms(self, request, view=None):
+        """Return a dict of all permissions: {'add': bool, 'change': bool,
+        'delete': bool, 'view': bool}."""
+
+**Example - Conditional delete permission:**
+
+.. code-block:: python
+
+    def has_delete_permission(self, view, request, obj=None):
+        if obj is not None:
+            if obj.is_used():
+                return False
+        if view is not None:
+            return super(view.__class__, view).has_delete_permission(request=request, obj=obj)
+        return False
+
+    def get_info_no_delete_permission(self, view, has_permission, request, obj=None):
+        if obj is not None and obj.is_used():
+            return ['Cannot delete: this item is referenced by other records.']
+        if view is not None:
+            return super(view.__class__, view).get_info_no_delete_permission(
+                has_permission, request, obj=obj
+            )
+        return ['Cannot delete this item.']
+
+Permission info methods return messages displayed to the user when permission is denied:
+
+.. code-block:: python
+
+    def get_info_no_add_permission(self, view, has_permission, request):
+    def get_info_no_change_permission(self, view, has_permission, request, obj=None):
+    def get_info_no_delete_permission(self, view, has_permission, request, obj=None):
+    def get_info_no_view_permission(self, view, has_permission, request, obj=None):
+
+Failure related objects methods return instances that prevent an operation:
+
+.. code-block:: python
+
+    def get_failure_add_related_objects(self, request):
+    def get_failure_change_related_objects(self, request):
+    def get_failure_delete_related_objects(self, request, obj=None):
+    def get_failure_view_related_objects(self, request):
+
+
+URL Methods
+~~~~~~~~~~~
+
+Override to customize URL generation:
+
+.. code-block:: python
+
+    def get_url_create(self, view=None):
+    def get_url_update(self, view=None, obj=None):
+    def get_url_delete(self, view=None, obj=None):
+    def get_url_list(self, view=None):
+    def get_url_create_kwargs(self, view=None):
+
+**Example - Add query parameters to URLs:**
+
+.. code-block:: python
+
+    def get_url_create(self, view):
+        url = super(view.__class__, view).get_url_create()
+        if url is not None and view.persona_id is not None:
+            return url + '?persona_pk={}'.format(view.persona_id)
+        return url
+
+    def get_url_list(self, view):
+        url = super(view.__class__, view).get_url_list()
+        if url is not None and view.persona_id is not None:
+            return url + '?persona_pk={}'.format(view.persona_id)
+        return url
+
+
+View Generation Methods
+~~~~~~~~~~~~~~~~~~~~~~~
+
+These methods generate the actual Django view classes. Override them for deep customization:
+
+.. code-block:: python
+
+    def get_add_view(self):
+        """Return the create view class."""
+
+    def get_change_view(self):
+        """Return the update view class."""
+
+    def get_delete_view(self):
+        """Return the delete view class."""
+
+    def get_list_view(self):
+        """Return the list view class."""
+
+
+Dispatch
+~~~~~~~~
+
+The ``dispatch`` method receives the ``view`` instance via ``kwargs``. Use it to set
+per-request state on the view:
+
+.. code-block:: python
+
+    def dispatch(self, request, *args, **kwargs):
+        view = kwargs.pop('view')
+        # Set custom attributes on the view
+        view.url_name = resolve(request.path_info).url_name
+        pk = request.GET.get('parent_pk')
+        if pk is not None:
+            view.parent = MyModel.objects.filter(pk=pk).first()
+        else:
+            view.parent = None
+        return super(view.__class__, view).dispatch(request, *args, **kwargs)
+
+
+Response and Navigation
+~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: python
 
     def response_valid(self, view=None, success_url=None, **kwargs):
-        return super(view.__class__).response_valid(success_url=success_url, **kwargs)
+        """Customize the response after a successful save or delete."""
 
-List columns
-------------
+    def get_success_url(self, view=None, next_step=None):
+        """Return the URL to redirect to after a successful operation."""
 
-Main List settings are the same that you can see into django-admin standard for column definition.
+    def get_container_id(self, view, request):
+        """Return the Webix container ID where the view is rendered.
+        Override this to render views in different containers."""
 
-.. code-block:: python
-
-    list_display = []
-    list_editable = []
-
-It's also possibile force header template by
+**Example - Redirect to parent after save:**
 
 .. code-block:: python
 
-    list_display_header = {}
+    from django.urls import reverse
+    from django_webix.views import WebixCreateView, WebixUpdateView
 
-List actions
-------------
+    def get_success_url(self, view=None, next_step=None):
+        if issubclass(type(view), (WebixCreateView, WebixUpdateView)):
+            return reverse(
+                'dwadmin:myapp.parent.update',
+                kwargs={'pk': view.object.parent.pk}
+            )
+        return super(view.__class__, view).get_success_url()
 
-Like for generical ListView is possibile to fully manage actions.
-
-.. code-block:: python
-
-    enable_actions = True
-    actions = []
-    actions_style = None
-    def get_actions(self, view):
-
-List data loading
------------------
-
-Admin support fully ListView paging.
+**Example - Render in a sub-container:**
 
 .. code-block:: python
 
-    enable_json_loading = True
-    paginate_count_default = 100
+    def get_container_id(self, view, request):
+        if view.parent is not None:
+            return 'child_items_container'
+        return super(view.__class__, view).get_container_id(request=request)
 
-List rows and columns
----------------------
 
-It's possibile to manage function on columns as Copy and Delete buttons and you can also define how rows are selected.
+URL Generation
+~~~~~~~~~~~~~~
 
-.. code-block:: python
-
-        enable_column_copy = True
-        model_copy_fields = None
-        inlines_copy_fields = None
-
-        enable_column_delete = True
-
-        enable_row_click = True
-        type_row_click = 'single'
-        def is_enable_row_click(self, request):
-            return self.enable_row_click
-
-Urls
-----
-
-There is a complete set of functions for manage urls.
-
-You can enable or disable urls.
-
-.. code-block:: python
-
-    enable_url_list = True
-    enable_url_create = True
-    enable_url_delete = True
-    enable_url_update = True
-
-Or if you want add others urls on a ModelAdmin registration you can override get_urls.
+The ``get_urls()`` method generates URL patterns for all enabled views:
 
 .. code-block:: python
 
@@ -573,41 +625,159 @@ Or if you want add others urls on a ModelAdmin registration you can override get
             _prefix = ''
 
         _urls = []
-        if self.enable_url_list == True:
-            _urls.append(path(_prefix+'', self.get_list_view().as_view(), name=self.get_url_pattern_list()))
-        if self.enable_url_create == True:
-            _urls.append(path(_prefix+'create/', self.get_add_view().as_view(), name=self.get_url_pattern_create()))
-        if self.enable_url_delete == True:
-            _urls.append(path(_prefix+'<int:pk>/delete/', self.get_delete_view().as_view(), name=self.get_url_pattern_delete()))
-        if self.enable_url_update == True:
-            _urls.append(path(_prefix+'<int:pk>/update/', self.get_change_view().as_view(), name=self.get_url_pattern_update()))
+        if self.enable_url_list:
+            _urls.append(path(
+                _prefix + '',
+                self.get_list_view().as_view(),
+                name=self.get_url_pattern_list()
+            ))
+        if self.enable_url_create:
+            _urls.append(path(
+                _prefix + 'create/',
+                self.get_add_view().as_view(),
+                name=self.get_url_pattern_create()
+            ))
+        if self.enable_url_delete:
+            _urls.append(path(
+                _prefix + '<int:pk>/delete/',
+                self.get_delete_view().as_view(),
+                name=self.get_url_pattern_delete()
+            ))
+        if self.enable_url_update:
+            _urls.append(path(
+                _prefix + '<int:pk>/update/',
+                self.get_change_view().as_view(),
+                name=self.get_url_pattern_update()
+            ))
         return _urls
 
-Or if you want override standard path you can override functions that get pattern urls.
+URL patterns follow the convention: ``dwadmin:<app_label>.<model_name>.<action>[.<prefix>]``
 
-.. code-block:: python
+For example, with ``myapp.Product`` registered with prefix ``active``:
 
-    def get_url_create_kwargs(self, view=None)
-        return super(view.__class__).get_url_create_kwargs()
-
-    def get_url_create(self, view=None)
-        return super(view.__class__).get_url_create()
-
-    def get_url_update(self, view=None, obj=None)
-        return super(view.__class__).get_url_update(obj=obj)
-
-    def get_url_delete(self, view=None, obj=None)
-        return super(view.__class__).get_url_delete(obj=obj)
-
-    def get_url_list(self, view=None)
-        return super(view.__class__).get_url_list()
+- ``dwadmin:myapp.product.list.active``
+- ``dwadmin:myapp.product.create.active``
+- ``dwadmin:myapp.product.update.active``
+- ``dwadmin:myapp.product.delete.active``
 
 
-List extra config
+Complete Example
 -----------------
 
-It's possibile to set header title for ListView.
+A comprehensive admin registration showing common patterns:
 
 .. code-block:: python
 
-    title = None
+    from django.utils.translation import gettext_lazy as _
+    from django_webix.contrib import admin
+    from django_webix.forms import WebixModelForm, WebixTabularInlineFormSet
+    from django_webix.views import WebixCreateView, WebixListView, WebixUpdateView
+    from django_webix.views.generic.actions import multiple_delete_action
+
+    from myproject.dwadmin import site
+    from myapp.models import Order, OrderItem
+
+
+    class OrderItemForm(WebixModelForm):
+        class Meta:
+            model = OrderItem
+            fields = ['product', 'quantity', 'unit_price']
+            localized_fields = '__all__'
+
+
+    class OrderItemInline(WebixTabularInlineFormSet):
+        model = OrderItem
+        form_class = OrderItemForm
+
+
+    class OrderForm(WebixModelForm):
+        class Meta:
+            model = Order
+            fields = ['customer', 'status', 'notes']
+            localized_fields = '__all__'
+
+        def get_fieldsets(self, **kwargs):
+            fs = self.get_elements
+            if self.instance.pk is not None:
+                fs['customer'].update({'disabled': True})
+            return [
+                {
+                    'rows': [
+                        {'view': 'template', 'template': _('Order Details'), 'type': 'header'},
+                        {'cols': [fs['customer'], fs['status']]},
+                        {'cols': [fs['notes']]},
+                    ]
+                }
+            ]
+
+
+    @admin.register(Order, site=site)
+    class OrderAdmin(admin.ModelWebixAdmin):
+        # Form
+        form = OrderForm
+        template_form_style = 'tabs'
+        errors_on_popup = True
+
+        # Buttons
+        enable_button_save_addanother = False
+
+        # Inlines (dynamic)
+        def get_inlines(self, view, object, request):
+            if issubclass(type(view), WebixCreateView):
+                return []
+            return [OrderItemInline]
+
+        # Templates
+        change_list_template = 'myapp/order_list.js'
+        change_form_template = 'myapp/order_form.js'
+
+        # List
+        list_display = ['number', 'customer__name', 'status', 'total', 'created_date']
+        enable_json_loading = True
+        paginate_count_default = 50
+        enable_column_copy = False
+        order_by = ['-created_date']
+        actions = [multiple_delete_action]
+
+        # Copy
+        model_copy_fields = ['customer', 'status', 'notes']
+
+        # Queryset
+        def get_queryset(self, view=None, request=None):
+            qs = super().get_queryset(view=view, request=request)
+            qs = qs.filter(company_id=request.session['company_pk'])
+            if issubclass(type(view), WebixListView):
+                qs = qs.select_related('customer')
+            return qs
+
+        # Form kwargs
+        def get_form_kwargs(self, view=None):
+            kwargs = super(view.__class__, view).get_form_kwargs()
+            kwargs['company_id'] = view.request.session['company_pk']
+            return kwargs
+
+        # Lifecycle
+        def pre_forms_valid(self, view, form=None, inlines=None, **kwargs):
+            if issubclass(type(view), WebixCreateView):
+                form.instance.company_id = view.request.session['company_pk']
+                form.instance.created_by = view.request.user
+            return super(view.__class__, view).pre_forms_valid(form, inlines, **kwargs)
+
+        # Permissions
+        def has_delete_permission(self, view, request, obj=None):
+            if obj is not None and obj.status == 'completed':
+                return False
+            if view is not None:
+                return super(view.__class__, view).has_delete_permission(
+                    request=request, obj=obj
+                )
+            return False
+
+        def get_info_no_delete_permission(self, view, has_permission, request, obj=None):
+            if obj is not None and obj.status == 'completed':
+                return [_('Completed orders cannot be deleted.')]
+            if view is not None:
+                return super(view.__class__, view).get_info_no_delete_permission(
+                    has_permission, request, obj=obj
+                )
+            return [_('Cannot delete this order.')]

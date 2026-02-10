@@ -1,31 +1,39 @@
-Quick Start
-===========
+Sender
+======
 
-Install dependencies
---------------------
-
-.. code-block::
-
-    $ python -m pip install django-webix[sender]
+The ``django_webix.contrib.sender`` module provides a multi-channel messaging system supporting
+email, SMS (via Skebby), Telegram, and in-app storage. It includes a Webix-based UI for
+composing and sending messages, viewing sent message history, and managing recipients.
 
 
-Configure
----------
+Installation
+------------
 
-Settings
-~~~~~~~~
+.. code-block:: bash
 
-Add ``django_webix_sender`` to your ``INSTALLED_APPS``
+    $ pip install django-webix[sender]
+
+
+Configuration
+-------------
+
+Add to ``INSTALLED_APPS``:
 
 .. code-block:: python
 
     INSTALLED_APPS = [
         # ...
+        'django.contrib.humanize',
+        'django_webix',
         'django_webix.contrib.sender',
         # ...
     ]
 
-Add ``django-webix-sender`` URLconf to your project ``urls.py`` file
+.. warning::
+
+    This package requires ``django.contrib.humanize`` in ``INSTALLED_APPS``.
+
+Add URLs:
 
 .. code-block:: python
 
@@ -37,44 +45,24 @@ Add ``django-webix-sender`` URLconf to your project ``urls.py`` file
         # ...
     ]
 
-.. warning::
+Run migrations:
 
-    This package requires a project with ``django-webix`` setted up.
+.. code-block:: bash
 
-.. warning::
+    $ python manage.py migrate
 
-    This package requires 'django.contrib.humanize' in ``INSTALLED_APPS``
-
-
-Usage
------
 
 Settings
-~~~~~~~~
+--------
 
-Create the models (e.g. <app_name>/models.py)
+Configure the sender in your ``settings.py`` via the ``WEBIX_SENDER`` dict:
 
 .. code-block:: python
 
     from django.utils.translation import gettext_lazy as _
-    from django_webix_sender.send_methods.telegram.handlers import start, check_user
 
     WEBIX_SENDER = {
         'send_methods': [
-            {
-                'method': 'skebby',
-                'verbose_name': _('Send sms'),
-                'function': 'django_webix.contrib.sender.send_methods.skebby.send',
-                'show_in_list': True,
-                'show_in_chat': False,
-                'config': {
-                    'region': "IT",
-                    'method': SkebbyMessageType.GP,
-                    'username': 'username',
-                    'password': '********',
-                    'sender_string': 'Sender',
-                }
-            },
             {
                 'method': 'email',
                 'verbose_name': _('Send email'),
@@ -82,28 +70,8 @@ Create the models (e.g. <app_name>/models.py)
                 'show_in_list': True,
                 'show_in_chat': False,
                 'config': {
-                    'from_email': 'noreply@email.com'
-                }
-            },
-            {
-                'method': 'telegram',
-                'verbose_name': _('Send telegram'),
-                'function': 'django_webix.contrib.sender.send_methods.telegram.send',
-                'show_in_list': False,
-                'show_in_chat': True,
-                'config': {
-                    "bot_token": "**********:**********",
-                    "webhooks": [
-                        "https://mysite.com/django-webix-sender/telegram/webhook/"
-                    ],
-                    'commands': [
-                        BotCommand("start", "Start info"),
-                    ],
-                    'handlers': [
-                        {"handler": MessageHandler(Filters.all, check_user), "group": -1},  # Check enabled users
-                        CommandHandler("start", start),  # Example
-                    ]
-                }
+                    'from_email': 'noreply@example.com',
+                },
             },
             {
                 'method': 'storage',
@@ -111,280 +79,198 @@ Create the models (e.g. <app_name>/models.py)
                 'function': 'django_webix.contrib.sender.send_methods.storage.send',
                 'show_in_list': True,
                 'show_in_chat': False,
-            },
-        ],
-        'initial_send_methods': [
-            {
-                'method': 'storage',
-                'function': 'django_webix.contrib.sender.send_methods.storage.send',
-            },
-            {
-                'method': 'telegram',
-                'function': 'django_webix.contrib.sender.send_methods.telegram.send',
             },
         ],
         'attachments': {
             'model': 'django_webix.contrib.sender.MessageAttachment',
             'upload_folder': 'sender/',
-            'save_function': 'django_webix.contrib.sender.models.save_attachments'
+            'save_function': 'django_webix.contrib.sender.models.save_attachments',
         },
         'typology_model': {
-            #'enabled': True,
-            'required': False
+            'required': False,
         },
         'recipients': [
             {
                 'model': 'django_webix.contrib.sender.Customer',
                 'datatable_fields': ['user', 'name', 'sms', 'email', 'telegram'],
-                'collapsed': False
-            },
-            {
-                'model': 'django_webix.contrib.sender.ExternalSubject',
-                'datatable_fields': ['user', 'name', 'sms', 'email', 'telegram'],
-                'collapsed': True
+                'collapsed': False,
             },
         ],
-        'groups_can_send': ["Admin"],
+        'groups_can_send': ['Admin'],
         'extra': {
-            'session': ['year']
+            'session': ['year'],
         },
-        'invoices_period': 'bimestrial'
+        'invoices_period': 'bimestrial',
     }
 
 
-.. attribute:: WEBIX_SENDER['send_methods']
+Settings Reference
+~~~~~~~~~~~~~~~~~~
 
-    Defines the allowed send methods.
+``send_methods``
+    List of available send methods. Each entry defines:
 
-    There are four allowed methods type:
+    - ``method``: Method type (``'email'``, ``'skebby'``, ``'telegram'``, ``'storage'``)
+    - ``verbose_name``: Display name in the UI
+    - ``function``: Dotted path to the send function
+    - ``show_in_list``: Show in the main send interface
+    - ``show_in_chat``: Show in the chat interface
+    - ``config``: Method-specific configuration dict
 
-    - ``skebby``
+``initial_send_methods``
+    Optional. Default send methods pre-selected in the compose form.
 
-    - ``email``
+``attachments``
+    Attachment configuration:
 
-    - ``telegram``
+    - ``model``: The model used to store attachments
+    - ``upload_folder``: Upload directory for files
+    - ``save_function``: Dotted path to the function that saves attachments
 
-    - ``storage``
+``typology_model``
+    Message typology configuration:
 
+    - ``required``: Whether typology selection is required when sending
 
-    The methods already implemented in this package are:
+``recipients``
+    List of recipient model configurations:
 
-    - ``django_webix_sender.send_methods.email.send``
+    - ``model``: Dotted path to the recipient model (must extend ``DjangoWebixSender``)
+    - ``datatable_fields``: Fields shown in the recipient selection datatable
+    - ``collapsed``: Whether the recipient group is collapsed by default
 
-        The default Django email sender.
+``groups_can_send``
+    Optional. List of group names allowed to send messages.
 
-        .. code:: python
+``extra``
+    Optional. Extra data to include in message metadata:
 
-            {
-                'method': 'email',
-                'verbose_name': _('Send email'),
-                'function': 'django_webix_sender.send_methods.email.send',
-                'show_in_list': True,
-                'show_in_chat': False,
-                'config': {
-                    'from_email': 'noreply@email.com'
-                }
-            }
+    - ``session``: List of session keys to store
 
+``invoices_period``
+    Optional. Invoice aggregation period: ``'monthly'``, ``'bimestrial'``, ``'quarter'``,
+    ``'half-yearly'``, or ``'yearly'``.
 
-    - ``django_webix_sender.send_methods.skebby.send``
 
-        Skebby sms APIs.
+Send Methods
+------------
 
-        .. code:: python
+Email
+~~~~~
 
-            {
-                'method': 'skebby',
-                'verbose_name': _('Send sms with Skebby'),
-                'function': 'django_webix_sender.send_methods.skebby.send',
-                'show_in_list': True,
-                'show_in_chat': False,
-                'config': {
-                    'region': "IT",
-                    'method': SkebbyMessageType.GP,
-                    'username': 'username',
-                    'password': '********',
-                    'sender_string': 'Sender',
-                }
-            }
+Uses Django's built-in email backend:
 
-    - ``django_webix_sender.send_methods.telegram.send``
+.. code-block:: python
 
-        Telegram APIs.
+    {
+        'method': 'email',
+        'verbose_name': _('Send email'),
+        'function': 'django_webix.contrib.sender.send_methods.email.send',
+        'show_in_list': True,
+        'show_in_chat': False,
+        'config': {
+            'from_email': 'noreply@example.com',
+        },
+    }
 
-        .. code:: python
+Skebby (SMS)
+~~~~~~~~~~~~~
 
-            {
-                'method': 'telegram',
-                'verbose_name': _('Send with Telegram'),
-                'function': 'django_webix_sender.send_methods.telegram.send',
-                'show_in_list': False,
-                'show_in_chat': True,
-                'config': {
-                    "bot_token": "**********:**********",
-                    "webhooks": [
-                        "https://mysite.com/django-webix-sender/telegram/webhook/"
-                    ],
-                    'commands': [
-                        BotCommand("start", "Start info"),
-                    ],
-                    'handlers': [
-                        {"handler": MessageHandler(Filters.all, check_user), "group": -1},  # Check enabled users
-                        CommandHandler("start", start),  # Example
-                    ]
-                }
-            }
+Uses the Skebby SMS gateway API:
 
-    - ``django_webix_sender.send_methods.storage.send``
+.. code-block:: python
 
-        Storage method
+    from django_webix.contrib.sender.send_methods.skebby.enums import SkebbyMessageType
 
-        .. code:: python
+    {
+        'method': 'skebby',
+        'verbose_name': _('Send SMS'),
+        'function': 'django_webix.contrib.sender.send_methods.skebby.send',
+        'show_in_list': True,
+        'show_in_chat': False,
+        'config': {
+            'region': 'IT',
+            'method': SkebbyMessageType.GP,
+            'username': 'your_username',
+            'password': 'your_password',
+            'sender_string': 'MySender',
+        },
+    }
 
-            {
-                'method': 'storage',
-                'verbose_name': _('Store online'),
-                'function': 'django_webix_sender.send_methods.storage.send',
-                'show_in_list': True,
-                'show_in_chat': False,
-            }
+Telegram
+~~~~~~~~
 
+Uses the Telegram Bot API with webhooks:
 
-.. attribute:: WEBIX_SENDER['initial_send_methods']
+.. code-block:: python
 
-    Optional: Defines the default send methods in the form.
-
-    .. code-block:: python
-
-        [
-            {
-                'method': 'storage',
-                'function': 'django_webix.contrib.sender.send_methods.storage.send',
-            },
-            {
-                'method': 'telegram',
-                'function': 'django_webix.contrib.sender.send_methods.telegram.send',
-            },
-        ]
-
-
-.. attribute:: WEBIX_SENDER['attachments']
-
-    Defines the attachments model and the method to store files.
-
-    .. code-block:: python
-
-        {
-            'model': 'django_webix.contrib.sender.MessageAttachment',
-            'upload_folder': 'sender/',
-            'save_function': 'django_webix.contrib.sender.models.save_attachments'
-        }
-
-
-.. attribute:: WEBIX_SENDER['typology_model']
-
-    Defines if the message typology are enabled.
-
-    .. code-block:: python
-
-        {
-            'enabled': True,
-            'required': False
-        }
-
-
-.. attribute:: WEBIX_SENDER['recipients']
-
-    Defines the models to show as a list of recipients.
-
-    .. code-block:: python
-
-        {
-            'model': 'django_webix.contrib.sender.Customer',
-            'datatable_fields': ['user', 'name', 'sms', 'email', 'telegram'],
-            'collapsed': True
-        }
-
-
-.. attribute:: WEBIX_SENDER['groups_can_send']
-
-    Optional: Defines the group names that can send messages.
-
-    .. code-block:: python
-
-        ["Admin"]
-
-
-.. attribute:: WEBIX_SENDER['extra']
-
-    Optional: Defines the data to add to message extra json field.
-    You can define variable names in the session.
-
-    .. code-block:: python
-
-        {
-            'session': ['year']
-        }
-
-
-.. attribute:: WEBIX_SENDER['invoices_period']
-
-    Optional: Defines the periods to divide the invoices.
-
-    The available periods are:
-
-    - ``monthly``
-
-    - ``bimestrial``
-
-    - ``quarter``
-
-    - ``half-yearly``
-
-    - ``yearly``
-
-
-.. warning::
-
-    You can add ``get_sender`` method to the user class to indicate string to be stored in the message record
-
-    .. code-block:: python
-
-        def _get_sender(self):
-            return self.get_full_name()
-
-        User.get_sender = _get_sender
+    {
+        'method': 'telegram',
+        'verbose_name': _('Send Telegram'),
+        'function': 'django_webix.contrib.sender.send_methods.telegram.send',
+        'show_in_list': False,
+        'show_in_chat': True,
+        'config': {
+            'bot_token': 'YOUR_BOT_TOKEN',
+            'webhooks': [
+                'https://mysite.com/django-webix-sender/telegram/webhook/',
+            ],
+        },
+    }
+
+Storage (In-App)
+~~~~~~~~~~~~~~~~~
+
+Stores messages in the database for in-app reading:
+
+.. code-block:: python
+
+    {
+        'method': 'storage',
+        'verbose_name': _('Store online'),
+        'function': 'django_webix.contrib.sender.send_methods.storage.send',
+        'show_in_list': True,
+        'show_in_chat': False,
+    }
+
+
+User Sender Info
+~~~~~~~~~~~~~~~~
+
+Add a ``get_sender`` method to your User model to customize the sender string stored in
+message records:
+
+.. code-block:: python
+
+    def _get_sender(self):
+        return self.get_full_name()
+
+    User.get_sender = _get_sender
 
 
 Base Template
 ~~~~~~~~~~~~~
 
-Create a base html template (e.g. <app_name>/templates/base.html)
+Create a base HTML template to load the sender UI:
 
 .. code-block:: html
 
     {% load i18n %}
-
     <!DOCTYPE html>
     <html lang="en">
     <head>
         <meta charset="UTF-8">
-        <title>Title</title>
-
+        <title>Messages</title>
         {% include "django_webix/static_meta.html" %}
     </head>
-    <body>
-    </body>
-
+    <body></body>
     <script type="text/javascript" charset="utf-8">
         webix.ready(function () {
             webix.ui({
                 id: 'content_right',
                 rows: []
             });
-
             webix.extend($$('content_right'), webix.OverlayBox);
-
             load_js('{% url 'django_webix_sender.list' %}');
         });
     </script>

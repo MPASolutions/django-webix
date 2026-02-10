@@ -1,31 +1,34 @@
-Quick Start
-===========
+Filter
+======
 
-Install dependencies
---------------------
-
-.. code-block::
-
-    $ python -m pip install django-webix[filter]
+The ``django_webix.contrib.filter`` module provides a visual query builder that allows users
+to create, save, and apply complex filters to any model. Filters are stored in the database
+and can be shared between users with configurable visibility.
 
 
-Configure
----------
+Installation
+------------
 
-Settings
-~~~~~~~~
+.. code-block:: bash
 
-Add ``django_webix_filter`` to your ``INSTALLED_APPS``
+    $ pip install django-webix[filter]
+
+
+Configuration
+-------------
+
+Add to ``INSTALLED_APPS``:
 
 .. code-block:: python
 
     INSTALLED_APPS = [
         # ...
-        'django_webix_filter',
+        'django_webix',
+        'django_webix.contrib.filter',
         # ...
     ]
 
-Add ``django-webix-filter`` URLconf to your project ``urls.py`` file
+Add URLs:
 
 .. code-block:: python
 
@@ -33,48 +36,154 @@ Add ``django-webix-filter`` URLconf to your project ``urls.py`` file
 
     urlpatterns = [
         # ...
-        path('django-webix-filter/', include('django_webix_filter.urls')),
+        path('django-webix-filter/', include('django_webix.contrib.filter.urls')),
         # ...
     ]
 
-.. warning::
+Run migrations:
 
-    This package requires a project with ``django-webix`` setted up.
+.. code-block:: bash
 
+    $ python manage.py migrate
 
-Usage
------
 
 Settings
-~~~~~~~~
+--------
+
+Configure the filter module in your ``settings.py``:
 
 .. code-block:: python
 
-    from django.utils.translation import gettext_lazy as _
+    from django_webix.contrib.filter.enums import FilterVisibility
 
     DJANGO_WEBIX_FILTER = {
         'models': {
-            'myapp.mymodel': {
-                'fields': ['field1', 'field2', '...', 'fieldN'],
-                'initial': True  # default value if not specified
+            'myapp.product': {
+                'fields': ['name', 'price', 'category', 'is_active'],
+                'initial': True,
             },
-            'myapp.myothermodel': {'initial': False},
+            'myapp.order': {
+                'fields': ['number', 'status', 'total', 'created_date'],
+                'initial': True,
+            },
         },
-        'visibility': {  # Default filter visibility
-            'Group1': {
-                'default': FilterVisibility.PUBLIC
+        'visibility': {
+            'Admin': {
+                'default': FilterVisibility.PUBLIC,
+                'choices': [
+                    FilterVisibility.PUBLIC,
+                    FilterVisibility.PRIVATE,
+                    FilterVisibility.RESTRICTED,
+                ],
             },
-            'Group2': {
+            'Staff': {
                 'default': FilterVisibility.PRIVATE,
                 'choices': [
                     FilterVisibility.PRIVATE,
-                    FilterVisibility.RESTRICTED
-                ]
+                    FilterVisibility.RESTRICTED,
+                ],
             },
         },
         'shared_edit_groups': {
-            'Group1': {
-                'default': True
-            }
-        }
+            'Admin': {
+                'default': True,
+            },
+        },
     }
+
+
+Settings Reference
+~~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Key
+     - Description
+   * - ``models``
+     - Dictionary of models that can be filtered. Each key is ``app_label.model_name``.
+       ``fields`` lists the filterable fields. ``initial`` controls whether the model
+       is pre-selected.
+   * - ``visibility``
+     - Per-group configuration for filter visibility. ``default`` sets the initial visibility
+       when creating a filter. ``choices`` limits the available visibility options.
+   * - ``shared_edit_groups``
+     - Per-group configuration for shared editing. When ``default`` is ``True``, filters
+       created by users in that group can be edited by other group members.
+
+
+Visibility Levels
+~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 80
+
+   * - Level
+     - Description
+   * - ``public``
+     - Visible to all users.
+   * - ``private``
+     - Visible only to the creator and users in the same group (when ``shared_edit_group``
+       is enabled).
+   * - ``restricted``
+     - Visible only to the creator, assigned groups, and users in the same group (when
+       ``shared_edit_group`` is enabled).
+
+
+WebixFilter Model
+-----------------
+
+Saved filters are stored in the ``WebixFilter`` model:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 75
+
+   * - Field
+     - Description
+   * - ``title``
+     - Filter name.
+   * - ``description``
+     - Optional description.
+   * - ``model``
+     - Target model as ``app_label.model_name``.
+   * - ``filter``
+     - JSON field containing the filter rules.
+   * - ``insert_user``
+     - The user who created the filter.
+   * - ``visibility``
+     - One of ``public``, ``private``, ``restricted``.
+   * - ``assignees_groups``
+     - M2M to ``auth.Group`` for restricted visibility.
+   * - ``shared_edit_group``
+     - Whether users in the same group can edit this filter.
+   * - ``temporary``
+     - Whether this is a temporary filter (auto-created, not saved by user).
+
+Methods:
+
+.. code-block:: python
+
+    filter_instance.get_model_class()       # Returns the Django model class
+    filter_instance.get_query()             # Returns a Q object
+    filter_instance.get_queryset_filtered() # Returns the filtered queryset
+
+
+Applying Filters Programmatically
+----------------------------------
+
+.. code-block:: python
+
+    from django_webix.contrib.filter.models import WebixFilter
+
+    # Get a saved filter
+    my_filter = WebixFilter.objects.get(title='Active Products')
+
+    # Get the filtered queryset
+    queryset = my_filter.get_queryset_filtered()
+
+    # Or get just the Q object for combining
+    q = my_filter.get_query()
+    queryset = Product.objects.filter(q & Q(price__gt=100))
