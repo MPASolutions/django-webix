@@ -9,7 +9,7 @@
         success: function (text, data, XmlHttpRequest) {
           var result = data.json();
           if ('exist' in result && result.exist) {
-            var file_path = '{{ media_prefix }}' + result.path;
+            var file_path = result.url;
             if (pdf_view &&'is_pdf' in result && result.is_pdf){
                 webix.ui({
                   view:"window",
@@ -43,12 +43,11 @@
                   }
                 }).show();
             } else {
-                var a = document.createElement('A');
-                a.href = file_path;
-                a.download = file_path.substr(file_path.lastIndexOf('/') + 1);
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
+                var anchor = document.createElement('a');
+                anchor.href = file_path;
+                anchor.target = '_blank';
+                anchor.download = result.name;
+                anchor.click();
             }
           }else {
             webix.alert({
