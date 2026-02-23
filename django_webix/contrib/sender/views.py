@@ -691,8 +691,9 @@ class CheckAttachmentView(View):
                         {
                             "exist": True,
                             "path": file_field.name,
+                            "url": file_field.url,
                             "is_pdf": is_pdf,
-                            "name": file_field.name.split("/")[-1].split(".")[0],
+                            "name": file_field.name.split("/")[-1],
                         },
                         safe=False,
                     )
