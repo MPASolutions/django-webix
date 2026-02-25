@@ -282,6 +282,7 @@ class WebixFilterList(WebixFilterMixin, ListView):
         context["config_check"] = check_config()[0]
         if self.kwargs.get("app_label") and self.kwargs.get("model_name"):
             context["list_view_prefix"] = "{}_{}_".format(self.kwargs.get("app_label"), self.kwargs.get("model_name"))
+            context["model_filtered"] = "{}.{}".format(self.kwargs.get("app_label"), self.kwargs.get("model_name"))
         return context
 
     def get_initial_queryset(self):

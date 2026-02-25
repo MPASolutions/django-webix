@@ -118,7 +118,7 @@
         else{
             {# the toString is needed so it do not send an array but a comma separated string #}
             {% if list_view_prefix %}
-                var model = '{{ list_view_prefix }}'.split('_').slice(0, 2).join('.');
+                var model = '{{ model_filtered }}';
                 {% with param='DjangoAdvancedWebixFilter'|request_filter_param %}
                     {% if param %}
                         setWebixFilter(model, "{{ param }}", ids.toString());
@@ -142,7 +142,7 @@
     } else {
         // if called from list
         {% if list_view_prefix %}
-        var model = '{{ list_view_prefix }}'.split('_').slice(0, 2).join('.');
+        var model = '{{ model_filtered }}';
         if(model in webixAppliedFilters){
             {% with param='DjangoAdvancedWebixFilter'|request_filter_param %}
                 {% if param %}
@@ -236,7 +236,7 @@
                     label: "{{_('Change temporary filter')|escapejs}}",
                     width: 150,
                     click: function () {
-                        var model = '{{ list_view_prefix }}'.split('_').slice(0, 2).join('.');
+                        var model = '{{ model_filtered }}';
                         var otf_filter = {{ list_view_prefix }}get_otf_filter();
                         if(otf_filter != undefined) {
                             var data = {
