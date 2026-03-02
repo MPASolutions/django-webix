@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-02-05 10:42+0100\n"
+"POT-Creation-Date: 2026-03-02 15:36+0100\n"
 "PO-Revision-Date: 2023-09-25 16:02+0200\n"
 "Last-Translator: Stefano Menegon <dallago@mpasol.it>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -31,15 +31,15 @@ msgstr "Date de saisie"
 msgid "Update date"
 msgstr "Dernière mise à jour"
 
-#: contrib/filter/models.py:14 contrib/filter/views.py:336
+#: contrib/filter/models.py:14 contrib/filter/views.py:337
 msgid "Title"
 msgstr "Title"
 
-#: contrib/filter/models.py:15 contrib/filter/views.py:347
+#: contrib/filter/models.py:15 contrib/filter/views.py:348
 msgid "Description"
 msgstr "Description"
 
-#: contrib/filter/models.py:16 contrib/filter/views.py:358
+#: contrib/filter/models.py:16 contrib/filter/views.py:359
 msgid "Model"
 msgstr "Modèle"
 
@@ -51,7 +51,7 @@ msgstr "Filtrer"
 msgid "Insert user"
 msgstr "Insertion utilisateur"
 
-#: contrib/filter/models.py:23 contrib/filter/views.py:369
+#: contrib/filter/models.py:23 contrib/filter/views.py:370
 msgid "Visibility"
 msgstr "Visibilité"
 
@@ -167,11 +167,11 @@ msgstr "Filtre invalide"
 msgid "Disable temporary filter"
 msgstr "Désactiver le filtre temporaire"
 
-#: contrib/filter/utils/operators.py:273
+#: contrib/filter/utils/operators.py:259
 msgid "Overlap"
 msgstr "Superposé"
 
-#: contrib/filter/utils/operators.py:274
+#: contrib/filter/utils/operators.py:260
 msgid "Contained by"
 msgstr "Contenu par"
 

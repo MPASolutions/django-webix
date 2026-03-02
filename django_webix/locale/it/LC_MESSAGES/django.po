@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-09-11 09:40+0200\n"
+"POT-Creation-Date: 2026-03-02 15:36+0100\n"
 "PO-Revision-Date: 2025-04-24 14:31+0200\n"
 "Last-Translator: Stefano Menegon <dallago@mpasol.it>\n"
 "Language-Team: \n"
@@ -109,56 +109,56 @@ msgstr "Carica un’immagine"
 msgid "Change image"
 msgstr "Cambia immagine"
 
-#: forms/forms.py:568 forms/forms.py:712
+#: forms/forms.py:569 forms/forms.py:726
 msgid "Deleted"
 msgstr "Cancella"
 
-#: forms/forms.py:602
+#: forms/forms.py:603
 msgid "Upload file"
 msgstr "Carica un file"
 
-#: forms/forms.py:602
+#: forms/forms.py:603
 msgid "Change file"
 msgstr "Cambia file"
 
-#: forms/forms.py:625
+#: forms/forms.py:639
 msgid "Upload folder"
 msgstr "Carica una cartella"
 
-#: forms/forms.py:625
+#: forms/forms.py:639
 msgid "Change folder"
 msgstr "Cambia cartella"
 
-#: forms/forms.py:627
+#: forms/forms.py:641
 msgid "Upload files"
 msgstr "Carica files"
 
-#: forms/forms.py:627
+#: forms/forms.py:641
 msgid "Change files"
 msgstr "Cambia files"
 
-#: forms/forms.py:740
+#: forms/forms.py:754
 msgid "MultipleChoiceField is available only with PRO webix license"
 msgstr "MultipleChoiceField è disponibile solo con licenza PRO webix"
 
-#: forms/forms.py:780 forms/forms.py:813 forms/forms.py:884 forms/forms.py:949
-#: forms/forms.py:1041
+#: forms/forms.py:794 forms/forms.py:827 forms/forms.py:898 forms/forms.py:963
+#: forms/forms.py:1055
 msgid "Write and select"
 msgstr "Scrivi e seleziona"
 
-#: forms/forms.py:925 forms/forms.py:973
+#: forms/forms.py:939 forms/forms.py:987
 msgid "Click and select"
 msgstr "Clicca e seleziona"
 
-#: forms/forms.py:1092
+#: forms/forms.py:1106
 msgid "Initial value {} for geo field {} is not supported"
 msgstr "Il valore iniziale {} per il campo geografico {} non è supportato"
 
-#: forms/forms.py:1131
+#: forms/forms.py:1145
 msgid "Edit"
 msgstr "Modifica"
 
-#: forms/forms.py:1291
+#: forms/forms.py:1305
 msgid "Type of field {} not supported"
 msgstr "Tipo di campo {} non supportato"
 
@@ -192,65 +192,65 @@ msgstr "Attenzione! Verranno eliminati anche tutti gli oggetti collegati."
 msgid "Send"
 msgstr "Invia"
 
-#: templates/django_webix/generic/list.js:59
+#: templates/django_webix/generic/list.js:61
 msgid "Extra filters removal"
 msgstr "Rimozione filtri aggiuntivi"
 
-#: templates/django_webix/generic/list.js:74
+#: templates/django_webix/generic/list.js:76
 msgid "Geographic filter removal"
 msgstr "Rimozione filtro geografico"
 
-#: templates/django_webix/generic/list.js:92
+#: templates/django_webix/generic/list.js:94
 msgid "Advanced filter"
 msgstr "Filtro avanzato"
 
-#: templates/django_webix/generic/list.js:171
-#: templates/django_webix/generic/list.js:242
+#: templates/django_webix/generic/list.js:173
+#: templates/django_webix/generic/list.js:244
 #: templates/django_webix/include/toolbar_navigation.js:49
 #: templates/django_webix/include/toolbar_navigation.js:106
 #: views/generic/list.py:923
 msgid "Go to map"
 msgstr "Mostra in mappa"
 
-#: templates/django_webix/generic/list.js:173
+#: templates/django_webix/generic/list.js:175
 #: templates/django_webix/include/toolbar_navigation.js:45
 #: templates/django_webix/include/toolbar_navigation.js:102
 msgid "Geometry does not exist"
 msgstr "Geometria non esistente"
 
-#: templates/django_webix/generic/list.js:255
+#: templates/django_webix/generic/list.js:257
 msgid "Remove filters"
 msgstr "Rimuovi filtri"
 
-#: templates/django_webix/generic/list.js:256
+#: templates/django_webix/generic/list.js:258
 msgid "Apply filters"
 msgstr "Applica i filtri"
 
-#: templates/django_webix/generic/list.js:256
+#: templates/django_webix/generic/list.js:258
 msgid "Filter"
 msgstr "Filtra"
 
-#: templates/django_webix/generic/list.js:488
+#: templates/django_webix/generic/list.js:490
 msgid "You do not have permission to edit this item"
 msgstr "Non hai i permessi per modificare questo elemento"
 
-#: templates/django_webix/generic/list.js:490
-#: templates/django_webix/include/utils.js:398
-#: templates/django_webix/include/utils.js:458
+#: templates/django_webix/generic/list.js:492
+#: templates/django_webix/include/utils.js:413
+#: templates/django_webix/include/utils.js:473
 msgid "Server error"
 msgstr "Errore sul server"
 
-#: templates/django_webix/generic/list.js:545
+#: templates/django_webix/generic/list.js:547
 msgid "Continue"
 msgstr "Continua comunque"
 
-#: templates/django_webix/generic/list.js:546
+#: templates/django_webix/generic/list.js:548
 #: templates/django_webix/include/form_warnings.js:52
 #: views/generic/decorators.py:33 views/generic/list.py:130
 msgid "Undo"
 msgstr "Annulla"
 
-#: templates/django_webix/generic/list.js:568
+#: templates/django_webix/generic/list.js:570
 msgid "Double click to edit the element"
 msgstr "Doppio click per editare l'elemento"
 
@@ -258,7 +258,7 @@ msgstr "Doppio click per editare l'elemento"
 #: templates/django_webix/include/actions_list.js:74
 #: templates/django_webix/include/form_errors_popup.js:16
 #: templates/django_webix/include/form_warnings.js:23
-#: templates/django_webix/include/utils.js:314
+#: templates/django_webix/include/utils.js:329
 msgid "Close"
 msgstr "Chiudi"
 
@@ -404,7 +404,7 @@ msgstr "di"
 
 #: templates/django_webix/include/toolbar_list.js:43
 #: templates/django_webix/include/toolbar_list.js:52
-#: templates/django_webix/include/utils.js:626
+#: templates/django_webix/include/utils.js:641
 msgid "All"
 msgstr "Tutti"
 
@@ -435,53 +435,53 @@ msgstr "Torna alla lista"
 msgid "Reload"
 msgstr "Ricarica"
 
-#: templates/django_webix/include/utils.js:235
-#: templates/django_webix/include/utils.js:242 views/generic/list.py:545
+#: templates/django_webix/include/utils.js:250
+#: templates/django_webix/include/utils.js:257 views/generic/list.py:545
 msgid "Yes"
 msgstr "Sì"
 
-#: templates/django_webix/include/utils.js:237
-#: templates/django_webix/include/utils.js:244 views/generic/list.py:546
+#: templates/django_webix/include/utils.js:252
+#: templates/django_webix/include/utils.js:259 views/generic/list.py:546
 msgid "No"
 msgstr "No"
 
-#: templates/django_webix/include/utils.js:266
+#: templates/django_webix/include/utils.js:281
 msgid "Default"
 msgstr "Default"
 
-#: templates/django_webix/include/utils.js:273
+#: templates/django_webix/include/utils.js:288
 msgid "Show on map"
 msgstr "Mostra in mappa"
 
-#: templates/django_webix/include/utils.js:279
+#: templates/django_webix/include/utils.js:294
 msgid "Duplicate element"
 msgstr "Duplica elemento"
 
-#: templates/django_webix/include/utils.js:283
+#: templates/django_webix/include/utils.js:298
 msgid "Remove element"
 msgstr "Rimuovi elemento"
 
-#: templates/django_webix/include/utils.js:287
+#: templates/django_webix/include/utils.js:302
 msgid "Detail"
 msgstr "Dettaglio"
 
-#: templates/django_webix/include/utils.js:311
+#: templates/django_webix/include/utils.js:326
 msgid "Image"
 msgstr "Immagine"
 
-#: templates/django_webix/include/utils.js:456
+#: templates/django_webix/include/utils.js:471
 msgid "Permission denied"
 msgstr "Permesso negato"
 
-#: templates/django_webix/include/utils.js:660
+#: templates/django_webix/include/utils.js:675
 msgid "Click and change"
 msgstr "Clicca e cambia"
 
-#: templates/django_webix/include/utils.js:662
+#: templates/django_webix/include/utils.js:677
 msgid "Locked data"
 msgstr "Dati bloccati"
 
-#: templates/django_webix/include/utils.js:704
+#: templates/django_webix/include/utils.js:719
 msgid "Editable column"
 msgstr "Colonna modificabile"
 
@@ -551,26 +551,26 @@ msgstr ""
 "Lo stile del modello è configurato in modo errato, le sole opzioni "
 "disponibili sono 'standard' o 'tabs' (standard di default)."
 
-#: views/generic/create_update.py:455 views/generic/create_update.py:549
+#: views/generic/create_update.py:462 views/generic/create_update.py:563
 #: views/generic/delete.py:53 views/generic/detail.py:18
 #: views/generic/list.py:1225
 msgid "View permission is not allowed"
 msgstr "Non disponi del permesso di visione"
 
-#: views/generic/create_update.py:458
+#: views/generic/create_update.py:465
 msgid "Add permission is not allowed"
 msgstr "Non disponi del permesso di aggiunta"
 
-#: views/generic/create_update.py:552
+#: views/generic/create_update.py:566
 msgid "Change permission is not allowed"
 msgstr "Non disponi del permesso di modifica"
 
-#: views/generic/create_update.py:611
+#: views/generic/create_update.py:625
 #, python-format
 msgid "Changed %s."
 msgstr "Modificato %s."
 
-#: views/generic/create_update.py:611
+#: views/generic/create_update.py:625
 msgid "and"
 msgstr "e"
 

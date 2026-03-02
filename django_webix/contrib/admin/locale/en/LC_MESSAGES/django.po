@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-09-18 15:03+0200\n"
+"POT-Creation-Date: 2026-02-04 11:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -187,11 +187,11 @@ msgstr ""
 msgid "Webix Admin Menu Languages"
 msgstr ""
 
-#: contrib/admin/options.py:357
+#: contrib/admin/options.py:358
 msgid "Yes"
 msgstr ""
 
-#: contrib/admin/options.py:357
+#: contrib/admin/options.py:358
 msgid "No"
 msgstr ""
 
@@ -355,11 +355,11 @@ msgstr ""
 msgid "Under construction"
 msgstr ""
 
-#: contrib/admin/templates/django_webix/admin/base_site.html:124
+#: contrib/admin/templates/django_webix/admin/base_site.html:121
 msgid "DATA"
 msgstr ""
 
-#: contrib/admin/templates/django_webix/admin/base_site.html:125
+#: contrib/admin/templates/django_webix/admin/base_site.html:122
 msgid "WEBGIS"
 msgstr ""
 
