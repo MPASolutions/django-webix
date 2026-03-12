@@ -1,4 +1,4 @@
-{% load i18n static django_webix_utils %}
+{% load i18n static cache django_webix_utils %}
 
 {% webix_version as webix_ver %}
 {% webix_history_enable as history_enable %}
@@ -22,6 +22,9 @@
 
 <script type="text/javascript" src="{% static 'django_webix/jquery-3.7.1.min.js' %}"></script>
 <script type="text/javascript" charset="utf-8">
+    {% get_current_language as LANG %}
+    {% cache 86400 "dwx_form_valid" LANG webix_ver %}
     {% include "django_webix/include/form_validation.js" %}
+    {% endcache %}
     {% include "django_webix/include/utils.js" %}
 </script>
