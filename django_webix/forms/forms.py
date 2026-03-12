@@ -69,6 +69,7 @@ class BaseWebixMixin:
 
     warnings = []
 
+    three_state_booleans: bool | list[str] | tuple[str, ...] = False
     form_fix_height = None
     min_count_suggest = 100
     style = "stacked"
@@ -195,7 +196,101 @@ class BaseWebixMixin:
                 cleaned_data[key] = value.strip()
         for _readonly_field in self.get_readonly_fields():
             cleaned_data.pop(_readonly_field, None)
+        # Server-side validation for three-state required fields.
+        # Check raw submitted data: "" means no selection, "True"/"False"/"None" are valid answers.
+        for field_name in getattr(self, "_three_state_required_fields", set()):
+            if not self.fields.get(field_name):
+                continue
+            raw_value = self.data.get(self.add_prefix(field_name), "") if self.data else ""
+            if raw_value == "":
+                self.add_error(field_name, _("This field is required."))
+        # Convert three-state radio values to proper Python types for model validation.
+        # Raw radio values are strings ("True"/"False"/"None"/""), the model expects bool/None.
+        for name, (has_null, _req, _ch) in getattr(self, "_three_state_fields_info", {}).items():
+            if name not in cleaned_data:
+                continue
+            raw_value = self.data.get(self.add_prefix(name), "") if self.data else ""
+            cleaned_data[name] = self._coerce_three_state_value(raw_value, has_null)
         return cleaned_data
+
+    def _is_three_state_field(self, name: str, field: forms.Field) -> bool:
+        """Check if a field should be rendered as a three-state radio."""
+        if not self.three_state_booleans:
+            return False
+        if self.add_prefix(name).endswith("-DELETE"):
+            return False
+        if isinstance(self.three_state_booleans, (list, tuple)) and name not in self.three_state_booleans:
+            return False
+        # Direct boolean form field
+        if isinstance(field, (forms.BooleanField, forms.NullBooleanField)):
+            return True
+        # TypedChoiceField from BooleanField model field (when model has choices)
+        model = self.get_model()
+        if model is not None:
+            try:
+                model_field = model._meta.get_field(name)
+                if isinstance(model_field, models.BooleanField):
+                    return True
+            except FieldDoesNotExist:
+                pass
+        return False
+
+    def _get_three_state_model_field_info(self, name: str, field: forms.Field) -> tuple:
+        """Get (has_null, is_required, choices) for a three-state boolean field.
+
+        Returns:
+            tuple: (has_null: bool, is_required: bool, choices: list | None)
+                choices is a list of (value, label) tuples from the model field, or None.
+        """
+        has_null = isinstance(field, forms.NullBooleanField)
+        is_required = field.required
+        choices = None
+        model = self.get_model()
+        if model is not None:
+            try:
+                model_field = model._meta.get_field(name)
+                if isinstance(model_field, models.BooleanField):
+                    has_null = model_field.null
+                    is_required = not model_field.blank
+                    if model_field.choices:
+                        choices = list(model_field.choices)
+            except FieldDoesNotExist:
+                pass
+        return has_null, is_required, choices
+
+    @staticmethod
+    def _coerce_three_state_value(value: object, has_null: bool) -> bool | None:
+        """Convert a raw three-state radio value to Python bool/None."""
+        if value is True or (isinstance(value, str) and value.lower() == "true"):
+            return True
+        if value is False or (isinstance(value, str) and value.lower() == "false"):
+            return False
+        return None if has_null else False
+
+    def _setup_three_state_booleans(self) -> None:
+        """Replace three-state BooleanFields with CharField to bypass Django's form validation.
+
+        Caches field info in _three_state_fields_info for use by webix_extra_clean,
+        get_elements, and _post_clean without repeated model lookups.
+        """
+        self._three_state_required_fields = set()
+        self._three_state_fields_info = {}  # {name: (has_null, is_required, choices)}
+        if not self.three_state_booleans:
+            return
+        for name, field in self.fields.items():
+            if not self._is_three_state_field(name, field):
+                continue
+            has_null, is_required, choices = self._get_three_state_model_field_info(name, field)
+            self._three_state_fields_info[name] = (has_null, is_required, choices)
+            if is_required:
+                self._three_state_required_fields.add(name)
+            # Replace with CharField(required=False) to bypass all form-level bool/choice
+            # validation. webix_extra_clean handles type conversion to Python bool/None.
+            self.fields[name] = forms.CharField(
+                required=False,
+                label=field.label,
+                help_text=field.help_text,
+            )
 
     def get_readonly_fields(self):
         """Returns a list of readonly fields"""
@@ -250,8 +345,11 @@ class BaseWebixMixin:
         """Returns the form rules"""
 
         rules = defaultdict(list)
+        three_state_required = getattr(self, "_three_state_required_fields", set())
         for name, field in self.fields.items():
             if field.required and (not isinstance(field, forms.FileField) or field.initial is not None):
+                rules[self.add_prefix(name)].append({"rule": "isNotEmpty"})
+            elif name in three_state_required:
                 rules[self.add_prefix(name)].append({"rule": "isNotEmpty"})
             if isinstance(field, forms.EmailField):
                 rules[self.add_prefix(name)].append({"rule": "isEmail"})
@@ -272,8 +370,10 @@ class BaseWebixMixin:
         """Return an OrderedDict with all form fields in Webix format"""
 
         elements = OrderedDict()
+        three_state_required = getattr(self, "_three_state_required_fields", set())
         for name, field in self.fields.items():
             _pass = False
+            is_three_state = self._is_three_state_field(name, field)
             label = capfirst(force_str(field.label).strip())
             el = {
                 "view": "text",
@@ -285,7 +385,7 @@ class BaseWebixMixin:
                 "django_type_field": str(type(field).__name__),
             }
 
-            if field.required:
+            if field.required or name in three_state_required:
                 el["label"] = label = "<strong>{}</strong>".format(label)
                 # el['required'] = True  # FIXME: problems with inlines
 
@@ -424,16 +524,71 @@ class BaseWebixMixin:
                     else:
                         el.update({"value": "{}".format(initial.strftime("%Y,%m,%d,%H,%M"))})
             # BooleanField NullBooleanField
-            elif isinstance(field, forms.NullBooleanField) or isinstance(field, forms.BooleanField):
-                el.update({"view": "checkbox", "checkValue": "2", "uncheckValue": ""})
-                if initial is not None:
-                    if (
-                        (isinstance(initial, bool) and initial)
-                        or (isinstance(initial, six.string_types) and initial.lower() == "true")
-                        or (isinstance(initial, six.string_types) and initial == "2")
-                        or (isinstance(initial, int) and initial == 2)
-                    ):
-                        el.update({"value": "2"})
+            elif isinstance(field, forms.NullBooleanField) or isinstance(field, forms.BooleanField) or is_three_state:
+                if is_three_state:
+                    has_null, is_required, model_choices = self._get_three_state_model_field_info(name, field)
+                    if model_choices:
+                        _options = []
+                        for choice_value, choice_label in model_choices:
+                            if choice_value is True or (
+                                isinstance(choice_value, str) and choice_value.lower() == "true"
+                            ):
+                                _options.append({"id": "True", "value": str(choice_label)})
+                            elif choice_value is False or (
+                                isinstance(choice_value, str) and choice_value.lower() == "false"
+                            ):
+                                _options.append({"id": "False", "value": str(choice_label)})
+                            elif (
+                                choice_value is None
+                                or choice_value == ""
+                                or (isinstance(choice_value, str) and choice_value.lower() == "none")
+                            ):
+                                _options.append({"id": "None", "value": str(choice_label)})
+                    else:
+                        _options = [
+                            {"id": "True", "value": str(_("Yes"))},
+                            {"id": "False", "value": str(_("No"))},
+                        ]
+                        if has_null:
+                            _options.append({"id": "None", "value": str(_("Unknown"))})
+                    el.update(
+                        {
+                            "view": "radio",
+                            "options": _options,
+                        }
+                    )
+                    if initial is True or (isinstance(initial, six.string_types) and initial.lower() == "true"):
+                        el.update({"value": "True"})
+                    elif initial is False or (isinstance(initial, six.string_types) and initial.lower() == "false"):
+                        el.update({"value": "False"})
+                    elif isinstance(initial, six.string_types) and initial.lower() == "none":
+                        # String "None" from POST data (re-render after save/validation error)
+                        el.update({"value": "None"})
+                    elif initial is None and has_null:
+                        # Python None on a nullable field: check if editing an existing instance
+                        has_instance = hasattr(self, "instance") and self.instance and self.instance.pk
+                        if has_instance:
+                            el.update({"value": "None"})
+                        elif not is_required:
+                            # blank=True: pre-select default (Unknown for nullable)
+                            el.update({"value": "None"})
+                        else:
+                            el.update({"value": ""})
+                    elif initial is None and not is_required:
+                        # blank=True, null=False: pre-select False as default
+                        el.update({"value": "False"})
+                    else:
+                        el.update({"value": ""})
+                else:
+                    el.update({"view": "checkbox", "checkValue": "2", "uncheckValue": ""})
+                    if initial is not None:
+                        if (
+                            (isinstance(initial, bool) and initial)
+                            or (isinstance(initial, six.string_types) and initial.lower() == "true")
+                            or (isinstance(initial, six.string_types) and initial == "2")
+                            or (isinstance(initial, int) and initial == 2)
+                        ):
+                            el.update({"value": "2"})
             # URLField
             elif isinstance(field, forms.URLField):
                 # el.update({'view':''})
@@ -1540,6 +1695,9 @@ class BaseWebixForm(forms.BaseForm, BaseWebixMixin):
         # TODO: check if it works with all field types on create and update action
         self.set_readonly_fields()
 
+        # Setup three-state booleans (must be after super().__init__ and set_readonly_fields)
+        self._setup_three_state_booleans()
+
     def clean(self):
         cleaned_data = super(BaseWebixForm, self).clean()
         cleaned_data = self.webix_extra_clean(cleaned_data)
@@ -1643,10 +1801,20 @@ class BaseWebixModelForm(forms.BaseModelForm, BaseWebixMixin):
         # TODO: check if it works with all field types on create and update action
         self.set_readonly_fields()
 
+        # Setup three-state booleans (must be after super().__init__ and set_readonly_fields)
+        self._setup_three_state_booleans()
+
     def clean(self):
         cleaned_data = super(BaseWebixModelForm, self).clean()
         cleaned_data = self.webix_extra_clean(cleaned_data)
         return cleaned_data
+
+    def _post_clean(self):
+        """Ensure three-state boolean values are Python bool/None before model validation."""
+        for name, (has_null, _req, _ch) in getattr(self, "_three_state_fields_info", {}).items():
+            if name in self.cleaned_data and isinstance(self.cleaned_data[name], str):
+                self.cleaned_data[name] = self._coerce_three_state_value(self.cleaned_data[name], has_null)
+        super()._post_clean()
 
     def get_name(self):
         model = self.get_model()
