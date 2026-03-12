@@ -59,7 +59,7 @@ function add_rule(field_id) {
                 var new_key = rule.replace('__prefix__', match[1]);
 
                 // this.getValue() === "2" because is already checked
-                if (this.config.id.match("-DELETE$") && this.getValue() === "2" && new_key in $$("{{ form.webix_id }}").config.rules) {
+                if (this.config.id.match("-DELETE$") && (this.getValue() === "2" || this.getValue().toLowerCase() === "true") && new_key in $$("{{ form.webix_id }}").config.rules) {
                     // Rimuovo le regole
                     delete $$("{{ form.webix_id }}").config.rules[new_key]
                 } else {
