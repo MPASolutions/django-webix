@@ -75,36 +75,31 @@ def add_extra_fields_to_queryset(queryset):
         from django.contrib.contenttypes.models import ContentType
 
         content_type = ContentType.objects.get_for_model(queryset.model)
+        annotations = {}
         # cache mode
         if getattr(settings, "WEBIX_EXTRA_FIELDS_ENABLE_CACHE", False):
             from django.core.cache import cache
 
-            if (
-                cache.get("django_webix_extra_fields", None) is not None
-                and cache.get("django_webix_extra_fields").get(content_type.pk, None) is not None
-            ):
-                for field_config in cache.get("django_webix_extra_fields").get(content_type.pk):
+            cached_fields = cache.get("django_webix_extra_fields", {})
+            field_configs = cached_fields.get(content_type.pk) if cached_fields else None
+            if field_configs is not None:
+                for field_config in field_configs:
                     field_class = getattr(models, field_config["field_type"])
-                    queryset = queryset.annotate(
-                        **{
-                            field_config["field_name"]: Cast(
-                                Min("extra_fields__value", filter=Q(extra_fields__model_field_id=field_config["pk"])),
-                                field_class(),
-                            )
-                        }
+                    annotations[field_config["field_name"]] = Cast(
+                        Min("extra_fields__value", filter=Q(extra_fields__model_field_id=field_config["pk"])),
+                        field_class(),
                     )
 
         else:
             for mf in ModelField.objects.filter(content_type_id=content_type.pk):
                 field_class = getattr(models, mf.field_type)
-                queryset = queryset.annotate(
-                    **{
-                        mf.field_name: Cast(
-                            Min("extra_fields__value", filter=Q(extra_fields__model_field_id=int(mf.pk))),
-                            field_class(),
-                        )
-                    }
+                annotations[mf.field_name] = Cast(
+                    Min("extra_fields__value", filter=Q(extra_fields__model_field_id=int(mf.pk))),
+                    field_class(),
                 )
+
+        if annotations:
+            queryset = queryset.annotate(**annotations)
     return queryset
 
 

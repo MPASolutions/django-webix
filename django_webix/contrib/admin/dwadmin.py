@@ -252,6 +252,7 @@ class LogEntryAdmin(admin.ModelWebixAdmin):
     suggest_width = 300  # options : int | None for width as parent
     # label_align = 'left'
     ordering = ["-action_time"]
+    list_select_related = ["content_type", "user"]
 
     list_display = [
         "id",

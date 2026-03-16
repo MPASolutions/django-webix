@@ -431,22 +431,26 @@ class SenderMessagesListView(WebixListView):
 
     def _get_objects_datatable_values(self, qs):
         data = super()._get_objects_datatable_values(qs)
-        content_type_cache = {}
 
+        # Group object_ids by content_type to batch-fetch
+        ct_objects = {}
         for value in data:
-            # Check if the ContentType is already cached
-            if value["content_type__id"] not in content_type_cache:
-                # If not cached, retrieve it from the database and cache it
-                content_type = get_object_or_404(ContentType, id=value["content_type__id"])
-                content_type_cache[value["content_type__id"]] = content_type
-            else:
-                # If cached, use the cached ContentType
-                content_type = content_type_cache[value["content_type__id"]]
+            ct_id = value["content_type__id"]
+            ct_objects.setdefault(ct_id, set()).add(value["object_id"])
 
+        # Batch-fetch all instances per content_type (1 query per type instead of N)
+        instances_cache = {}
+        for ct_id, object_ids in ct_objects.items():
+            content_type = ContentType.objects.get_for_id(ct_id)
             model_class = content_type.model_class()
-            instance = get_object_or_404(model_class, id=value["object_id"])
+            if model_class is not None:
+                instances_cache[ct_id] = model_class.objects.in_bulk(list(object_ids))
 
-            value.update({"recipient_str": str(instance)})
+        # Assign recipient_str from cache
+        for value in data:
+            ct_id = value["content_type__id"]
+            instance = instances_cache.get(ct_id, {}).get(value["object_id"])
+            value["recipient_str"] = str(instance) if instance else ""
         return data
 
     def get_fields(self):
