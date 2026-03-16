@@ -148,6 +148,10 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
     remove_disabled_buttons = False  #: Remove disabled buttons from the UI.
     enable_column_webgis = True  #: Enable WebGIS column features.
 
+    # QUERYSET OPTIMIZATION
+    list_select_related = []  #: FK/OneToOne fields to select_related in list queryset.
+    list_prefetch_related = []  #: M2M/reverse FK fields to prefetch_related in list queryset.
+
     # permission custom
     only_superuser = False  #: Restrict access to superusers only.
 
@@ -503,12 +507,11 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
                     from django_webix.contrib.extra_fields.models import ModelField
 
                     content_type_pk = ContentType.objects.get_for_model(self.model).pk
-                    if (
-                        cache.get("django_webix_extra_fields", None) is not None
-                        and cache.get("django_webix_extra_fields").get(content_type_pk, None) is not None
-                    ):
+                    cached_fields = cache.get("django_webix_extra_fields", {})
+                    field_configs = cached_fields.get(content_type_pk) if cached_fields else None
+                    if field_configs is not None:
                         model_fields_names = []
-                        for field_config in cache.get("django_webix_extra_fields").get(content_type_pk):
+                        for field_config in field_configs:
                             model_fields_names.append(field_config["field_name"])
                             if field_config["has_choices"]:
                                 self.extra_header.setdefault(field_config["field_name"], {})["choice"] = True
@@ -577,7 +580,12 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
         Returns:
             QuerySet: The queryset for the list view.
         """
-        return self.model._default_manager.all()
+        qs = self.model._default_manager.all()
+        if self.list_select_related:
+            qs = qs.select_related(*self.list_select_related)
+        if self.list_prefetch_related:
+            qs = qs.prefetch_related(*self.list_prefetch_related)
+        return qs
 
     def get_form_fields(self):
         """

@@ -26,6 +26,7 @@ class WebixFilterManager(DALManager.from_queryset(WebixFilterQueryset)):
                 | (Q(visibility="private") & Q(insert_user__isnull=True))
                 | (Q(visibility="restricted") & Q(insert_user__isnull=True))
             )
+        user_groups = cxpr.user.groups.all()
         return Q(
             Q(visibility="public")
             | (
@@ -33,7 +34,7 @@ class WebixFilterManager(DALManager.from_queryset(WebixFilterQueryset)):
                 & (
                     Q(insert_user=cxpr.user)
                     | Q(insert_user__isnull=True)
-                    | (Q(shared_edit_group=True) & Q(insert_user__groups__in=cxpr.user.groups.all()))
+                    | (Q(shared_edit_group=True) & Q(insert_user__groups__in=user_groups))
                 )
             )
             | (
@@ -41,8 +42,8 @@ class WebixFilterManager(DALManager.from_queryset(WebixFilterQueryset)):
                 & (
                     Q(insert_user=cxpr.user)
                     | Q(insert_user__isnull=True)
-                    | Q(assignees_groups__in=cxpr.user.groups.all())
-                    | (Q(shared_edit_group=True) & Q(insert_user__groups__in=cxpr.user.groups.all()))
+                    | Q(assignees_groups__in=user_groups)
+                    | (Q(shared_edit_group=True) & Q(insert_user__groups__in=user_groups))
                 )
             )
         )
