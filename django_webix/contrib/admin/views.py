@@ -1,6 +1,7 @@
 from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.contrib.auth.views import PasswordChangeView, PasswordResetConfirmView
+from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.utils.translation import gettext as _
 from django_webix.contrib.admin.forms import UserForm
@@ -39,7 +40,7 @@ class PasswordResetConfirmViewCustom(PasswordResetConfirmView):
     def form_valid(self, form):
         try:
             return super().form_valid(form)
-        except Exception as e:
+        except ValidationError as e:
             form.add_error("new_password1", e)
             return self.render_to_response(self.get_context_data(form=form))
 
@@ -57,6 +58,6 @@ class PasswordChangeViewCustom(PasswordChangeView):
     def form_valid(self, form):
         try:
             return super().form_valid(form)
-        except Exception as e:
+        except ValidationError as e:
             form.add_error("new_password1", e)
             return self.render_to_response(self.get_context_data(form=form))

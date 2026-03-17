@@ -2,6 +2,7 @@ from django.apps import apps
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.postgres.fields import ArrayField
+from django.core.exceptions import FieldDoesNotExist, FieldError
 from django.db import models
 from django.db.models import Case, CharField, F, Func, Value, When
 from django.db.models.fields.reverse_related import ForeignObjectRel
@@ -205,7 +206,7 @@ class FilterSuggestExact(View):
                     suggest = [{"id": x[field_name], "value": x[field_name]} for x in suggest]
 
                 return JsonResponse(suggest, safe=False)
-            except Exception:
+            except (LookupError, FieldDoesNotExist, FieldError, ValueError, KeyError):
                 pass
         return JsonResponse({}, safe=False)
 
@@ -480,7 +481,7 @@ class WebixFilterUpdate(WebixFilterMixin, UpdateView):
                     json_elaborated = get_JSON_for_JQB(json_elaborated, model_class)
                     if not check_filter(json_elaborated):
                         correct = False
-                except Exception:
+                except (LookupError, ValueError, KeyError):
                     correct = False
 
         context.update({"check_filter": correct, "limit_suggest": get_limit_suggest()})

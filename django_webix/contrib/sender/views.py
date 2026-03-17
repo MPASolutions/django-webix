@@ -22,7 +22,7 @@ from django.db.models import (
     When,
 )
 from django.db.models.functions import Cast, Left, StrIndex, Substr
-from django.http import Http404, HttpResponseForbidden, JsonResponse
+from django.http import Http404, HttpResponseBadRequest, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -164,8 +164,9 @@ class SenderGetListView(View):
 
         if use_dynamic_filters and filters_exists:
             filters = []
+            allowed_filters = WebixFilter.objects.filter(WebixFilter.objects.get_filter())
             for pk in pks:
-                _filter = get_object_or_404(WebixFilter, pk=pk)
+                _filter = get_object_or_404(allowed_filters, pk=pk)
                 if contentype.lower() != _filter.model.lower():
                     return JsonResponse({"status": _("Content type doesn't match")}, status=400)
                 filters.append(_filter)
@@ -202,7 +203,7 @@ class SenderGetListView(View):
                         try:
                             json.dumps(_value)
                             _json[i] = _value
-                        except Exception:
+                        except (TypeError, ValueError):
                             _json[i] = str(_value)
                     recipients.append(_json)
                 return JsonResponse(recipients, safe=False)
@@ -211,7 +212,6 @@ class SenderGetListView(View):
 
 
 @method_decorator(login_required, name="dispatch")
-@method_decorator(csrf_exempt, name="dispatch")
 class SenderSendView(View):
     http_method_names = ["post", "head", "options"]
 
@@ -231,7 +231,10 @@ class SenderSendView(View):
         typology = request.POST.get("typology", None)
         subject = request.POST.get("subject", "")
         body = request.POST.get("body", "")
-        recipients = json.loads(request.POST.get("recipients", "{}"))
+        try:
+            recipients = json.loads(request.POST.get("recipients", "{}"))
+        except json.JSONDecodeError:
+            return HttpResponseBadRequest("Invalid JSON in recipients")
         presend = request.POST.get("presend", None)
 
         extra = None
@@ -852,7 +855,6 @@ class SenderMessagesChatView(WebixTemplateView):
 
 @method_decorator(login_required, name="dispatch")
 @method_decorator(user_passes_test(lambda u: u.is_superuser), name="dispatch")
-@method_decorator(csrf_exempt, name="dispatch")
 class SenderInvoiceManagementView(WebixTemplateView):
     template_name = "django_webix/sender/invoices.js"
 
@@ -893,7 +895,7 @@ class SenderInvoiceManagementView(WebixTemplateView):
 
         # Check that the filters are valid
         if group not in self.groups:
-            return Http404
+            raise Http404("Invalid invoices period group")
 
         # Get all sender types of various messages for the set filters
         senders = MessageSent.objects.filter(creation_date__year=year, status="sent")
@@ -1059,7 +1061,10 @@ class SenderTelegramWebhookView(View):
         TELEGRAM = next((item for item in settings.WEBIX_SENDER["send_methods"] if item["method"] == "telegram"), {})
         CONFIG_TELEGRAM = TELEGRAM.get("config")
 
-        response = json.loads(request.body)
+        try:
+            response = json.loads(request.body)
+        except json.JSONDecodeError:
+            return JsonResponse({"error": "Invalid JSON"}, status=400)
 
         # Change language
         if "message" in response and "from" in response["message"] and "language_code" in response["message"]["from"]:
@@ -1124,6 +1129,6 @@ class SenderTelegramWebhookView(View):
                 dispatcher.add_handler(handler)
 
         # Update dispatcher
-        dispatcher.process_update(Update.de_json(json.loads(request.body), bot))
+        dispatcher.process_update(Update.de_json(response, bot))
 
         return JsonResponse({"ok": "POST request processed"})

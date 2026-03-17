@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.contenttypes.models import ContentType
-from django.utils.safestring import mark_safe
+from django.utils.html import format_html_join
 from django.utils.translation import gettext as _
 from django_webix.contrib.admin.forms import WebixAdminMenuForm
 from django_webix.contrib.admin.models import WebixAdminMenu, WebixAdminMenuLanguage
@@ -52,7 +52,7 @@ def menu_dwadmin_register(site):
         )
 
         def get_groups_string(self, item):
-            return mark_safe(", ".join([g[1] for g in item.groups.values_list()]))
+            return format_html_join(", ", "{}", ((g[1],) for g in item.groups.values_list()))
 
         get_groups_string.short_description = _("Groups")
 
