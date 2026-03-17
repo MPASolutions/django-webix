@@ -8,6 +8,7 @@ from django.db.models import Case, When
 from django.http import Http404, HttpResponseRedirect
 from django.urls import path
 from django.utils.decorators import method_decorator
+from django.utils.html import escapejs
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 from django_webix.utils.decorators import script_login_required
@@ -452,6 +453,9 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
                         extra_header += ","
                     extra_header += defaults["extra_header"]
 
+                # Escape string values for safe JS interpolation
+                _escaped_header = escapejs(str(header_title))
+
                 field_list = {
                     "field_type": type(model_field),
                     "field_name": field_name,
@@ -467,7 +471,7 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
                 {extra_header} }}""".format(
                         field_name=field_name,
                         header_icon="editheadericon" if editor != "" else '""',
-                        header_title=header_title,
+                        header_title=_escaped_header,
                         filter=filter_option,
                         format_type=" format: " + format_type + ", " if format_type is not None else "",
                         extra_filter_options=(
