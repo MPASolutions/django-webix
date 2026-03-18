@@ -45,8 +45,8 @@ msgid ""
 "Field name must not contain spaces and special characters, and must begin "
 "with a letter"
 msgstr ""
-"Der Feldname darf keine Leer- und Sonderzeichen enthalten und muss mit einem "
-"Buchstaben beginnen"
+"Der Feldname darf keine Leer- und Sonderzeichen enthalten und muss mit einem"
+" Buchstaben beginnen"
 
 #: contrib/extra_fields/models.py:52
 msgid "Field type"
@@ -351,12 +351,12 @@ msgstr "Kein Ganzzahlfeld"
 #: templates/django_webix/include/form_validation.js:76
 #: templates/django_webix/include/form_validation.js:117
 msgid "Value less than "
-msgstr "Wert kleiner als"
+msgstr "Wert kleiner als "
 
 #: templates/django_webix/include/form_validation.js:80
 #: templates/django_webix/include/form_validation.js:121
 msgid "Value greater than "
-msgstr "Wert größer als"
+msgstr "Wert größer als "
 
 #: templates/django_webix/include/form_validation.js:113
 msgid "Not decimal field"
@@ -364,11 +364,11 @@ msgstr "Feld nicht dezimal"
 
 #: templates/django_webix/include/form_validation.js:142
 msgid "String shorter than "
-msgstr "Zeichenfolge kürzer als"
+msgstr "Zeichenfolge kürzer als "
 
 #: templates/django_webix/include/form_validation.js:146
 msgid "String longer than "
-msgstr "Zeichenfolge länger als"
+msgstr "Zeichenfolge länger als "
 
 #: templates/django_webix/include/form_warnings.js:20
 msgid "Oops! Some warnings here..."
@@ -559,8 +559,8 @@ msgid ""
 "Template style is improperly configured only options are 'standard' or "
 "'tabs' (standard by default)."
 msgstr ""
-"Template-Stil nicht richtig konfiguriert, einzige Optionen sind \"standard\" "
-"oder \"tabs\" (standardmäßig)"
+"Template-Stil nicht richtig konfiguriert, einzige Optionen sind \"standard\""
+" oder \"tabs\" (standardmäßig)"
 
 #: views/generic/create_update.py:466 views/generic/create_update.py:567
 #: views/generic/delete.py:54 views/generic/detail.py:20

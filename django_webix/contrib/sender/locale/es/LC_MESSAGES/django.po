@@ -687,15 +687,15 @@ msgstr "Es necesario rellenar todos los campos obligatorios"
 
 #: contrib/sender/templates/django_webix/sender/sender.js:205
 msgid "Valid recipients: "
-msgstr "Destinatarios válidos:"
+msgstr "Destinatarios válidos: "
 
 #: contrib/sender/templates/django_webix/sender/sender.js:206
 msgid "Invalids recipients: "
-msgstr "Destinatarios inválidos:"
+msgstr "Destinatarios inválidos: "
 
 #: contrib/sender/templates/django_webix/sender/sender.js:207
 msgid "Duplicate recipients: "
-msgstr "Destinatarios duplicados:"
+msgstr "Destinatarios duplicados: "
 
 #: contrib/sender/templates/django_webix/sender/sender.js:210
 msgid "Are you sure to send this message?"

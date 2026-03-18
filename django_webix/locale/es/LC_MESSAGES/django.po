@@ -367,12 +367,12 @@ msgstr "Valor no numérico"
 #: templates/django_webix/include/form_validation.js:76
 #: templates/django_webix/include/form_validation.js:117
 msgid "Value less than "
-msgstr "Valor menor que"
+msgstr "Valor menor que "
 
 #: templates/django_webix/include/form_validation.js:80
 #: templates/django_webix/include/form_validation.js:121
 msgid "Value greater than "
-msgstr "Valor mayor que"
+msgstr "Valor mayor que "
 
 #: templates/django_webix/include/form_validation.js:113
 msgid "Not decimal field"
@@ -380,11 +380,11 @@ msgstr "Sin campo decimal"
 
 #: templates/django_webix/include/form_validation.js:142
 msgid "String shorter than "
-msgstr "Cadena más corta que"
+msgstr "Cadena más corta que "
 
 #: templates/django_webix/include/form_validation.js:146
 msgid "String longer than "
-msgstr "Cadena más larga que"
+msgstr "Cadena más larga que "
 
 #: templates/django_webix/include/form_warnings.js:20
 msgid "Oops! Some warnings here..."
@@ -577,8 +577,8 @@ msgid ""
 "Template style is improperly configured only options are 'standard' or "
 "'tabs' (standard by default)."
 msgstr ""
-"El estilo de la plantilla está configurado incorrectamente, las opciones son "
-"'estándar' o 'pestañas' (estándar por defecto)."
+"El estilo de la plantilla está configurado incorrectamente, las opciones son"
+" 'estándar' o 'pestañas' (estándar por defecto)."
 
 #: views/generic/create_update.py:466 views/generic/create_update.py:567
 #: views/generic/delete.py:54 views/generic/detail.py:20

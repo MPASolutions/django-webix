@@ -351,12 +351,12 @@ msgstr "Campo non intero"
 #: templates/django_webix/include/form_validation.js:76
 #: templates/django_webix/include/form_validation.js:117
 msgid "Value less than "
-msgstr "Valore minore di"
+msgstr "Valore minore di "
 
 #: templates/django_webix/include/form_validation.js:80
 #: templates/django_webix/include/form_validation.js:121
 msgid "Value greater than "
-msgstr "Valore maggiore di"
+msgstr "Valore maggiore di "
 
 #: templates/django_webix/include/form_validation.js:113
 msgid "Not decimal field"
@@ -364,11 +364,11 @@ msgstr "Valore non decimale"
 
 #: templates/django_webix/include/form_validation.js:142
 msgid "String shorter than "
-msgstr "Stringa più corta di"
+msgstr "Stringa più corta di "
 
 #: templates/django_webix/include/form_validation.js:146
 msgid "String longer than "
-msgstr "Stringa più lunga di"
+msgstr "Stringa più lunga di "
 
 #: templates/django_webix/include/form_warnings.js:20
 msgid "Oops! Some warnings here..."
@@ -647,8 +647,8 @@ msgid ""
 "Json response is available only if get_queryset() return a queryset and not "
 "a list"
 msgstr ""
-"La risposta in json è disponibile solo se get_queryset() ritorna un queryset "
-"e non una lista"
+"La risposta in json è disponibile solo se get_queryset() ritorna un queryset"
+" e non una lista"
 
 #: views/generic/list.py:1192
 msgid "This action is not registered"
@@ -664,7 +664,8 @@ msgstr "Questo permesso non è registrato su questa classe"
 
 #: views/generic/list.py:1309
 msgid "Generic TemplateListView needs to define data for datatable"
-msgstr "In un generico TemplateListView vanno definiti i dati per il datatable"
+msgstr ""
+"In un generico TemplateListView vanno definiti i dati per il datatable"
 
 #~ msgid "Select an action"
 #~ msgstr "Scegli una azione"
