@@ -13,7 +13,7 @@ geo_field_classes = {
 }
 
 
-def get_model_geo_field_names(model):
+def get_model_geo_field_names(model: type[models.Model]) -> list[str]:
     geo_field_names = []
     for field in model._meta.fields:
         if type(field) in geo_field_classes.values():
@@ -21,7 +21,9 @@ def get_model_geo_field_names(model):
     return geo_field_names
 
 
-def get_layers(model, qxs_layers=None, geo_field_name=None):
+def get_layers(
+    model: type[models.Model] | None, qxs_layers: list[str] | None = None, geo_field_name: str | None = None
+) -> list[dict]:
     layers = []
 
     if apps.is_installed("qxs") and apps.is_installed("django_webix_leaflet") and model is not None:

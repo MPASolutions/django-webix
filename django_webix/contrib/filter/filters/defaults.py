@@ -1,4 +1,5 @@
 import json
+from typing import TYPE_CHECKING
 
 from django.db.models import Q
 from django_filtersmerger import RequestFilter
@@ -6,11 +7,14 @@ from django_webix.contrib.filter.models import WebixFilter
 from django_webix.contrib.filter.utils.json_converter import get_JSON_for_DB
 from django_webix.utils.filters import from_dict_to_qset
 
+if TYPE_CHECKING:
+    from django.db.models import QuerySet
+
 
 class DjangoAdvancedOTFWebixFilter(RequestFilter):
     PARAM = "OTFFILTER"
 
-    def filter_queryset(self, queryset, **kwargs):
+    def filter_queryset(self, queryset: QuerySet, **kwargs) -> QuerySet:
         otf_filter = self.get_param(self.PARAM)
         if otf_filter not in [None, ""]:
             otf_qset = from_dict_to_qset(get_JSON_for_DB(json.loads(otf_filter)), model=queryset.model)
@@ -22,7 +26,7 @@ class DjangoAdvancedWebixFilter(RequestFilter):
 
     PARAM = "ADVANCEDFILTER"
 
-    def filter_queryset(self, queryset, **kwargs):
+    def filter_queryset(self, queryset: QuerySet, **kwargs) -> QuerySet:
         # attention leaflet fails to send the list as usually happens in the GET / PORT param of jquery,
         # so a split is needed
         dwf_ids = self.get_param(self.PARAM)

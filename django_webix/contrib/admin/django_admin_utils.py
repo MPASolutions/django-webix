@@ -1,12 +1,18 @@
+from typing import TYPE_CHECKING
+
 from django.contrib import admin
 from django.contrib.contenttypes.models import ContentType
+from django.http import HttpRequest
 from django.utils.html import format_html_join
 from django.utils.translation import gettext as _
 from django_webix.contrib.admin.forms import WebixAdminMenuForm
 from django_webix.contrib.admin.models import WebixAdminMenu, WebixAdminMenuLanguage
 
+if TYPE_CHECKING:
+    from django_webix.contrib.admin.sites import AdminWebixSite
 
-def menu_dwadmin_register(site):
+
+def menu_dwadmin_register(site: AdminWebixSite):
     from mptt.admin import DraggableMPTTAdmin
 
     class MenuLanguageInline(admin.StackedInline):
@@ -51,12 +57,14 @@ def menu_dwadmin_register(site):
             ),
         )
 
-        def get_groups_string(self, item):
+        def get_groups_string(self, item: WebixAdminMenu) -> str:
             return format_html_join(", ", "{}", ((g[1],) for g in item.groups.values_list()))
 
         get_groups_string.short_description = _("Groups")
 
-        def get_form(self, request, obj=None, change=False, **kwargs):
+        def get_form(
+            self, request: HttpRequest, obj: WebixAdminMenu | None = None, change: bool = False, **kwargs
+        ) -> type[WebixAdminMenuForm]:
             form = super().get_form(request, obj, change, **kwargs)
             _models = list(set([model for (model, prefix), model_admin in site._registry.items()]))
             qs = ContentType.objects.all()

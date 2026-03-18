@@ -21,7 +21,7 @@ except ImportError:
 
 
 class ExtraFieldsQuerySet(QuerySet):
-    def _annotate(self, args, kwargs, select=True):
+    def _annotate(self, args: tuple, kwargs: dict, select: bool = True) -> "ExtraFieldsQuerySet":
         self._validate_values_are_expressions(args + tuple(kwargs.values()), method_name="annotate")
         annotations = {}
         for arg in args:
@@ -70,7 +70,7 @@ class ExtraFieldsQuerySet(QuerySet):
         return clone
 
 
-def add_extra_fields_to_queryset(queryset):
+def add_extra_fields_to_queryset(queryset: QuerySet) -> QuerySet:
     if "makemigrations" not in sys.argv and not any("migrate" in arg for arg in sys.argv):
         from django.contrib.contenttypes.models import ContentType
 
@@ -105,10 +105,10 @@ def add_extra_fields_to_queryset(queryset):
 
 class ExtraFieldsManager(Manager.from_queryset(ExtraFieldsQuerySet)):
 
-    def no_extra_fields(self):
+    def no_extra_fields(self) -> QuerySet:
         return super().get_queryset()
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet:
         queryset = super().get_queryset()
         queryset = add_extra_fields_to_queryset(queryset)
         return queryset

@@ -1,4 +1,7 @@
 from django.conf import settings
+from django.contrib.auth.models import AbstractBaseUser
+from django.db.models import Model
+from django.http import HttpRequest
 from django.urls import resolve, reverse
 from django.urls.exceptions import NoReverseMatch
 from django.utils.translation import gettext as _
@@ -45,67 +48,67 @@ class WebixPermissionsBaseMixin:
 
     remove_disabled_buttons = False
 
-    def get_failure_add_blocking_objects(self, request):
+    def get_failure_add_blocking_objects(self, request: HttpRequest) -> list[dict]:
         return []  # {'text': '', 'url': ''},
 
-    def get_failure_change_blocking_objects(self, request, obj=None):
+    def get_failure_change_blocking_objects(self, request: HttpRequest, obj: Model | None = None) -> list[dict]:
         return []
 
-    def get_failure_delete_blocking_objects(self, request, obj=None):
+    def get_failure_delete_blocking_objects(self, request: HttpRequest, obj: Model | None = None) -> list[dict]:
         return []
 
-    def get_failure_view_blocking_objects(self, request, obj=None):
+    def get_failure_view_blocking_objects(self, request: HttpRequest, obj: Model | None = None) -> list[dict]:
         return []
 
-    def get_failure_add_related_objects(self, request):
+    def get_failure_add_related_objects(self, request: HttpRequest) -> list[dict]:
         if self.model is not None:
             model_related_objects = getattr(self.model, "get_failure_add_related_objects", None)
             if model_related_objects is not None:
                 return model_related_objects(request=request)
         return []
 
-    def get_failure_change_related_objects(self, request, obj=None):
+    def get_failure_change_related_objects(self, request: HttpRequest, obj: Model | None = None) -> list[dict]:
         if self.model is not None:
             model_related_objects = getattr(self.model, "get_failure_change_related_objects", None)
             if model_related_objects is not None:
                 return model_related_objects(request=request, obj=obj)
         return []
 
-    def get_failure_delete_related_objects(self, request, obj=None):
+    def get_failure_delete_related_objects(self, request: HttpRequest, obj: Model | None = None) -> list[dict]:
         if self.model is not None:
             model_related_objects = getattr(self.model, "get_failure_delete_related_objects", None)
             if model_related_objects is not None:
                 return model_related_objects(request=request, obj=obj)
         return []
 
-    def get_failure_view_related_objects(self, request, obj=None):
+    def get_failure_view_related_objects(self, request: HttpRequest, obj: Model | None = None) -> list[dict]:
         if self.model is not None:
             model_related_objects = getattr(self.model, "get_failure_view_related_objects", None)
             if model_related_objects is not None:
                 return model_related_objects(request=request, obj=obj)
         return []
 
-    def has_add_django_user_permission(self, user):
+    def has_add_django_user_permission(self, user: AbstractBaseUser) -> bool:
         if self.model is not None:
             return user.has_perm("{}.add_{}".format(self.model._meta.app_label, self.model._meta.model_name))
         return False
 
-    def has_change_django_user_permission(self, user):
+    def has_change_django_user_permission(self, user: AbstractBaseUser) -> bool:
         if self.model is not None:
             return user.has_perm("{}.change_{}".format(self.model._meta.app_label, self.model._meta.model_name))
         return False
 
-    def has_delete_django_user_permission(self, user):
+    def has_delete_django_user_permission(self, user: AbstractBaseUser) -> bool:
         if self.model is not None:
             return user.has_perm("{}.delete_{}".format(self.model._meta.app_label, self.model._meta.model_name))
         return False
 
-    def has_view_django_user_permission(self, user):
+    def has_view_django_user_permission(self, user: AbstractBaseUser) -> bool:
         if self.model is not None:
             return user.has_perm("{}.view_{}".format(self.model._meta.app_label, self.model._meta.model_name))
         return False
 
-    def has_module_permission(self, request):
+    def has_module_permission(self, request: HttpRequest) -> bool:
         if not self.check_permissions:
             return True
         if self.module_permission is not None:
@@ -114,10 +117,10 @@ class WebixPermissionsBaseMixin:
             return request.user.has_module_perms(self.model._meta.app_label)
         return False
 
-    def get_remove_disabled_buttons(self, request):
+    def get_remove_disabled_buttons(self, request: HttpRequest) -> bool:
         return self.remove_disabled_buttons
 
-    def _has_add_permission(self, request):
+    def _has_add_permission(self, request: HttpRequest) -> bool:
         if not self.check_permissions:
             return True
         elif self.add_permission is not None:
@@ -132,7 +135,7 @@ class WebixPermissionsBaseMixin:
                 return has_permission(request=request)
         return True
 
-    def _has_change_permission(self, request, obj=None):
+    def _has_change_permission(self, request: HttpRequest, obj: Model | None = None) -> bool:
         if not self.check_permissions:
             return True
         elif self.change_permission is not None:
@@ -147,7 +150,7 @@ class WebixPermissionsBaseMixin:
                 return has_permission(request=request, obj=obj)
         return True
 
-    def _has_delete_permission(self, request, obj=None):
+    def _has_delete_permission(self, request: HttpRequest, obj: Model | None = None) -> bool:
         if not self.check_permissions:
             return True
         elif self.delete_permission is not None:
@@ -162,7 +165,7 @@ class WebixPermissionsBaseMixin:
                 return has_permission(request=request, obj=obj)
         return True
 
-    def _has_view_permission(self, request, obj=None):
+    def _has_view_permission(self, request: HttpRequest, obj: Model | None = None) -> bool:
         if not self.check_permissions:
             return True
         elif self.view_permission is not None:
@@ -177,34 +180,38 @@ class WebixPermissionsBaseMixin:
                 return has_permission(request=request, obj=obj)
         return True
 
-    def _has_view_or_change_permission(self, request, obj=None):
+    def _has_view_or_change_permission(self, request: HttpRequest, obj: Model | None = None) -> bool:
         if self.view_permission is not None or self.change_permission is not None:
             return self.view_permission or self.change_permission
         return self._has_view_permission(request=request, obj=obj) or self._has_change_permission(
             request=request, obj=obj
         )
 
-    def _get_info_no_add_permission(self, has_permission, request):
+    def _get_info_no_add_permission(self, has_permission: bool, request: HttpRequest) -> list[str]:
         if not has_permission:
             return [_("You haven't add permission")]
         return []
 
     def _get_info_no_change_permission(
         self,
-        has_permission,
-        request,
-        obj=None,
-    ):
+        has_permission: bool,
+        request: HttpRequest,
+        obj: Model | None = None,
+    ) -> list[str]:
         if not has_permission:
             return [_("You haven't change permission")]
         return []
 
-    def _get_info_no_delete_permission(self, has_permission, request, obj=None):
+    def _get_info_no_delete_permission(
+        self, has_permission: bool, request: HttpRequest, obj: Model | None = None
+    ) -> list[str]:
         if not has_permission:
             return [_("You haven't delete permission")]
         return []
 
-    def _get_info_no_view_permission(self, has_permission, request, obj=None):
+    def _get_info_no_view_permission(
+        self, has_permission: bool, request: HttpRequest, obj: Model | None = None
+    ) -> list[str]:
         if not has_permission:
             return [_("You haven't view permission")]
         return []
@@ -218,34 +225,40 @@ class WebixPermissionsMixin(WebixPermissionsBaseMixin):
     for CRUD operations and retrieve context data for Webix templates.
     """
 
-    def has_view_or_change_permission(self, request, obj=None):
+    def has_view_or_change_permission(self, request: HttpRequest, obj: Model | None = None) -> bool:
         return self._has_view_or_change_permission(request, obj)
 
-    def has_add_permission(self, request):
+    def has_add_permission(self, request: HttpRequest) -> bool:
         return self._has_add_permission(request)
 
-    def has_change_permission(self, request, obj=None):
+    def has_change_permission(self, request: HttpRequest, obj: Model | None = None) -> bool:
         return self._has_change_permission(request, obj)
 
-    def has_delete_permission(self, request, obj=None):
+    def has_delete_permission(self, request: HttpRequest, obj: Model | None = None) -> bool:
         return self._has_delete_permission(request, obj)
 
-    def has_view_permission(self, request, obj=None):
+    def has_view_permission(self, request: HttpRequest, obj: Model | None = None) -> bool:
         return self._has_view_permission(request, obj)
 
-    def get_info_no_add_permission(self, has_permission, request):
+    def get_info_no_add_permission(self, has_permission: bool, request: HttpRequest) -> list[str]:
         return self._get_info_no_add_permission(has_permission, request)
 
-    def get_info_no_change_permission(self, has_permission, request, obj=None):
+    def get_info_no_change_permission(
+        self, has_permission: bool, request: HttpRequest, obj: Model | None = None
+    ) -> list[str]:
         return self._get_info_no_change_permission(has_permission, request, obj)
 
-    def get_info_no_delete_permission(self, has_permission, request, obj=None):
+    def get_info_no_delete_permission(
+        self, has_permission: bool, request: HttpRequest, obj: Model | None = None
+    ) -> list[str]:
         return self._get_info_no_delete_permission(has_permission, request, obj)
 
-    def get_info_no_view_permission(self, has_permission, request, obj=None):
+    def get_info_no_view_permission(
+        self, has_permission: bool, request: HttpRequest, obj: Model | None = None
+    ) -> list[str]:
         return self._get_info_no_view_permission(has_permission, request, obj)
 
-    def get_context_data_webix_permissions(self, request, obj=None, **kwargs):
+    def get_context_data_webix_permissions(self, request: HttpRequest, obj: Model | None = None, **kwargs) -> dict:
         """
         Retrieves context data for Webix permissions.
 
@@ -301,10 +314,10 @@ class WebixUrlUtilsMixin:
     This mixin provides methods to check if a URL is a popup and wrap URLs for popup usage.
     """
 
-    def is_popup(self):
+    def is_popup(self) -> bool:
         return self.request.GET.get("_popup", self.request.POST.get("_popup", False)) is not False
 
-    def wrap_url_popup(self, url):
+    def wrap_url_popup(self, url: str | None) -> str | None:
         if url is not None:
             if self.is_popup():
                 return url + "&_popup" if "?" in url else url + "?_popup"
@@ -313,7 +326,7 @@ class WebixUrlUtilsMixin:
         else:
             return None
 
-    def _check_url(self, url_name, reverse_kwargs=None):
+    def _check_url(self, url_name: str, reverse_kwargs: dict[str, str | int] | None = None) -> str | None:
         """
         Check if url_name exists
 
@@ -348,31 +361,31 @@ class WebixUrlMixin(WebixUrlUtilsMixin):
 
     url_using_namespace = False
 
-    def get_url_pattern_list(self):
+    def get_url_pattern_list(self) -> str:
         if self.url_pattern_list is not None:
             return self.url_pattern_list
         else:
             return "{}.list".format(self.get_model_name())
 
-    def get_url_pattern_create(self):
+    def get_url_pattern_create(self) -> str:
         if self.url_pattern_create is not None:
             return self.url_pattern_create
         else:
             return "{}.create".format(self.get_model_name())
 
-    def get_url_pattern_update(self):
+    def get_url_pattern_update(self) -> str:
         if self.url_pattern_update is not None:
             return self.url_pattern_update
         else:
             return "{}.update".format(self.get_model_name())
 
-    def get_url_pattern_delete(self):
+    def get_url_pattern_delete(self) -> str:
         if self.url_pattern_delete is not None:
             return self.url_pattern_delete
         else:
             return "{}.delete".format(self.get_model_name())
 
-    def get_model_name(self):
+    def get_model_name(self) -> str | None:
         if self.model is not None:
             if self.url_using_namespace is True:
                 _separator = ":"
@@ -381,17 +394,17 @@ class WebixUrlMixin(WebixUrlUtilsMixin):
             return "{}{}{}".format(self.model._meta.app_label, _separator, self.model._meta.model_name)
         return None
 
-    def get_url_list(self):
+    def get_url_list(self) -> str | None:
         if self.model is not None:
             _url_pattern_name = self._check_url(self.get_url_pattern_list())
             if _url_pattern_name is not None:
                 return self.wrap_url_popup(reverse(_url_pattern_name))
         return None
 
-    def get_url_create_kwargs(self):
+    def get_url_create_kwargs(self) -> dict[str, str] | None:
         return None
 
-    def get_url_create(self):
+    def get_url_create(self) -> str | None:
 
         if self.model is not None:
             # noinspection PyNoneFunctionAssignment
@@ -410,7 +423,7 @@ class WebixUrlMixin(WebixUrlUtilsMixin):
 
         return None
 
-    def get_url_update(self, obj=None):
+    def get_url_update(self, obj: Model | None = None) -> str | None:
         if self.model is not None:
             _url_pattern_name = self._check_url(self.get_url_pattern_update(), {"pk": 0})
             if _url_pattern_name is not None:
@@ -421,7 +434,7 @@ class WebixUrlMixin(WebixUrlUtilsMixin):
                 return self.wrap_url_popup(reverse(_url_pattern_name, kwargs={"pk": _pk}))
         return None
 
-    def get_url_delete(self, obj=None):
+    def get_url_delete(self, obj: Model | None = None) -> str | None:
         if self.model is not None:
             _url_pattern_name = self._check_url(self.get_url_pattern_delete(), {"pk": 0})
             if _url_pattern_name is not None:
@@ -432,10 +445,12 @@ class WebixUrlMixin(WebixUrlUtilsMixin):
                 return self.wrap_url_popup(reverse(_url_pattern_name, kwargs={"pk": _pk}))
         return None
 
-    def get_view_prefix(self):
+    def get_view_prefix(self) -> str:
         return "{}_{}_".format(self.model._meta.app_label, self.model._meta.model_name)
 
-    def get_context_data_webix_url(self, request, obj=None, **kwargs):
+    def get_context_data_webix_url(
+        self, request: HttpRequest, obj: Model | None = None, **kwargs
+    ) -> dict[str, str | bool | type[Model] | None]:
         """
         Retrieves context data for Webix URLs.
 
@@ -473,13 +488,13 @@ class WebixBaseMixin:
 
     content_type = "application/javascript"
 
-    def get_container_id(self, request):
+    def get_container_id(self, request: HttpRequest) -> str:
         return settings.WEBIX_CONTAINER_ID
 
-    def get_overlay_container_id(self, request):
+    def get_overlay_container_id(self, request: HttpRequest) -> str:
         return getattr(settings, "WEBIX_OVERLAY_CONTAINER_ID", settings.WEBIX_CONTAINER_ID)
 
-    def get_layers(self, area=None):
+    def get_layers(self, area: str | None = None) -> list[dict]:
         """
         Function to obtain list of layers
         :param area: 'columns_list' or 'actions_list' or None
@@ -492,7 +507,7 @@ class WebixBaseMixin:
 
         return layers
 
-    def get_context_data_webix_base(self, request, **kwargs):
+    def get_context_data_webix_base(self, request: HttpRequest, **kwargs) -> dict:
 
         context = {
             "webix_container_id": self.get_container_id(request=self.request),
@@ -525,12 +540,12 @@ class WebixTemplateView(WebixBaseMixin, TemplateView):
 
     content_type = "text/html"
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs) -> dict[str, str | bool | None]:
         context = super(WebixTemplateView, self).get_context_data(**kwargs)
         context.update(self.get_context_data_webix_base(request=self.request))
         return context
 
-    def get_view_prefix(self):
+    def get_view_prefix(self) -> str:
         return ""
 
 
@@ -546,27 +561,27 @@ class WebixFormView(WebixTemplateView, WebixUrlUtilsMixin, BaseFormView):
 
     url_pattern_send = None
 
-    def get_form_kwargs(self):
+    def get_form_kwargs(self) -> dict[str, str | bool | None]:
         kwargs = super().get_form_kwargs()
         kwargs.update({"request": self.request})
         return kwargs
 
-    def get_url_pattern_send(self):
+    def get_url_pattern_send(self) -> str:
         if self.url_pattern_send is not None:
             return self.url_pattern_send
         else:
             return resolve(self.request.path_info).url_name
 
-    def get_url_send(self):
+    def get_url_send(self) -> str:
         _url_pattern_name = self._check_url(self.get_url_pattern_send())
         if _url_pattern_name is not None:
             return self.wrap_url_popup(reverse(_url_pattern_name))
         return None
 
-    def get_view_prefix(self):
+    def get_view_prefix(self) -> str:
         return self.__module__
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs) -> dict[str, str | bool | None]:
         context = super(WebixFormView, self).get_context_data(**kwargs)
         context.update(
             {

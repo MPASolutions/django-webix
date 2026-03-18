@@ -1,10 +1,15 @@
 import datetime
+from typing import TYPE_CHECKING
 
 from django.db.models import F, Q
 from django.utils.html import escapejs
 from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
 from django_webix.contrib.tutorial.models import TutorialItem
+
+if TYPE_CHECKING:
+    from django.db.models import QuerySet
+
 from django_webix.views import WebixListView as ListView
 
 
@@ -23,7 +28,7 @@ class TutorialListView(ListView):
     change_permission = False
     delete_permission = False
 
-    def get_fields(self):
+    def get_fields(self) -> list[dict]:
         _fields = [
             {
                 "field_name": "icon",
@@ -83,7 +88,9 @@ class TutorialListView(ListView):
         ]
         return super().get_fields(fields=_fields)
 
-    def get_queryset(self, initial_queryset=None, apply_translations=True, **kwargs):
+    def get_queryset(
+        self, initial_queryset: QuerySet | None = None, apply_translations: bool = True, **kwargs
+    ) -> QuerySet:
         queryset = super(TutorialListView, self).get_queryset(initial_queryset=initial_queryset)
 
         # Icon

@@ -50,7 +50,7 @@ class WebixFilterForm(WebixModelForm):
         else:
             self.json_elaborated = None
 
-    def get_fieldsets(self, **kwargs):
+    def get_fieldsets(self, **kwargs) -> list[dict]:
         fs = self.get_elements
 
         fs["filter"].update({"hidden": True})
@@ -116,7 +116,7 @@ class WebixFilterForm(WebixModelForm):
             }
         ]
 
-    def clean(self):
+    def clean(self) -> dict[str, str]:
         cleaned_data = super().clean()
         if (
             "visibility" in cleaned_data

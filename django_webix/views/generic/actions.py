@@ -5,7 +5,8 @@ import zipfile
 from wsgiref.util import FileWrapper
 
 from django.db import models
-from django.http import HttpResponse, JsonResponse
+from django.db.models import QuerySet
+from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.utils.translation import gettext_lazy as _
 from django_webix.views import WebixTemplateView
 from django_webix.views.generic.decorators import action_config
@@ -26,7 +27,7 @@ class DeleteRelatedObjectsView(WebixTemplateView):
 
     template_name = "django_webix/include/action_deleterelatedobjects.js"
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs) -> dict:
         context = super().get_context_data(**kwargs)
         queryset = kwargs.get("queryset")
 
@@ -57,7 +58,7 @@ class DeleteRelatedObjectsView(WebixTemplateView):
     reload_list=True,
     template_view=DeleteRelatedObjectsView,
 )
-def multiple_delete_action(self, request, qs):
+def multiple_delete_action(self, request: "HttpRequest", qs: "QuerySet") -> JsonResponse:
     """
     Deletes multiple objects and returns a JSON response with the result.
 
@@ -96,7 +97,7 @@ def multiple_delete_action(self, request, qs):
     allowed_permissions=["view"],
     reload_list=False,
 )
-def multiple_download_attachments(self, request, qs):
+def multiple_download_attachments(self, request: "HttpRequest", qs: "QuerySet") -> HttpResponse:
     """
     Downloads all file and image attachments associated with the selected objects.
 

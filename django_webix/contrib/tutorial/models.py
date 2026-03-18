@@ -15,7 +15,7 @@ class TutorialArea(Model):
         verbose_name_plural = _("Tutorial areas")
         ordering = ["name"]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "{}".format(self.name)
 
 
@@ -42,5 +42,5 @@ class TutorialItem(Model):
         verbose_name_plural = _("Tutorial items")
         ordering = ["name"]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "{}: {}".format(self.get_tutorial_type_display(), self.name)

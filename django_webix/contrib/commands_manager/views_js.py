@@ -1,5 +1,6 @@
 # noinspection PyUnresolvedReferences
-from argparse import _StoreFalseAction, _StoreTrueAction
+from argparse import Action, _StoreFalseAction, _StoreTrueAction
+from typing import TYPE_CHECKING
 
 from django.contrib.auth.decorators import login_required
 from django.core.management import get_commands, load_command_class
@@ -10,6 +11,10 @@ from django.utils.translation import gettext_lazy as _
 from django.views.generic import DetailView
 from django_webix.contrib.commands_manager.models import CommandExecution
 from django_webix.contrib.commands_manager.tasks import execute_command_task
+
+if TYPE_CHECKING:
+    from django.db.models import QuerySet
+    from django.http import HttpRequest
 
 # example fields command parameters
 # arguments = [
@@ -23,7 +28,7 @@ from django_webix.contrib.commands_manager.tasks import execute_command_task
 # ]
 
 
-def arg_elaborate(arg, par):
+def arg_elaborate(arg: Action, par: dict) -> dict:
     if arg.help:
         par["help"] = arg.help
     if arg.choices is not None:
@@ -60,14 +65,14 @@ def arg_elaborate(arg, par):
 
 @method_decorator(login_required, name="dispatch")
 class CommandParameters(DetailView):
-    def get_object(self, queryset=None):
+    def get_object(self, queryset: QuerySet | None = None) -> str:
         command_name = self.kwargs.get("command_name")
         if command_name not in get_commands():
             raise Http404(_("Invalid command name"))
         else:
             return command_name
 
-    def get(self, request, *args, **kwargs):
+    def get(self, request: HttpRequest, *args, **kwargs) -> JsonResponse:
         command_name = self.get_object()
         app_name = get_commands()[command_name]
         command = load_command_class(app_name, command_name)
@@ -94,7 +99,7 @@ class CommandParameters(DetailView):
 class CommandExecute(DetailView):
     model = CommandExecution
 
-    def get(self, request, *args, **kwargs):
+    def get(self, request: HttpRequest, *args, **kwargs) -> JsonResponse:
         ce = self.get_object()
         ce.last_execution_state = "started"
         ce.last_execution_date = timezone.now()

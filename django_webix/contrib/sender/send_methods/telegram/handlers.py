@@ -21,22 +21,22 @@ from telegram.ext import (
 )
 
 
-def start(update: Update, context: CallbackContext) -> None:
+def start(update: Update, context: CallbackContext):
     """Send a message when the command /start is issued."""
     update.message.reply_text(_("Hi!"))
 
 
-def help_command(update: Update, context: CallbackContext) -> None:
+def help_command(update: Update, context: CallbackContext):
     """Send a message when the command /help is issued."""
     update.message.reply_text(_("Help!"))
 
 
-def echo(update: Update, context: CallbackContext) -> None:
+def echo(update: Update, context: CallbackContext):
     """Echo the user message."""
     update.message.reply_text(update.message.text)
 
 
-def check_user(update: Update, context: CallbackContext) -> None:
+def check_user(update: Update, context: CallbackContext):
     """Check if user is enabled to chat with bot"""
 
     CONF = getattr(settings, "WEBIX_SENDER", None)

@@ -4,13 +4,13 @@ from django_dal.params import cxpr
 
 
 class WebixFilterQueryset(DALQuerySet):
-    def delete(self):
+    def delete(self) -> tuple[int, dict[str, int]]:
         self.query.distinct = False
         return super().delete()
 
 
 class WebixFilterManager(DALManager.from_queryset(WebixFilterQueryset)):
-    def get_filter(self, relations_limit=None):
+    def get_filter(self, relations_limit: int | None = None) -> Q:
         """
         Public: all
         Private: all only if there is no owner
@@ -48,5 +48,5 @@ class WebixFilterManager(DALManager.from_queryset(WebixFilterQueryset)):
             )
         )
 
-    def get_queryset(self, ignore_filters=False):
+    def get_queryset(self, ignore_filters: bool = False) -> WebixFilterQueryset:
         return super().get_queryset(ignore_filters).distinct()

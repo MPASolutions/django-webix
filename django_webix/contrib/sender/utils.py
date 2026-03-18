@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING
 
 from django.apps import apps
 from django.conf import settings
@@ -9,10 +9,15 @@ from django.utils.text import capfirst, format_lazy
 from django.utils.translation import gettext_lazy as _
 from django_webix.contrib.sender.models import DjangoWebixSender, MessageRecipient, MessageSent
 
+if TYPE_CHECKING:
+    from django.contrib.auth.base_user import AbstractBaseUser
+    from django.db.models import QuerySet
+    from django.http import HttpRequest
+
 CONF = getattr(settings, "WEBIX_SENDER", None)
 
 
-def user_can_send(user):
+def user_can_send(user: "AbstractBaseUser") -> bool:
     if user.is_anonymous:
         return False
 
@@ -30,7 +35,9 @@ def user_can_send(user):
     return True
 
 
-def get_messages_limit_user(queryset, request, only_list_enable=False):
+def get_messages_limit_user(
+    queryset: "QuerySet", request: "HttpRequest", only_list_enable: bool = False
+) -> "QuerySet":
     qset = Q()
     for recipient_config in CONF["recipients"]:
         app_label, model = recipient_config["model"].lower().split(".")
@@ -52,7 +59,7 @@ def get_messages_limit_user(queryset, request, only_list_enable=False):
     return queryset
 
 
-def get_messages_read_required(request, queryset=None):
+def get_messages_read_required(request: "HttpRequest", queryset: "QuerySet | None" = None) -> "QuerySet":
     """
     Get queryset of messages not read where reading is required
 
@@ -86,7 +93,7 @@ def get_messages_read_required(request, queryset=None):
     return queryset.distinct().order_by("-creation_date")
 
 
-def get_config_from_settings(method, request=None):
+def get_config_from_settings(method: str, request: "HttpRequest | None" = None) -> dict | None:
     config = next((item for item in settings.WEBIX_SENDER["send_methods"] if item["method"] == method), {}).get(
         "config"
     )
@@ -98,14 +105,14 @@ def get_config_from_settings(method, request=None):
 
 def send_mixin(
     send_method: str,
-    typology: Optional[int],
+    typology: int | None,
     subject: str,
     body: str,
-    recipients: Dict[str, List[int]],
-    presend: Optional[Any],
-    request=None,
-    **kwargs
-) -> Tuple[Dict[str, Any], int]:
+    recipients: dict[str, list[int]],
+    presend: str | None,
+    request: "HttpRequest | None" = None,
+    **kwargs,
+) -> tuple[dict, int]:
     """
     Function to send the message
 

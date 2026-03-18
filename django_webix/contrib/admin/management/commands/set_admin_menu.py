@@ -1,12 +1,12 @@
 from django.conf import settings
 from django.contrib.auth.models import Group
 from django.contrib.contenttypes.models import ContentType
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandParser
 from django.utils import translation
 from django_webix.contrib.admin.models import WebixAdminMenu, WebixAdminMenuLanguage
 
 
-def create_menu(parent, nodes, debug):
+def create_menu(parent: WebixAdminMenu | None, nodes: list[tuple], debug: bool):
     for node in nodes:
         model = None
         if node[0] is not None:
@@ -49,7 +49,7 @@ class Command(BaseCommand):
 
     help = "command to set the django-webix admin menus"
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: CommandParser):
         parser.add_argument(
             "--debug", action="store_true", help="prints the menus that would be created without making the change"
         )

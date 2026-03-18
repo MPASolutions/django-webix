@@ -1,8 +1,8 @@
 from django.apps import apps
-from django.db.models import Case, CharField, Value, When
+from django.db.models import Case, CharField, Model, Value, When
 
 
-def annotate_display(model, field_name):
+def annotate_display(model: type[Model], field_name: str) -> Case:
     """
     map field choices with display name, usefull in queryset annotate
     NB: con lazy string importante usare str(v)
@@ -18,7 +18,7 @@ def annotate_display(model, field_name):
     )
 
 
-def annotate_contenttype_verbose(model, field_name):
+def annotate_contenttype_verbose(model: type[Model], field_name: str) -> Case:
     """
     map content type model with verbose name, usefull in queryset annotate
     :param model: the model class which refer the field

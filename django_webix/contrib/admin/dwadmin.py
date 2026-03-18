@@ -1,9 +1,12 @@
+from typing import TYPE_CHECKING
+
 from django.apps import apps
 from django.conf import settings
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
-from django.db.models import F
+from django.db.models import F, Model, QuerySet
+from django.http import HttpRequest
 from django.urls import path
 from django.utils.html import escapejs
 from django.utils.text import format_lazy
@@ -18,35 +21,38 @@ from django_webix.contrib.admin.forms import (
 from django_webix.views import WebixUpdateView
 from django_webix.views.generic.actions import multiple_delete_action
 
+if TYPE_CHECKING:
+    from django.urls import URLPattern
+
 
 class UserAdmin(admin.ModelWebixAdmin):
-    def get_extra_context(self, view=None, request=None):
+    def get_extra_context(self, view: WebixUpdateView | None = None, request: HttpRequest | None = None) -> dict:
         context = super().get_extra_context(view, request)
         if issubclass(type(view), WebixUpdateView):
             context["auth_user_model"] = settings.AUTH_USER_MODEL.lower()
         return context
 
-    def has_add_permission(self, view, request):
+    def has_add_permission(self, view: WebixUpdateView, request: HttpRequest) -> bool:
         if request.user.is_superuser:
             return super().has_add_permission(view, request)
         return False
 
-    def has_change_permission(self, view, request, obj=None):
+    def has_change_permission(self, view: WebixUpdateView, request: HttpRequest, obj: Model | None = None) -> bool:
         if request.user.is_superuser:
             return super().has_change_permission(view, request, obj)
         return False
 
-    def has_delete_permission(self, view, request, obj=None):
+    def has_delete_permission(self, view: WebixUpdateView, request: HttpRequest, obj: Model | None = None) -> bool:
         if request.user.is_superuser:
             return super().has_delete_permission(view, request, obj)
         return False
 
-    def has_view_permission(self, view, request, obj=None):
+    def has_view_permission(self, view: WebixUpdateView, request: HttpRequest, obj: Model | None = None) -> bool:
         if request.user.is_superuser:
             return super().has_view_permission(view, request, obj)
         return False
 
-    def get_queryset(self, view=None, request=None):
+    def get_queryset(self, view: WebixUpdateView | None = None, request: HttpRequest | None = None) -> QuerySet:
         qs = super().get_queryset(request)
         qs = qs.annotate(userid=F("id"))
         return qs
@@ -176,7 +182,7 @@ class UserAdmin(admin.ModelWebixAdmin):
         },
     }
 
-    def get_list_display(self, view=None, request=None):
+    def get_list_display(self, view: WebixUpdateView | None = None, request: HttpRequest | None = None) -> list:
         _list_display = super().get_list_display(view=view, request=request)
         if apps.is_installed("hijack") and request.user.is_superuser:
             hijack_column = {
@@ -201,7 +207,7 @@ class UserAdmin(admin.ModelWebixAdmin):
 
     actions = [multiple_delete_action]
 
-    def get_urls(self):
+    def get_urls(self) -> list[URLPattern]:
         return [
             path(
                 "<int:pk>/password/admin",
@@ -210,7 +216,7 @@ class UserAdmin(admin.ModelWebixAdmin):
             ),
         ] + super().get_urls()
 
-    def user_change_password(self):
+    def user_change_password(self) -> type[WebixUpdateView]:
         _admin = self
 
         from django_webix.views import WebixUpdateView
@@ -227,7 +233,7 @@ class UserAdmin(admin.ModelWebixAdmin):
             enable_button_save_addanother = False
             enable_button_save_gotolist = _admin.enable_button_save_gotolist
 
-            def get_queryset(self):
+            def get_queryset(self) -> QuerySet:
                 return _admin.get_queryset(self.request)
 
         return WebixAdminUpdateView
@@ -381,7 +387,7 @@ class LogEntryAdmin(admin.ModelWebixAdmin):
         "url": {"field_name": "url", "queryset_exclude": True, "datalist_column": '{id: "url", hidden: true}'},
     }
 
-    def _get_objects_datatable_values(self, view, qs):
+    def _get_objects_datatable_values(self, view: WebixUpdateView, qs: QuerySet) -> list[dict]:
         data = super(view.__class__, view)._get_objects_datatable_values(qs)
         for item, value in zip(qs, data):
             value.update({"url": self.admin_site.get_object_url(item.content_type, object_pk=item.object_id)})

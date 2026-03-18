@@ -16,13 +16,14 @@ from django.db.models import (
     IntegerField,
     OuterRef,
     Q,
+    QuerySet,
     Subquery,
     Sum,
     Value,
     When,
 )
 from django.db.models.functions import Cast, Left, StrIndex, Substr
-from django.http import Http404, HttpResponseBadRequest, HttpResponseForbidden, JsonResponse
+from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBadRequest, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -61,13 +62,13 @@ class GetMessageUnreadView(WebixTemplateView):
     template_name = "django_webix/sender/include/popup_message_read_required.js"
     http_method_names = ["get", "post"]
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs) -> dict:
         context = super().get_context_data(**kwargs)
         get_messages_read_required = import_string(CONF["read_required"])
         context["message_unread"] = get_messages_read_required(self.request).first()
         return context
 
-    def post(self, request, *args, **kwargs):
+    def post(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
         get_messages_read_required = import_string(CONF["read_required"])
         messages = get_messages_read_required(self.request)
         message = messages.filter(id=request.POST.get("message_read_id", -1)).first()
@@ -76,8 +77,17 @@ class GetMessageUnreadView(WebixTemplateView):
         return super().get(request, *args, **kwargs)
 
 
+class SenderPermissionMixin:
+    """Mixin that checks user_can_send permission on dispatch."""
+
+    def dispatch(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
+        if not user_can_send(request.user):
+            return HttpResponseForbidden()
+        return super().dispatch(request, *args, **kwargs)
+
+
 @method_decorator(login_required, name="dispatch")
-class SenderListView(WebixTemplateView):
+class SenderListView(SenderPermissionMixin, WebixTemplateView):
     """
     Sender list page
     """
@@ -85,12 +95,7 @@ class SenderListView(WebixTemplateView):
     template_name = "django_webix/sender/list.js"
     http_method_names = ["get", "head", "options"]
 
-    def dispatch(self, request, *args, **kwargs):
-        if not user_can_send(request.user):
-            return HttpResponseForbidden()
-        return super().dispatch(request, *args, **kwargs)
-
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs) -> dict:
         context = super(SenderListView, self).get_context_data(**kwargs)
         use_dynamic_filters = apps.is_installed("django_webix.contrib.filter")
 
@@ -130,15 +135,10 @@ class SenderListView(WebixTemplateView):
 
 
 @method_decorator(login_required, name="dispatch")
-class SenderGetListView(View):
+class SenderGetListView(SenderPermissionMixin, View):
     http_method_names = ["get", "head", "options"]
 
-    def dispatch(self, request, *args, **kwargs):
-        if not user_can_send(request.user):
-            return HttpResponseForbidden()
-        return super().dispatch(request, *args, **kwargs)
-
-    def get(self, request, *args, **kwargs):
+    def get(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
         """
         Function that returns a JSON with the records of the ContentType passed as a parameter.
         If a list of IDs is passed in the request and dynamic filters are enabled in the `settings.py` file,
@@ -212,15 +212,10 @@ class SenderGetListView(View):
 
 
 @method_decorator(login_required, name="dispatch")
-class SenderSendView(View):
+class SenderSendView(SenderPermissionMixin, View):
     http_method_names = ["post", "head", "options"]
 
-    def dispatch(self, request, *args, **kwargs):
-        if not user_can_send(request.user):
-            return HttpResponseForbidden()
-        return super().dispatch(request, *args, **kwargs)
-
-    def post(self, request, *args, **kwargs):
+    def post(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
         """
         Function to send.
         :param request: Django request
@@ -267,15 +262,10 @@ class SenderSendView(View):
 
 
 @method_decorator(login_required, name="dispatch")
-class SenderWindowView(WebixTemplateView):
+class SenderWindowView(SenderPermissionMixin, WebixTemplateView):
     template_name = "django_webix/sender/sender.js"
 
-    def dispatch(self, request, *args, **kwargs):
-        if not user_can_send(request.user):
-            return HttpResponseForbidden()
-        return super().dispatch(request, *args, **kwargs)
-
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs) -> dict:
         context = super(SenderWindowView, self).get_context_data(**kwargs)
 
         send_methods = list(filter(lambda i: i.get("show_in_sendmethods", True) is True, CONF["send_methods"]))
@@ -307,7 +297,7 @@ class GroupedMessagesListView(WebixListView):
     enable_json_loading = True
     remove_disabled_buttons = True
 
-    def get_initial_queryset(self):
+    def get_initial_queryset(self) -> QuerySet:
         qs = super().get_initial_queryset()
         qs = qs.annotate(send_method_txt=Left("send_method", StrIndex("send_method", Value(".")) - 1))
         # Annotate attachments
@@ -322,7 +312,7 @@ class GroupedMessagesListView(WebixListView):
         )
         return qs
 
-    def get_fields(self):
+    def get_fields(self) -> list[dict]:
         _fields = [
             {
                 "field_name": "send_method_txt",
@@ -432,7 +422,7 @@ class SenderMessagesListView(WebixListView):
     title = _("Messages")
     order_by = ["-creation_date"]
 
-    def _get_objects_datatable_values(self, qs):
+    def _get_objects_datatable_values(self, qs: QuerySet) -> list[dict]:
         data = super()._get_objects_datatable_values(qs)
 
         # Group object_ids by content_type to batch-fetch
@@ -456,7 +446,7 @@ class SenderMessagesListView(WebixListView):
             value["recipient_str"] = str(instance) if instance else ""
         return data
 
-    def get_fields(self):
+    def get_fields(self) -> list[dict]:
         _fields = [
             {
                 "field_name": "content_type__id",
@@ -598,7 +588,7 @@ class SenderMessagesListView(WebixListView):
     enable_json_loading = True
     remove_disabled_buttons = True
 
-    def get_url_list(self):
+    def get_url_list(self) -> str:
         if self.kwargs.get("typologiesgroup_pk") is not None:
             return reverse(
                 "dwsender.messages_list.typologiesgroup",
@@ -609,7 +599,7 @@ class SenderMessagesListView(WebixListView):
         else:
             return reverse("dwsender.messages_list")
 
-    def get_title(self):
+    def get_title(self) -> str:
         if self.kwargs.get("typologiesgroup_pk") is not None:
             message_typ_group = MessageTypologiesGroup.objects.filter(pk=self.kwargs.get("typologiesgroup_pk")).first()
             if message_typ_group is not None:
@@ -620,7 +610,7 @@ class SenderMessagesListView(WebixListView):
                 return message_typ.typology
         return super().get_title()
 
-    def get_initial_queryset(self):
+    def get_initial_queryset(self) -> QuerySet:
         qs = super().get_initial_queryset()
 
         # Only sent messages
@@ -677,7 +667,7 @@ class SenderMessagesListView(WebixListView):
 
 @method_decorator(login_required, name="dispatch")
 class CheckAttachmentView(View):
-    def get(self, request, *args, **kwargs):
+    def get(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
         app_label, model = CONF["attachments"]["model"].lower().split(".")
         model_class = apps.get_model(app_label=app_label, model_name=model)
 
@@ -712,7 +702,7 @@ class CheckAttachmentView(View):
 class SenderMessagesChatView(WebixTemplateView):
     template_name = "django_webix/sender/chat.js"
 
-    def get_template_names(self):
+    def get_template_names(self) -> list[str | None]:
         template_name = None
         section = self.kwargs.get("section", "users")
         if section == "users":
@@ -721,7 +711,7 @@ class SenderMessagesChatView(WebixTemplateView):
             template_name = "django_webix/sender/chat_messages.js"
         return [template_name]
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs) -> dict:
         context = super().get_context_data(**kwargs)
 
         section = kwargs.get("section", "users")
@@ -879,7 +869,7 @@ class SenderInvoiceManagementView(WebixTemplateView):
         "yearly": [_("Year")],
     }
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs) -> dict:
         context = super(SenderInvoiceManagementView, self).get_context_data(**kwargs)
 
         _send_methods = {}
@@ -1008,7 +998,7 @@ class SenderInvoiceManagementView(WebixTemplateView):
 
         return context
 
-    def post(self, request, *args, **kwargs):
+    def post(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
         group = CONF.get("invoices_period", "monthly")
         year = self.request.POST.get("year", timezone.now().year)
         period = request.POST.get("period", None)
@@ -1046,7 +1036,7 @@ class SenderInvoiceManagementView(WebixTemplateView):
 @method_decorator(csrf_exempt, name="dispatch")
 class SenderTelegramWebhookView(View):
 
-    def post(self, request, *args, **kwargs):
+    def post(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
 
         # noinspection PyUnresolvedReferences
         import telegram

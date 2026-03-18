@@ -2,7 +2,7 @@
 # NON VA!!!
 # 2/10/2025 - DEPRECATO: va aggiornato tutto il SW di telegram a causa della nuova versione della libreria
 #
-from typing import Dict, List
+from typing import TYPE_CHECKING
 
 import six
 
@@ -12,8 +12,14 @@ from django.apps import apps
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 
+if TYPE_CHECKING:
+    from django.http import HttpRequest
+    from django_webix.contrib.sender.models import MessageSent
 
-def send(recipients: Dict[str, List[int]], subject: str, body: str, message_sent, request=None):
+
+def send(
+    recipients: dict, subject: str, body: str, message_sent: "MessageSent", request: "HttpRequest | None" = None
+) -> "MessageSent":
     """
     Send Telegram message
 
@@ -107,7 +113,7 @@ def send(recipients: Dict[str, List[int]], subject: str, body: str, message_sent
     return message_sent
 
 
-def recipients_clean(recipients_instance, recipients, request=None):
+def recipients_clean(recipients_instance: list, recipients: dict, request: "HttpRequest | None" = None):
     for recipient in recipients_instance:
         # Retrieve the Telegram ID and put it in a list if it's not already a list
         _get_telegram = recipient.get_telegram
@@ -130,9 +136,9 @@ def recipients_clean(recipients_instance, recipients, request=None):
                 recipients["invalids"]["recipients"].append(recipient)
 
 
-def presend_check(subject, body):
+def presend_check(subject: str, body: str):
     pass
 
 
-def attachments_format(attachments, body):
+def attachments_format(attachments: list, body: str):
     pass  # Sending done in send

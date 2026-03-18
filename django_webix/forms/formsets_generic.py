@@ -22,7 +22,7 @@ class BaseGenericWebixInlineFormSet(BaseGenericInlineFormSet):
         self.name = kwargs.pop("name", None)
         super().__init__(**kwargs)
 
-    def get_form_kwargs(self, index):
+    def get_form_kwargs(self, index: int) -> dict:
         _form_kwargs = super().get_form_kwargs(index)
         _form_kwargs.update(
             {
@@ -36,7 +36,7 @@ class BaseGenericWebixInlineFormSet(BaseGenericInlineFormSet):
         )
         return _form_kwargs
 
-    def get_rules(self):
+    def get_rules(self) -> dict:
         """Returns a dict with the inline fields rules"""
 
         result = {}
@@ -44,7 +44,7 @@ class BaseGenericWebixInlineFormSet(BaseGenericInlineFormSet):
             result.update(form.get_rules())
         return result
 
-    def get_rules_template(self):
+    def get_rules_template(self) -> dict:
         """Returns the rules template"""
 
         rules_old = self.form(**{"request": self.request}).get_rules() or {}
@@ -54,7 +54,7 @@ class BaseGenericWebixInlineFormSet(BaseGenericInlineFormSet):
             rules_new["{}-__prefix__-{}".format(self.prefix, key)] = rules_old[key]
         return rules_new
 
-    def get_name(self):
+    def get_name(self) -> str:
         if self.name is not None:
             return self.name
         elif self.model is not None:
@@ -62,7 +62,7 @@ class BaseGenericWebixInlineFormSet(BaseGenericInlineFormSet):
         return ""  # pragma: no cover
 
     @cached_property
-    def management_form(self):
+    def management_form(self) -> WebixManagementForm:
         """Returns the ManagementForm instance for this FormSet."""
 
         if self.is_bound:
@@ -85,10 +85,10 @@ class BaseGenericWebixInlineFormSet(BaseGenericInlineFormSet):
             )
         return form
 
-    def webix_id(self):
+    def webix_id(self) -> str:
         return "{}-group".format(self.prefix)
 
-    def get_container_id(self):
+    def get_container_id(self) -> str:
         if self.container_id is not None:
             return self.container_id
         else:
@@ -118,12 +118,12 @@ class WebixGenericInlineFormSet(GenericInlineFormSetFactory):
         if initial is not None:
             self.initial = initial
 
-    def get_form_class(self):
+    def get_form_class(self) -> type:
         if self.form_class is None:
             self.form_class = WebixModelForm
         return super().get_form_class()
 
-    def get_formset_class(self):
+    def get_formset_class(self) -> type[BaseGenericWebixInlineFormSet]:
         if hasattr(self, "custom_formset_class"):
             self.formset_class = self.custom_formset_class
         else:
@@ -133,7 +133,7 @@ class WebixGenericInlineFormSet(GenericInlineFormSetFactory):
         )
         return super().get_formset_class()
 
-    def get_formset_kwargs(self):
+    def get_formset_kwargs(self) -> dict:
         # allow override the default queryset ny self.get_queryset()
         if self.object is not None and self.object.pk is not None:
             if hasattr(self, "get_queryset") and callable(self.get_queryset):
@@ -156,7 +156,7 @@ class WebixGenericInlineFormSet(GenericInlineFormSetFactory):
         )
         return _formset_kwargs
 
-    def get_factory_kwargs(self):
+    def get_factory_kwargs(self) -> dict:
 
         _factory_kwargs = super().get_factory_kwargs()
         if self.has_add_permission():
@@ -177,13 +177,13 @@ class WebixGenericInlineFormSet(GenericInlineFormSetFactory):
             _factory_kwargs.update({"extra": len(self.initial) - _factory_kwargs["min_num"]})
         return _factory_kwargs
 
-    def has_add_permission(self):
+    def has_add_permission(self) -> bool:
         return True
 
-    def has_change_permission(self):
+    def has_change_permission(self) -> bool:
         return True
 
-    def has_delete_permission(self):
+    def has_delete_permission(self) -> bool:
         return True
 
 

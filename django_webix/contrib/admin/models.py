@@ -30,10 +30,10 @@ class WebixAdminMenuAbstract(DALMPTTModel):
         verbose_name_plural = _("Webix Admin Menu")
         abstract = True
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.get_label(language=settings.LANGUAGE_CODE)
 
-    def get_url(self, urls_namespace):
+    def get_url(self, urls_namespace: str) -> str:
         if self.model:
             if self.prefix not in ["", None]:
                 return reverse(f"{urls_namespace}:{self.model.app_label}.{self.model.model}.list.{self.prefix}")
@@ -43,7 +43,7 @@ class WebixAdminMenuAbstract(DALMPTTModel):
             return self.url
         return ""
 
-    def get_label(self, language: str):
+    def get_label(self, language: str) -> str:
         if (
             label_translated := self.webixadminmenulanguage_set.filter(language=language)
             .values_list("label", flat=True)

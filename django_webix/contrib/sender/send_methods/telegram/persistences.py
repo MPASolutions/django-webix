@@ -3,8 +3,8 @@
 # 2/10/2025 - DEPRECATO: va aggiornato tutto il SW di telegram a causa della nuova versione della libreria
 #
 from collections import defaultdict
+from collections.abc import Mapping
 from copy import deepcopy
-from typing import Any, DefaultDict, Dict, Optional, Tuple
 
 from django_webix.contrib.sender.models import TelegramPersistence
 
@@ -17,7 +17,7 @@ from telegram.utils.types import ConversationDict
 
 class ReMapKeys:
     @staticmethod
-    def encode(mapping):
+    def encode(mapping: Mapping) -> list[dict]:
         _result = []
         for k, v in mapping.items():
             if isinstance(v, dict):
@@ -26,7 +26,7 @@ class ReMapKeys:
         return _result
 
     @staticmethod
-    def decode(mapping):
+    def decode(mapping: list[dict]) -> dict:
         _result = {}
         for i in mapping:
             if isinstance(i["value"], list) and all(isinstance(n, dict) for n in i["value"]):
@@ -71,7 +71,7 @@ class DatabaseTelegramPersistence(BasePersistence):
             ),
         )
 
-    def get_user_data(self) -> DefaultDict[int, Dict[Any, Any]]:
+    def get_user_data(self) -> defaultdict[int, dict]:
         """Will be called by :class:`telegram.ext.Dispatcher` upon creation with a
         persistence object. It should return the user_data if stored, or an empty
         ``defaultdict(dict)``.
@@ -85,7 +85,7 @@ class DatabaseTelegramPersistence(BasePersistence):
             self._user_data = defaultdict(dict)
         return deepcopy(self._user_data)  # type: ignore[arg-type]
 
-    def update_user_data(self, user_id: int, data: Dict) -> None:
+    def update_user_data(self, user_id: int, data: dict):
         """Will be called by the :class:`telegram.ext.Dispatcher` after a handler has
         handled an update.
 
@@ -100,7 +100,7 @@ class DatabaseTelegramPersistence(BasePersistence):
         self._user_data[user_id] = data
         TelegramPersistence.objects.update_or_create(typology="user_data", defaults={"data": self._user_data})
 
-    def get_chat_data(self) -> DefaultDict[int, Dict[Any, Any]]:
+    def get_chat_data(self) -> defaultdict[int, dict]:
         """ "Will be called by :class:`telegram.ext.Dispatcher` upon creation with a
         persistence object. It should return the chat_data if stored, or an empty
         ``defaultdict(dict)``.
@@ -114,7 +114,7 @@ class DatabaseTelegramPersistence(BasePersistence):
             self._chat_data = defaultdict(dict)
         return deepcopy(self._chat_data)  # type: ignore[arg-type]
 
-    def update_chat_data(self, chat_id: int, data: Dict) -> None:
+    def update_chat_data(self, chat_id: int, data: dict):
         """Will be called by the :class:`telegram.ext.Dispatcher` after a handler has
         handled an update.
 
@@ -129,7 +129,7 @@ class DatabaseTelegramPersistence(BasePersistence):
         self._chat_data[chat_id] = data
         TelegramPersistence.objects.update_or_create(typology="chat_data", defaults={"data": self._chat_data})
 
-    def get_bot_data(self) -> Dict[Any, Any]:
+    def get_bot_data(self) -> dict:
         """ "Will be called by :class:`telegram.ext.Dispatcher` upon creation with a
         persistence object. It should return the bot_data if stored, or an empty
         :obj:`dict`.
@@ -143,7 +143,7 @@ class DatabaseTelegramPersistence(BasePersistence):
             self._bot_data = {}
         return deepcopy(self._bot_data)  # type: ignore[arg-type]
 
-    def update_bot_data(self, data: Dict) -> None:
+    def update_bot_data(self, data: dict):
         """Will be called by the :class:`telegram.ext.Dispatcher` after a handler has
         handled an update.
 
@@ -174,7 +174,7 @@ class DatabaseTelegramPersistence(BasePersistence):
             self._conversations = {}
         return self._conversations.get(name, {}).copy()  # type: ignore[union-attr]
 
-    def update_conversation(self, name: str, key: Tuple[int, ...], new_state: Optional[object]) -> None:
+    def update_conversation(self, name: str, key: tuple[int, ...], new_state: int | None):
         """Will be called when a :attr:`telegram.ext.ConversationHandler.update_state`
         is called. This allows the storage of the new state in the persistence.
 

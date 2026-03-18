@@ -1,14 +1,19 @@
+from typing import TYPE_CHECKING
+
 import telegram
 from django.conf import settings
 from django.core.management import BaseCommand
 from django.utils.translation import gettext_lazy as _
 from django_webix.contrib.sender.models import TelegramPersistence
 
+if TYPE_CHECKING:
+    from argparse import ArgumentParser
+
 
 class Command(BaseCommand):
     help = "Telegram manage command"
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: "ArgumentParser"):
         subparsers = parser.add_subparsers(title="actions", dest="action", required=True)
 
         # Add webhook

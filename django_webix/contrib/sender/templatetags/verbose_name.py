@@ -6,7 +6,7 @@ register = template.Library()
 
 
 @register.simple_tag(takes_context=True)
-def get_verbose_field_name(context, model, field_name):
+def get_verbose_field_name(context: dict, model: str, field_name: str) -> str | None:
     """Returns verbose_name for a field."""
 
     app_label, model = model.split(".")

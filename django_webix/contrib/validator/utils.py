@@ -74,16 +74,20 @@ class ValidationError(Exception):
 
 
 class ImportValidator:
+    file_err: list[str]
+    errors: list[dict[str, str]] | None
+    warnings: list[dict[str, str]] | None
+
     def __init__(
         self,
-        filepath_or_buffer,
-        template,
-        field_names=None,
-        fixpos=False,
-        initial_as_default=True,
-        label_as_colname=True,
-        pass_warning=False,
-        check_mimetype=True,
+        filepath_or_buffer: str | InMemoryUploadedFile | io.IOBase,
+        template: type[forms.BaseForm] | type[models.Model],
+        field_names: list[str] | None = None,
+        fixpos: bool = False,
+        initial_as_default: bool = True,
+        label_as_colname: bool = True,
+        pass_warning: bool = False,
+        check_mimetype: bool = True,
         **kw_pandas_read,
     ):
         """
@@ -145,7 +149,7 @@ class ImportValidator:
                 },
             )
 
-    def __return_file_errors(self):
+    def __return_file_errors(self) -> list[dict]:
         return [{"pos": "GENERALE", "field": "File", "value": self.meta["filename"], "mess": m} for m in self.file_err]
 
     def set_filters(self, **kwargs):
@@ -178,7 +182,7 @@ class ImportValidator:
             raise ValidationError(_("This operation can only be done before validating"))
         self.extra_options = kwargs
 
-    def set_unique_together(self, unique_together):
+    def set_unique_together(self, unique_together: dict):
         """
         :param unique_together: dict with two keys, 'errors', with list of list of fields, that raise an
                 validation error, and 'warnings', with list of list of fields, that add ad warning.
@@ -364,7 +368,7 @@ class ImportValidator:
 
         self.is_initialized = True
 
-    def _validate_row(self, row_dict, save=False):
+    def _validate_row(self, row_dict: dict, save: bool = False) -> models.Model | None:
         """
         Instantiate the form with the row data and validate it
         :param row_dict: dict with the fields:value to initialise the form instance
@@ -410,7 +414,7 @@ class ImportValidator:
                     ]
                 )
 
-    def postprocess_record(self, instance, save):
+    def postprocess_record(self, instance: models.Model | None, save: bool):
         """
 
         :param instance: is whatever returned by form save method
@@ -457,7 +461,7 @@ class ImportValidator:
                                     }
                                 )
 
-    def check_mime_ext(self, check_mimetype=True):
+    def check_mime_ext(self, check_mimetype: bool = True) -> tuple[str | None, str | None, str | None]:
         if check_mimetype:
             mime = magic.Magic(mime=True, uncompress=True)  # uncompress, otherwise xlsx is zip
         mimetype = None
@@ -573,7 +577,7 @@ class ImportValidator:
                 else:
                     self.file_err.append(ERR_MSG["WRONG_TYPE"].format(mimetype))
 
-    def _validate_rows(self, save=False):
+    def _validate_rows(self, save: bool = False) -> bool:
         """
         Loop over each file/dataframe rows and run the row validation (_validate_row)
         :param save: Boolean, if True save the validated form
@@ -600,7 +604,7 @@ class ImportValidator:
         #   if len(errors_row)>0:
         #     errors['rows'][nr] = errors_row
 
-    def validate(self, save=None):
+    def validate(self, save: str | None = None) -> dict:
         """
         Run the file validation, file level validation (_base_validation) and then each row validation (_validate_rows)
         :param save: None|'ROW'|'FULL'
@@ -666,10 +670,10 @@ class ImportValidator:
 
 
 class ImportValidatorAppendOut(ImportValidator):
-    def validate(self, save=None):
-        self.buffer = []
+    def validate(self, save: str | None = None) -> dict:
+        self.buffer: list[models.Model] = []
         return super(ImportValidatorAppendOut, self).validate(save)
 
-    def postprocess_record(self, instance, save):
+    def postprocess_record(self, instance: models.Model | None, save: bool):
         if instance:
             self.buffer.append(instance)

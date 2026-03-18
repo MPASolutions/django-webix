@@ -1,13 +1,17 @@
 import time
+from typing import TYPE_CHECKING
 
 from django.core.management import BaseCommand
+
+if TYPE_CHECKING:
+    from argparse import ArgumentParser
 from django_webix.contrib.sender.send_methods.skebby.tasks import check_state_history
 
 
 class Command(BaseCommand):
     help = "Skebby manage command"
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: "ArgumentParser"):
         subparsers = parser.add_subparsers(title="actions", dest="action", required=True)
 
         # Check history state

@@ -8,7 +8,7 @@ CONF = getattr(settings, "WEBIX_SENDER", None)
 
 
 @register.simple_tag(takes_context=True)
-def user_can_send(context):
+def user_can_send(context: dict) -> bool:
     """Returns boolean to indicate if user has send permission"""
 
     request = context["request"]
@@ -16,7 +16,7 @@ def user_can_send(context):
 
 
 @register.simple_tag(takes_context=True)
-def is_list_available(context):
+def is_list_available(context: dict) -> bool:
     """Returns boolean to indicate if there are lists configured"""
 
     for send_method in CONF["send_methods"]:
@@ -26,7 +26,7 @@ def is_list_available(context):
 
 
 @register.simple_tag(takes_context=True)
-def is_chat_available(context):
+def is_chat_available(context: dict) -> bool:
     """Returns boolean to indicate if there are chats configured"""
 
     for send_method in CONF["send_methods"]:

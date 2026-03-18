@@ -1,7 +1,7 @@
 from django.core.cache import cache
 
 
-def set_cache_extra_fields(force=False):
+def set_cache_extra_fields(force: bool = False):
     if cache.get("django_webix_extra_fields", None) is None or force is True:
         from django_webix.contrib.extra_fields.models import ModelField
 

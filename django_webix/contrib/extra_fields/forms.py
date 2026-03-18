@@ -22,7 +22,7 @@ class ModelFieldCreateForm(WebixModelForm):
             id__in=[i.pk for i in get_ct_models_with_extra_fields()]
         )
 
-    def get_fieldsets(self, **kwargs):
+    def get_fieldsets(self, **kwargs) -> list[dict]:
         fs = self.get_elements
         return [
             {"cols": [fs["content_type"], fs["label"]]},
@@ -33,7 +33,7 @@ class ModelFieldCreateForm(WebixModelForm):
 
 
 class ModelFieldUpdateForm(ModelFieldCreateForm):
-    def get_fieldsets(self, **kwargs):
+    def get_fieldsets(self, **kwargs) -> list[dict]:
         fs = self.get_elements
 
         fs["content_type"].update({"disabled": True})
@@ -68,7 +68,7 @@ class ModelFieldValueForm(WebixModelForm):
             content_type = ContentType.objects.get_for_model(self.parent_model)
             self.fields["model_field"].queryset = self.fields["model_field"].queryset.filter(content_type=content_type)
 
-    def clean(self):
+    def clean(self) -> dict:
         cleaned_data = self.cleaned_data
         if cleaned_data.get("model_field", None) is not None and cleaned_data.get("value", None) is not None:
             mf = cleaned_data.get("model_field", None)

@@ -26,7 +26,7 @@ class WebixPasswordResetConfirmView(auth_views.PasswordResetConfirmView, WebixFo
     success_url = reverse_lazy("dwauth.password_reset.complete")
     template_name = "django_webix/auth/password_reset/password_reset_confirm.js"
 
-    def get_url_send(self):
+    def get_url_send(self) -> str:
         return reverse(
             "dwauth.password_reset.confirm",
             kwargs={

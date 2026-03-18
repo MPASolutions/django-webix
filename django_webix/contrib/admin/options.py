@@ -1,4 +1,6 @@
 import copy
+from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 from django.apps import apps
 from django.conf import settings
@@ -15,6 +17,102 @@ from django_webix.utils.decorators import script_login_required
 from django_webix.utils.layers import get_layers
 from django_webix.views.generic.base import WebixPermissionsBaseMixin
 
+if TYPE_CHECKING:
+    from django import forms
+    from django.db.models import Field, QuerySet
+    from django.http import HttpRequest, HttpResponse
+    from django.urls import URLPattern
+    from django_webix.contrib.admin.sites import AdminWebixSite
+
+
+class FieldDisplayConfig:
+    """Configuration result for a field's list display settings."""
+
+    __slots__ = (
+        "editor",
+        "filter_type",
+        "filter_option",
+        "format_type",
+        "column_template",
+        "extra_filter_options",
+    )
+
+    def __init__(
+        self,
+        editor: str = "",
+        filter_type: str = "icontains",
+        filter_option: str | None = None,
+        format_type: str | None = None,
+        column_template: str = "",
+        extra_filter_options: str = "",
+    ):
+        self.editor = editor
+        self.filter_type = filter_type
+        self.filter_option = filter_option
+        self.format_type = format_type
+        self.column_template = column_template
+        self.extra_filter_options = extra_filter_options
+
+
+def _handle_boolean_field(
+    field_name: str,
+    model_field: Field,
+    admin: "ModelWebixAdmin",
+) -> FieldDisplayConfig:
+    return FieldDisplayConfig(
+        editor='editor:"select",collection: {}_options'.format(field_name),
+        filter_type="",
+        filter_option="serverSelectFilter" if admin.enable_json_loading else "selectFilter",
+        extra_filter_options=(
+            "options:[{id: 'True', value: '" + _("Yes") + "'}, {id: 'False', value: '" + _("No") + "'}] "
+        ),
+        column_template="template:custom_checkbox_yesnonone",
+    )
+
+
+def _handle_datetime_field(
+    field_name: str,
+    model_field: Field,
+    admin: "ModelWebixAdmin",
+) -> FieldDisplayConfig:
+    return FieldDisplayConfig(
+        editor='editor:"datetime"',
+        filter_type="range",
+        filter_option="serverDateRangeFilter" if admin.enable_json_loading else "dateRangeFilter",
+        format_type="webix.i18n.fullDateFormatStr",
+        column_template=(
+            "template:function(obj){{"
+            "if (obj.{field_name}===null) {{"
+            'return ""'
+            "}} else {{"
+            "return this.format(new Date(obj.{field_name})) "
+            "}} "
+            "}}"
+        ).format(field_name=field_name),
+    )
+
+
+def _handle_date_field(
+    field_name: str,
+    model_field: Field,
+    admin: "ModelWebixAdmin",
+) -> FieldDisplayConfig:
+    return FieldDisplayConfig(
+        editor='editor:"date"',
+        filter_type="range",
+        filter_option="serverDateRangeFilter" if admin.enable_json_loading else "dateRangeFilter",
+        format_type="webix.i18n.dateFormatStr",
+    )
+
+
+# Registry mapping model field types to their handler functions.
+# Order matters: DateTimeField must come before DateField (subclass check).
+FIELD_DISPLAY_HANDLERS: list[tuple[type, Callable[..., FieldDisplayConfig]]] = [
+    (models.BooleanField, _handle_boolean_field),
+    (models.DateTimeField, _handle_datetime_field),
+    (models.DateField, _handle_date_field),
+]
+
 
 class ModelWebixAdminPermissionsMixin(WebixPermissionsBaseMixin):
     """
@@ -25,49 +123,55 @@ class ModelWebixAdminPermissionsMixin(WebixPermissionsBaseMixin):
     if a view is provided, otherwise it uses its own methods.
     """
 
-    def has_add_permission(self, view, request):
+    def has_add_permission(self, view, request: HttpRequest) -> bool:
         if view is not None:
             return super(view.__class__, view).has_add_permission(request)
         else:
             return self._has_add_permission(request)
 
-    def has_change_permission(self, view, request, obj=None):
+    def has_change_permission(self, view, request: HttpRequest, obj: models.Model | None = None) -> bool:
         if view is not None:
             return super(view.__class__, view).has_change_permission(request, obj)
         else:
             return self._has_change_permission(request, obj)
 
-    def has_delete_permission(self, view, request, obj=None):
+    def has_delete_permission(self, view, request: HttpRequest, obj: models.Model | None = None) -> bool:
         if view is not None:
             return super(view.__class__, view).has_delete_permission(request, obj)
         else:
             return self._has_delete_permission(request, obj)
 
-    def has_view_permission(self, view, request, obj=None):
+    def has_view_permission(self, view, request: HttpRequest, obj: models.Model | None = None) -> bool:
         if view is not None:
             return super(view.__class__, view).has_view_permission(request, obj)
         else:
             return self._has_view_permission(request, obj)
 
-    def get_info_no_add_permission(self, view, has_permission, request):
+    def get_info_no_add_permission(self, view, has_permission: bool, request: HttpRequest) -> str | None:
         if view is not None:
             return super(view.__class__, view).get_info_no_add_permission(has_permission, request)
         else:
             return self._get_info_no_add_permission(has_permission, request)
 
-    def get_info_no_change_permission(self, view, has_permission, request, obj=None):
+    def get_info_no_change_permission(
+        self, view, has_permission: bool, request: HttpRequest, obj: models.Model | None = None
+    ) -> str | None:
         if view is not None:
             return super(view.__class__, view).get_info_no_change_permission(has_permission, request, obj)
         else:
             return self._get_info_no_change_permission(has_permission, request, obj)
 
-    def get_info_no_delete_permission(self, view, has_permission, request, obj=None):
+    def get_info_no_delete_permission(
+        self, view, has_permission: bool, request: HttpRequest, obj: models.Model | None = None
+    ) -> str | None:
         if view is not None:
             return super(view.__class__, view).get_info_no_delete_permission(has_permission, request, obj)
         else:
             return self._get_info_no_delete_permission(has_permission, request, obj)
 
-    def get_info_no_view_permission(self, view, has_permission, request, obj=None):
+    def get_info_no_view_permission(
+        self, view, has_permission: bool, request: HttpRequest, obj: models.Model | None = None
+    ) -> str | None:
         if view is not None:
             return super(view.__class__, view).get_info_no_view_permission(has_permission, request, obj)
         else:
@@ -156,7 +260,7 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
     # permission custom
     only_superuser = False  #: Restrict access to superusers only.
 
-    def __init__(self, model, admin_site):
+    def __init__(self, model: type[models.Model], admin_site: AdminWebixSite):
         """
         Initializes the `ModelWebixAdmin` class.
 
@@ -169,13 +273,13 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
         self.admin_site = admin_site
         super().__init__()
 
-    def __str__(self):
+    def __str__(self) -> str:
         _str = "%s.%s" % (self.model._meta.app_label, self.__class__.__name__)
         if self.get_prefix() is not None:
             _str += ".%s" % self.get_prefix()
         return _str
 
-    def get_inlines(self, view, object, request):
+    def get_inlines(self, view, object: models.Model, request: HttpRequest) -> list:
         """
         Retrieves the inline formsets for the view.
 
@@ -197,71 +301,71 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
                 _inlines.append(ModelFieldValueInline)
         return _inlines
 
-    def is_enable_button_save_continue(self, view, request):
+    def is_enable_button_save_continue(self, view, request: HttpRequest) -> bool:
         return super(view.__class__, view).is_enable_button_save_continue(request)
 
-    def is_enable_button_save_addanother(self, view, request):
+    def is_enable_button_save_addanother(self, view, request: HttpRequest) -> bool:
         return super(view.__class__, view).is_enable_button_save_addanother(request)
 
-    def is_enable_button_save_gotolist(self, view, request):
+    def is_enable_button_save_gotolist(self, view, request: HttpRequest) -> bool:
         return super(view.__class__, view).is_enable_button_save_gotolist(request)
 
-    def is_enable_row_click(self, request):
+    def is_enable_row_click(self, request: HttpRequest) -> bool:
         return self.enable_row_click
 
-    def get_extra_context(self, view=None, request=None):
+    def get_extra_context(self, view=None, request: HttpRequest | None = None) -> dict:
         return {}
 
-    def get_label_width(self):
+    def get_label_width(self) -> int | None:
         return getattr(self, "label_width", None)
 
-    def get_label_align(self):
+    def get_label_align(self) -> str | None:
         return getattr(self, "label_align", None)
 
-    def get_suggest_width(self):
+    def get_suggest_width(self) -> int | None:
         return getattr(self, "suggest_width", None)
 
-    def get_prefix(self):
+    def get_prefix(self) -> str | None:
         return getattr(self, "prefix", None)
 
-    def get_model_copy_fields(self):
+    def get_model_copy_fields(self) -> list[str]:
         if self.model_copy_fields is not None:
             return self.model_copy_fields
         else:
             return self.get_form_fields()
 
-    def get_template_form_style(self):
+    def get_template_form_style(self) -> str | None:
         return self.template_form_style
 
-    def get_url_pattern_list(self):
+    def get_url_pattern_list(self) -> str:
         info = self.model._meta.app_label, self.model._meta.model_name
         pattern = "%s.%s.list" % info
         if self.get_prefix() not in ["", None]:
             pattern += ".%s" % self.get_prefix()
         return pattern
 
-    def get_url_pattern_create(self):
+    def get_url_pattern_create(self) -> str:
         info = self.model._meta.app_label, self.model._meta.model_name
         pattern = "%s.%s.create" % info
         if self.get_prefix() not in ["", None]:
             pattern += ".%s" % self.get_prefix()
         return pattern
 
-    def get_url_pattern_update(self):
+    def get_url_pattern_update(self) -> str:
         info = self.model._meta.app_label, self.model._meta.model_name
         pattern = "%s.%s.update" % info
         if self.get_prefix() not in ["", None]:
             pattern += ".%s" % self.get_prefix()
         return pattern
 
-    def get_url_pattern_delete(self):
+    def get_url_pattern_delete(self) -> str:
         info = self.model._meta.app_label, self.model._meta.model_name
         pattern = "%s.%s.delete" % info
         if self.get_prefix() not in ["", None]:
             pattern += ".%s" % self.get_prefix()
         return pattern
 
-    def get_model_perms(self, request):
+    def get_model_perms(self, request: HttpRequest) -> dict[str, bool]:
         """
         Retrieves a dictionary of all permissions for this model.
 
@@ -278,14 +382,14 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
             "view": self.has_view_permission(view=None, request=request),
         }
 
-    def has_module_permission(self, request):
+    def has_module_permission(self, request: HttpRequest) -> bool:
         if self.only_superuser:
             if request.user.is_superuser:
                 return True
             return False
         return super().has_module_permission(request)
 
-    def get_field_traverse(self, path):
+    def get_field_traverse(self, path: str) -> Field | str:
         """
         Traverses the model fields based on the provided path.
 
@@ -309,7 +413,13 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
                 raise Exception("TODO?")
         return _next
 
-    def create_list_display(self, list_display, view=None, request=None, defaults=None):
+    def create_list_display(
+        self,
+        list_display: list[str | tuple[str, str]],
+        view=None,
+        request: HttpRequest | None = None,
+        defaults: dict[str, str] | None = None,
+    ) -> list[dict]:
         """
         Creates a list of fields to display in the list view.
 
@@ -355,35 +465,22 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
                     # if boolean then custom choices
                     header_title = capfirst(model_field.verbose_name)
 
-                if issubclass(type(model_field), models.BooleanField):
-                    editor = 'editor:"select",collection: {}_options'.format(field_name)
-                    filter_type = ""
-                    filter_option = "serverSelectFilter" if self.enable_json_loading else "selectFilter"
-                    extra_filter_options = (
-                        "options:[{id: 'True', value: '" + _("Yes") + "'}, {id: 'False', value: '" + _("No") + "'}] "
-                    )
-                    column_template = "template:custom_checkbox_yesnonone"
-                elif issubclass(type(model_field), models.DateTimeField):
-                    editor = 'editor:"datetime"'
-                    filter_type = "range"
-                    filter_option = "serverDateRangeFilter" if self.enable_json_loading else "dateRangeFilter"
-                    format_type = "webix.i18n.fullDateFormatStr"
-                    column_template = (
-                        "template:function(obj){{"
-                        "if (obj.{field_name}===null) {{"
-                        'return ""'
-                        "}} else {{"
-                        "return this.format(new Date(obj.{field_name})) "
-                        "}} "
-                        "}}"
-                    ).format(field_name=field_name)
-                elif issubclass(type(model_field), models.DateField):
-                    # width_adapt = 'width:"85"'
-                    editor = 'editor:"date"'
-                    filter_type = "range"
-                    filter_option = "serverDateRangeFilter" if self.enable_json_loading else "dateRangeFilter"
-                    format_type = "webix.i18n.dateFormatStr"
-                elif "__" in field_name:
+                # Apply field-type-specific display config from handler registry
+                _handled = False
+                for _field_type, _handler in FIELD_DISPLAY_HANDLERS:
+                    if issubclass(type(model_field), _field_type):
+                        _config = _handler(field_name, model_field, self)
+                        editor = _config.editor
+                        filter_type = _config.filter_type
+                        if _config.filter_option is not None:
+                            filter_option = _config.filter_option
+                        format_type = _config.format_type
+                        column_template = _config.column_template
+                        extra_filter_options = _config.extra_filter_options
+                        _handled = True
+                        break
+
+                if not _handled and "__" in field_name:
                     try:
                         _first_field = self.model._meta.get_field(field_name.split("__")[0])
                     except FieldDoesNotExist:
@@ -495,10 +592,10 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
                 _fields.append(field_list)
         return _fields
 
-    def get_list_editable(self, view=None, request=None):
+    def get_list_editable(self, view=None, request: HttpRequest | None = None) -> list[str]:
         return self.list_editable
 
-    def get_list_display_extra_fields(self, view=None, request=None):
+    def get_list_display_extra_fields(self, view=None, request: HttpRequest | None = None) -> list[dict]:
         _model_list_display = []
         if apps.is_installed("django_webix.contrib.extra_fields"):
             from django_webix.contrib.extra_fields.models_mixin import ExtraFieldsModel
@@ -557,7 +654,7 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
                     )
         return _model_list_display
 
-    def get_list_display(self, view=None, request=None):
+    def get_list_display(self, view=None, request: HttpRequest | None = None) -> list[dict | str]:
         if request is not None and request.user_agent.is_mobile and len(self.list_display_mobile) > 0:
             _list_display = self.list_display_mobile
         else:
@@ -573,7 +670,7 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
 
         return _model_list_display
 
-    def get_queryset(self, view=None, request=None):
+    def get_queryset(self, view=None, request: HttpRequest | None = None) -> QuerySet:
         """
         Retrieves the queryset for the list view.
 
@@ -591,7 +688,7 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
             qs = qs.prefetch_related(*self.list_prefetch_related)
         return qs
 
-    def get_form_fields(self):
+    def get_form_fields(self) -> list[str]:
         """
         Retrieves the fields to include in the form.
 
@@ -612,7 +709,339 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
                     _fields.append(_field.name)
         return _fields
 
-    def get_form_class(self, view=None):
+    # ---- View factory helpers ----
+
+    def _build_dispatch_attrs(self, has_history_redirect: bool = True) -> dict:
+        """Build dispatch method attrs, delegating to admin.dispatch if defined."""
+        _admin = self
+        attrs: dict = {}
+
+        if hasattr(_admin, "dispatch"):
+
+            def dispatch(self, *args, **kwargs) -> HttpResponse:
+                kwargs.update({"view": self})
+                if has_history_redirect and hasattr(settings, "WEBIX_HISTORY_ENABLE"):
+                    try:
+                        return _admin.dispatch(*args, **kwargs)
+                    except Http404:
+                        return HttpResponseRedirect(self.get_url_list())
+                else:
+                    return _admin.dispatch(*args, **kwargs)
+
+            attrs["dispatch"] = dispatch
+        elif has_history_redirect:
+
+            def dispatch(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
+                if hasattr(settings, "WEBIX_HISTORY_ENABLE"):
+                    try:
+                        return super(self.__class__, self).dispatch(request, *args, **kwargs)
+                    except Http404:
+                        return HttpResponseRedirect(self.get_url_list())
+                else:
+                    return super(self.__class__, self).dispatch(request, *args, **kwargs)
+
+            attrs["dispatch"] = dispatch
+
+        return attrs
+
+    def _build_common_view_attrs(self) -> dict:
+        """Build attributes shared by all admin views (Create, Update, Delete, List)."""
+        _admin = self
+        attrs: dict = {}
+
+        # Prefix and URL patterns
+        attrs["admin_prefix"] = _admin.get_prefix()
+
+        def get_view_prefix(self) -> str:
+            if self.admin_prefix is not None:
+                return "{}_{}_{}_".format(self.admin_prefix, self.model._meta.app_label, self.model._meta.model_name)
+            else:
+                return "{}_{}_".format(self.model._meta.app_label, self.model._meta.model_name)
+
+        attrs["get_view_prefix"] = get_view_prefix
+
+        attrs["url_pattern_list"] = "{}:{}".format(_admin.admin_site.urls_namespace, _admin.get_url_pattern_list())
+        attrs["url_pattern_create"] = "{}:{}".format(_admin.admin_site.urls_namespace, _admin.get_url_pattern_create())
+        attrs["url_pattern_update"] = "{}:{}".format(_admin.admin_site.urls_namespace, _admin.get_url_pattern_update())
+        attrs["url_pattern_delete"] = "{}:{}".format(_admin.admin_site.urls_namespace, _admin.get_url_pattern_delete())
+
+        attrs["model"] = _admin.model
+
+        # Permissions
+        attrs["add_permission"] = _admin.add_permission
+        attrs["change_permission"] = _admin.change_permission
+        attrs["delete_permission"] = _admin.delete_permission
+        attrs["view_permission"] = _admin.view_permission
+        attrs["view_or_change_permission"] = _admin.view_or_change_permission
+        attrs["module_permission"] = _admin.module_permission
+
+        def has_add_permission(self, request: HttpRequest) -> bool:
+            return _admin.has_add_permission(view=self, request=request)
+
+        def has_change_permission(self, request: HttpRequest, obj: models.Model | None = None) -> bool:
+            return _admin.has_change_permission(view=self, request=request, obj=obj)
+
+        def has_delete_permission(self, request: HttpRequest, obj: models.Model | None = None) -> bool:
+            return _admin.has_delete_permission(view=self, request=request, obj=obj)
+
+        def has_view_permission(self, request: HttpRequest, obj: models.Model | None = None) -> bool:
+            return _admin.has_view_permission(view=self, request=request, obj=obj)
+
+        attrs["has_add_permission"] = has_add_permission
+        attrs["has_change_permission"] = has_change_permission
+        attrs["has_delete_permission"] = has_delete_permission
+        attrs["has_view_permission"] = has_view_permission
+
+        attrs["get_failure_add_related_objects"] = _admin.get_failure_add_related_objects
+        attrs["get_failure_change_related_objects"] = _admin.get_failure_change_related_objects
+        attrs["get_failure_delete_related_objects"] = _admin.get_failure_delete_related_objects
+        attrs["get_failure_view_related_objects"] = _admin.get_failure_view_related_objects
+
+        def get_info_no_add_permission(self, has_permission: bool, request: HttpRequest) -> str | None:
+            return _admin.get_info_no_add_permission(self, has_permission, request)
+
+        def get_info_no_change_permission(
+            self, has_permission: bool, request: HttpRequest, obj: models.Model | None = None
+        ) -> str | None:
+            return _admin.get_info_no_change_permission(self, has_permission, request, obj=obj)
+
+        def get_info_no_delete_permission(
+            self, has_permission: bool, request: HttpRequest, obj: models.Model | None = None
+        ) -> str | None:
+            return _admin.get_info_no_delete_permission(self, has_permission, request, obj=obj)
+
+        def get_info_no_view_permission(
+            self, has_permission: bool, request: HttpRequest, obj: models.Model | None = None
+        ) -> str | None:
+            return _admin.get_info_no_view_permission(self, has_permission, request, obj=obj)
+
+        attrs["get_info_no_add_permission"] = get_info_no_add_permission
+        attrs["get_info_no_change_permission"] = get_info_no_change_permission
+        attrs["get_info_no_delete_permission"] = get_info_no_delete_permission
+        attrs["get_info_no_view_permission"] = get_info_no_view_permission
+
+        attrs["remove_disabled_buttons"] = _admin.remove_disabled_buttons
+        attrs["get_layers"] = _admin.get_layers
+        if hasattr(_admin, "qxs_layers"):
+            attrs["qxs_layers"] = _admin.qxs_layers
+
+        # Queryset and context
+        def get_queryset(self) -> QuerySet:
+            return _admin.get_queryset(view=self, request=self.request)
+
+        attrs["get_queryset"] = get_queryset
+
+        def get_context_data(self, **kwargs) -> dict:
+            context = super(self.__class__, self).get_context_data(**kwargs)
+            context["urls_namespace"] = _admin.admin_site.urls_namespace
+            context.update(_admin.get_extra_context(view=self, request=self.request))
+            return context
+
+        attrs["get_context_data"] = get_context_data
+
+        return attrs
+
+    def _build_url_override_attrs(self) -> dict:
+        """Build conditional URL override methods."""
+        _admin = self
+        attrs: dict = {}
+
+        if hasattr(_admin, "get_container_id"):
+
+            def get_container_id(self, request: HttpRequest) -> str:
+                return _admin.get_container_id(view=self, request=request)
+
+            attrs["get_container_id"] = get_container_id
+
+        if hasattr(_admin, "get_url_create_kwargs"):
+
+            def get_url_create_kwargs(self) -> str:
+                return _admin.get_url_create_kwargs(view=self)
+
+            attrs["get_url_create_kwargs"] = get_url_create_kwargs
+
+        if hasattr(_admin, "get_url_create"):
+
+            def get_url_create(self) -> str:
+                return _admin.get_url_create(view=self)
+
+            attrs["get_url_create"] = get_url_create
+
+        if hasattr(_admin, "get_url_update"):
+
+            def get_url_update(self, obj: models.Model | None = None) -> str:
+                return _admin.get_url_update(view=self, obj=obj)
+
+            attrs["get_url_update"] = get_url_update
+
+        if hasattr(_admin, "get_url_delete"):
+
+            def get_url_delete(self, obj: models.Model | None = None) -> str:
+                return _admin.get_url_delete(view=self, obj=obj)
+
+            attrs["get_url_delete"] = get_url_delete
+
+        if hasattr(_admin, "get_url_list"):
+
+            def get_url_list(self) -> str:
+                return _admin.get_url_list(view=self)
+
+            attrs["get_url_list"] = get_url_list
+
+        if hasattr(_admin, "get_success_url"):
+
+            def get_success_url(self, next_step: str | None = None) -> str:
+                return _admin.get_success_url(view=self, next_step=next_step)
+
+            attrs["get_success_url"] = get_success_url
+
+        if hasattr(_admin, "response_valid"):
+
+            def response_valid(self, view=None, success_url: str | None = None, **kwargs) -> HttpResponse:
+                return _admin.response_valid(view=self, success_url=success_url, **kwargs)
+
+            attrs["response_valid"] = response_valid
+
+        return attrs
+
+    def _build_form_view_attrs(self, view_type: str) -> dict:
+        """Build attributes specific to Create/Update views.
+
+        Args:
+            view_type: Either 'create' or 'update'.
+        """
+        _admin = self
+        attrs: dict = {}
+
+        def get_form_class(self) -> type:
+            return _admin.get_form_class(view=self)
+
+        attrs["get_form_class"] = get_form_class
+        attrs["template_style"] = _admin.get_template_form_style()
+        attrs["inlines"] = _admin.inlines
+
+        def is_enable_button_save_continue(self, request: HttpRequest) -> bool:
+            return _admin.is_enable_button_save_continue(view=self, request=request)
+
+        def is_enable_button_save_addanother(self, request: HttpRequest) -> bool:
+            return _admin.is_enable_button_save_addanother(view=self, request=request)
+
+        def is_enable_button_save_gotolist(self, request: HttpRequest) -> bool:
+            return _admin.is_enable_button_save_gotolist(view=self, request=request)
+
+        attrs["is_enable_button_save_continue"] = is_enable_button_save_continue
+        attrs["is_enable_button_save_addanother"] = is_enable_button_save_addanother
+        attrs["is_enable_button_save_gotolist"] = is_enable_button_save_gotolist
+
+        attrs["errors_on_popup"] = _admin.errors_on_popup
+        attrs["model_copy_fields"] = _admin.get_model_copy_fields()
+
+        # Button enable settings (create vs update specific)
+        if view_type == "create":
+            attrs["enable_button_save_continue"] = (
+                _admin.enable_button_save_continue_create
+                if _admin.enable_button_save_continue_create is not None
+                else _admin.enable_button_save_continue
+            )
+            attrs["enable_button_save_addanother"] = (
+                _admin.enable_button_save_addanother_create
+                if _admin.enable_button_save_addanother_create is not None
+                else _admin.enable_button_save_addanother
+            )
+            attrs["enable_button_save_gotolist"] = (
+                _admin.enable_button_save_gotolist_create
+                if _admin.enable_button_save_gotolist_create is not None
+                else _admin.enable_button_save_gotolist
+            )
+        else:
+            attrs["enable_button_save_continue"] = (
+                _admin.enable_button_save_continue_update
+                if _admin.enable_button_save_continue_update is not None
+                else _admin.enable_button_save_continue
+            )
+            attrs["enable_button_save_addanother"] = (
+                _admin.enable_button_save_addanother_update
+                if _admin.enable_button_save_addanother_update is not None
+                else _admin.enable_button_save_addanother
+            )
+            attrs["enable_button_save_gotolist"] = (
+                _admin.enable_button_save_gotolist_update
+                if _admin.enable_button_save_gotolist_update is not None
+                else _admin.enable_button_save_gotolist
+            )
+
+        # Conditional form hooks
+        for method_name in (
+            "get_form",
+            "get_form_kwargs",
+            "forms_valid",
+            "pre_forms_valid",
+            "post_form_save",
+            "post_forms_valid",
+            "inlines_save",
+            "get_initial",
+            "get_inlines",
+        ):
+            if hasattr(_admin, method_name):
+                _method = getattr(_admin, method_name)
+                if method_name == "get_form":
+
+                    def _make_get_form(m: Callable) -> Callable:
+                        def get_form(self, form_class: type | None = None) -> type:
+                            return m(view=self, form_class=form_class)
+
+                        return get_form
+
+                    attrs[method_name] = _make_get_form(_method)
+                elif method_name == "get_form_kwargs":
+
+                    def _make_get_form_kwargs(m: Callable) -> Callable:
+                        def get_form_kwargs(self) -> dict:
+                            return m(view=self)
+
+                        return get_form_kwargs
+
+                    attrs[method_name] = _make_get_form_kwargs(_method)
+                elif method_name in ("forms_valid", "pre_forms_valid", "post_form_save", "post_forms_valid"):
+
+                    def _make_form_hook(m: Callable) -> Callable:
+                        def form_hook(self, form: "forms.BaseForm", inlines: list, **kwargs) -> HttpResponse | None:
+                            return m(view=self, form=form, inlines=inlines, **kwargs)
+
+                        return form_hook
+
+                    attrs[method_name] = _make_form_hook(_method)
+                elif method_name == "inlines_save":
+
+                    def _make_inlines_save(m: Callable) -> Callable:
+                        def inlines_save(self, inlines: list):
+                            return m(view=self, inlines=inlines)
+
+                        return inlines_save
+
+                    attrs[method_name] = _make_inlines_save(_method)
+                elif method_name == "get_initial":
+
+                    def _make_get_initial(m: Callable) -> Callable:
+                        def get_initial(self) -> dict:
+                            return m(view=self)
+
+                        return get_initial
+
+                    attrs[method_name] = _make_get_initial(_method)
+                elif method_name == "get_inlines":
+
+                    def _make_get_inlines(m: Callable) -> Callable:
+                        def get_inlines(self) -> list:
+                            return m(view=self, object=self.object, request=self.request)
+
+                        return get_inlines
+
+                    attrs[method_name] = _make_get_inlines(_method)
+
+        return attrs
+
+    def get_form_class(self, view=None) -> type:
         from django_webix.views import WebixCreateView, WebixUpdateView
 
         _is_mobile = view is not None and view.request is not None and view.request.user_agent.is_mobile
@@ -657,7 +1086,7 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
 
             return WebixAdminCreateUpdateForm
 
-    def get_layers(self, area=None):
+    def get_layers(self, area: str | None = None) -> list:
         """
         Function to obtain list of layers
         :param area: 'columns_list' or 'actions_list' or None
@@ -668,819 +1097,212 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
             layers = get_layers(getattr(self, "model", None), getattr(self, "qxs_layers", None))
         return layers
 
-    def get_add_view(self):
+    def get_add_view(self) -> type:
         """
         Retrieves the view for creating objects.
 
         Returns:
             View: The view for creating objects.
         """
-        _admin = self
         if self.create_view is not None:
             return self.create_view
-        else:
-            from django_webix.views import WebixCreateView
 
-            @method_decorator(script_login_required, name="dispatch")
-            class WebixAdminCreateView(WebixCreateView):
+        from django_webix.views import WebixCreateView
 
-                if hasattr(_admin, "dispatch"):
+        attrs: dict = {}
+        attrs.update(self._build_dispatch_attrs(has_history_redirect=True))
+        attrs.update(self._build_common_view_attrs())
+        attrs.update(self._build_url_override_attrs())
+        attrs.update(self._build_form_view_attrs(view_type="create"))
 
-                    def dispatch(self, *args, **kwargs):
-                        kwargs.update({"view": self})
-                        if hasattr(settings, "WEBIX_HISTORY_ENABLE"):
-                            # manage 404 to go to list view if history is enabled
-                            try:
-                                return _admin.dispatch(*args, **kwargs)
-                            except Http404:
-                                return HttpResponseRedirect(self.get_url_list())
-                        else:
-                            return _admin.dispatch(*args, **kwargs)
+        if self.add_form_template is not None:
+            attrs["template_name"] = self.add_form_template
 
-                else:
+        WebixAdminCreateView = type("WebixAdminCreateView", (WebixCreateView,), attrs)
+        WebixAdminCreateView = method_decorator(script_login_required, name="dispatch")(WebixAdminCreateView)
+        return WebixAdminCreateView
 
-                    def dispatch(self, request, *args, **kwargs):
-                        if hasattr(settings, "WEBIX_HISTORY_ENABLE"):
-                            # manage 404 to go to list view if history is enabled
-                            try:
-                                return super().dispatch(request, *args, **kwargs)
-                            except Http404:
-                                return HttpResponseRedirect(self.get_url_list())
-                        else:
-                            return super().dispatch(request, *args, **kwargs)
-
-                admin_prefix = _admin.get_prefix()
-
-                def get_view_prefix(self):
-                    if self.admin_prefix is not None:
-                        return "{}_{}_{}_".format(
-                            self.admin_prefix, self.model._meta.app_label, self.model._meta.model_name
-                        )
-                    else:
-                        return "{}_{}_".format(self.model._meta.app_label, self.model._meta.model_name)
-
-                url_pattern_list = "{}:{}".format(_admin.admin_site.urls_namespace, _admin.get_url_pattern_list())
-                url_pattern_create = "{}:{}".format(_admin.admin_site.urls_namespace, _admin.get_url_pattern_create())
-                url_pattern_update = "{}:{}".format(_admin.admin_site.urls_namespace, _admin.get_url_pattern_update())
-                url_pattern_delete = "{}:{}".format(_admin.admin_site.urls_namespace, _admin.get_url_pattern_delete())
-
-                model = _admin.model
-
-                def is_enable_button_save_continue(self, request):
-                    return _admin.is_enable_button_save_continue(view=self, request=request)
-
-                def is_enable_button_save_addanother(self, request):
-                    return _admin.is_enable_button_save_addanother(view=self, request=request)
-
-                def is_enable_button_save_gotolist(self, request):
-                    return _admin.is_enable_button_save_gotolist(view=self, request=request)
-
-                def get_form_class(self):
-                    return _admin.get_form_class(view=self)
-
-                template_style = _admin.get_template_form_style()
-                inlines = _admin.inlines
-
-                if hasattr(_admin, "response_valid"):
-
-                    def response_valid(self, view=None, success_url=None, **kwargs):
-                        return _admin.response_valid(view=self, success_url=success_url, **kwargs)
-
-                if hasattr(_admin, "get_success_url"):
-
-                    def get_success_url(self, next_step=None):
-                        return _admin.get_success_url(view=self, next_step=next_step)
-
-                if hasattr(_admin, "get_url_create_kwargs"):
-
-                    def get_url_create_kwargs(self):
-                        return _admin.get_url_create_kwargs(view=self)
-
-                if hasattr(_admin, "get_url_create"):
-
-                    def get_url_create(self):
-                        return _admin.get_url_create(view=self)
-
-                if hasattr(_admin, "get_url_update"):
-
-                    def get_url_update(self, obj=None):
-                        return _admin.get_url_update(view=self, obj=obj)
-
-                if hasattr(_admin, "get_url_delete"):
-
-                    def get_url_delete(self, obj=None):
-                        return _admin.get_url_delete(view=self, obj=obj)
-
-                if hasattr(_admin, "get_url_list"):
-
-                    def get_url_list(self):
-                        return _admin.get_url_list(view=self)
-
-                if hasattr(_admin, "get_container_id"):
-
-                    def get_container_id(self, request):
-                        return _admin.get_container_id(view=self, request=request)
-
-                if hasattr(_admin, "get_form"):
-
-                    def get_form(self, form_class=None):
-                        return _admin.get_form(view=self, form_class=form_class)
-
-                if hasattr(_admin, "get_form_kwargs"):
-
-                    def get_form_kwargs(self):
-                        return _admin.get_form_kwargs(view=self)
-
-                if hasattr(_admin, "forms_valid"):
-
-                    def forms_valid(self, form, inlines, **kwargs):
-                        return _admin.forms_valid(view=self, form=form, inlines=inlines, **kwargs)
-
-                if hasattr(_admin, "pre_forms_valid"):
-
-                    def pre_forms_valid(self, form, inlines, **kwargs):
-                        return _admin.pre_forms_valid(view=self, form=form, inlines=inlines, **kwargs)
-
-                if hasattr(_admin, "post_form_save"):
-
-                    def post_form_save(self, form, inlines, **kwargs):
-                        return _admin.post_form_save(view=self, form=form, inlines=inlines, **kwargs)
-
-                if hasattr(_admin, "post_forms_valid"):
-
-                    def post_forms_valid(self, form, inlines, **kwargs):
-                        return _admin.post_forms_valid(view=self, form=form, inlines=inlines, **kwargs)
-
-                if hasattr(_admin, "inlines_save"):
-
-                    def inlines_save(self, inlines):
-                        return _admin.inlines_save(view=self, inlines=inlines)
-
-                if hasattr(_admin, "get_initial"):
-
-                    def get_initial(self):
-                        return _admin.get_initial(view=self)
-
-                if hasattr(_admin, "get_inlines"):
-
-                    def get_inlines(self):
-                        return _admin.get_inlines(view=self, object=self.object, request=self.request)
-
-                errors_on_popup = _admin.errors_on_popup
-
-                model_copy_fields = _admin.get_model_copy_fields()
-                enable_button_save_continue = (
-                    _admin.enable_button_save_continue_create
-                    if _admin.enable_button_save_continue_create is not None
-                    else _admin.enable_button_save_continue
-                )
-                enable_button_save_addanother = (
-                    _admin.enable_button_save_addanother_create
-                    if _admin.enable_button_save_addanother_create is not None
-                    else _admin.enable_button_save_addanother
-                )
-                enable_button_save_gotolist = (
-                    _admin.enable_button_save_gotolist_create
-                    if _admin.enable_button_save_gotolist_create is not None
-                    else _admin.enable_button_save_gotolist
-                )
-
-                add_permission = _admin.add_permission
-                change_permission = _admin.change_permission
-                delete_permission = _admin.delete_permission
-                view_permission = _admin.view_permission
-                view_or_change_permission = _admin.view_or_change_permission
-                module_permission = _admin.module_permission
-
-                def has_add_permission(self, request):
-                    return _admin.has_add_permission(view=self, request=request)
-
-                def has_change_permission(self, request, obj=None):
-                    return _admin.has_change_permission(view=self, request=request, obj=obj)
-
-                def has_delete_permission(self, request, obj=None):
-                    return _admin.has_delete_permission(view=self, request=request, obj=obj)
-
-                def has_view_permission(self, request, obj=None):
-                    return _admin.has_view_permission(view=self, request=request, obj=obj)
-
-                get_failure_add_related_objects = _admin.get_failure_add_related_objects
-                get_failure_change_related_objects = _admin.get_failure_change_related_objects
-                get_failure_delete_related_objects = _admin.get_failure_delete_related_objects
-                get_failure_view_related_objects = _admin.get_failure_view_related_objects
-
-                def get_info_no_add_permission(self, has_permission, request):
-                    return _admin.get_info_no_add_permission(self, has_permission, request)
-
-                def get_info_no_change_permission(self, has_permission, request, obj=None):
-                    return _admin.get_info_no_change_permission(self, has_permission, request, obj=obj)
-
-                def get_info_no_delete_permission(self, has_permission, request, obj=None):
-                    return _admin.get_info_no_delete_permission(self, has_permission, request, obj=obj)
-
-                def get_info_no_view_permission(self, has_permission, request, obj=None):
-                    return _admin.get_info_no_view_permission(self, has_permission, request, obj=obj)
-
-                remove_disabled_buttons = _admin.remove_disabled_buttons
-                get_layers = _admin.get_layers
-                if hasattr(_admin, "qxs_layers"):
-                    qxs_layers = _admin.qxs_layers
-
-                if _admin.add_form_template is not None:
-                    template_name = _admin.add_form_template
-
-                def get_queryset(self):
-                    return _admin.get_queryset(view=self, request=self.request)
-
-                def get_context_data(self, **kwargs):
-                    context = super().get_context_data(**kwargs)
-                    context["urls_namespace"] = _admin.admin_site.urls_namespace
-                    context.update(_admin.get_extra_context(view=self, request=self.request))
-                    return context
-
-            return WebixAdminCreateView
-
-    def get_change_view(self):
+    def get_change_view(self) -> type:
         """
         Retrieves the view for updating objects.
 
         Returns:
             View: The view for updating objects.
         """
-        _admin = self
         if self.update_view is not None:
             return self.update_view
-        else:
-            from django_webix.views import WebixUpdateView
 
-            @method_decorator(script_login_required, name="dispatch")
-            class WebixAdminUpdateView(WebixUpdateView):
+        from django_webix.views import WebixUpdateView
 
-                if hasattr(_admin, "dispatch"):
+        attrs: dict = {}
+        attrs.update(self._build_dispatch_attrs(has_history_redirect=True))
+        attrs.update(self._build_common_view_attrs())
+        attrs.update(self._build_url_override_attrs())
+        attrs.update(self._build_form_view_attrs(view_type="update"))
 
-                    def dispatch(self, *args, **kwargs):
-                        kwargs.update({"view": self})
-                        if hasattr(settings, "WEBIX_HISTORY_ENABLE"):
-                            # manage 404 to go to list view if history is enabled
-                            try:
-                                return _admin.dispatch(*args, **kwargs)
-                            except Http404:
-                                return HttpResponseRedirect(self.get_url_list())
-                        else:
-                            return _admin.dispatch(*args, **kwargs)
+        if self.change_form_template is not None:
+            attrs["template_name"] = self.change_form_template
 
-                else:
+        WebixAdminUpdateView = type("WebixAdminUpdateView", (WebixUpdateView,), attrs)
+        WebixAdminUpdateView = method_decorator(script_login_required, name="dispatch")(WebixAdminUpdateView)
+        return WebixAdminUpdateView
 
-                    def dispatch(self, request, *args, **kwargs):
-                        if hasattr(settings, "WEBIX_HISTORY_ENABLE"):
-                            # manage 404 to go to list view if history is enabled
-                            try:
-                                return super().dispatch(request, *args, **kwargs)
-                            except Http404:
-                                return HttpResponseRedirect(self.get_url_list())
-                        else:
-                            return super().dispatch(request, *args, **kwargs)
-
-                admin_prefix = _admin.get_prefix()
-
-                def get_view_prefix(self):
-                    if self.admin_prefix is not None:
-                        return "{}_{}_{}_".format(
-                            self.admin_prefix, self.model._meta.app_label, self.model._meta.model_name
-                        )
-                    else:
-                        return "{}_{}_".format(self.model._meta.app_label, self.model._meta.model_name)
-
-                url_pattern_list = "{}:{}".format(_admin.admin_site.urls_namespace, _admin.get_url_pattern_list())
-                url_pattern_create = "{}:{}".format(_admin.admin_site.urls_namespace, _admin.get_url_pattern_create())
-                url_pattern_update = "{}:{}".format(_admin.admin_site.urls_namespace, _admin.get_url_pattern_update())
-                url_pattern_delete = "{}:{}".format(_admin.admin_site.urls_namespace, _admin.get_url_pattern_delete())
-
-                model = _admin.model
-
-                def get_form_class(self):
-                    return _admin.get_form_class(view=self)
-
-                template_style = _admin.get_template_form_style()
-                inlines = _admin.inlines
-
-                def is_enable_button_save_continue(self, request):
-                    return _admin.is_enable_button_save_continue(view=self, request=request)
-
-                def is_enable_button_save_addanother(self, request):
-                    return _admin.is_enable_button_save_addanother(view=self, request=request)
-
-                def is_enable_button_save_gotolist(self, request):
-                    return _admin.is_enable_button_save_gotolist(view=self, request=request)
-
-                if hasattr(_admin, "response_valid"):
-
-                    def response_valid(self, view=None, success_url=None, **kwargs):
-                        return _admin.response_valid(view=self, success_url=success_url, **kwargs)
-
-                if hasattr(_admin, "get_success_url"):
-
-                    def get_success_url(self, next_step=None):
-                        return _admin.get_success_url(view=self, next_step=next_step)
-
-                if hasattr(_admin, "get_url_create_kwargs"):
-
-                    def get_url_create_kwargs(self):
-                        return _admin.get_url_create_kwargs(view=self)
-
-                if hasattr(_admin, "get_url_create"):
-
-                    def get_url_create(self):
-                        return _admin.get_url_create(view=self)
-
-                if hasattr(_admin, "get_url_update"):
-
-                    def get_url_update(self, obj=None):
-                        return _admin.get_url_update(view=self, obj=obj)
-
-                if hasattr(_admin, "get_url_delete"):
-
-                    def get_url_delete(self, obj=None):
-                        return _admin.get_url_delete(view=self, obj=obj)
-
-                if hasattr(_admin, "get_url_list"):
-
-                    def get_url_list(self):
-                        return _admin.get_url_list(view=self)
-
-                if hasattr(_admin, "get_container_id"):
-
-                    def get_container_id(self, request):
-                        return _admin.get_container_id(view=self, request=request)
-
-                if hasattr(_admin, "get_form"):
-
-                    def get_form(self, form_class=None):
-                        return _admin.get_form(view=self, form_class=form_class)
-
-                if hasattr(_admin, "get_form_kwargs"):
-
-                    def get_form_kwargs(self):
-                        return _admin.get_form_kwargs(view=self)
-
-                if hasattr(_admin, "forms_valid"):
-
-                    def forms_valid(self, form, inlines, **kwargs):
-                        return _admin.forms_valid(view=self, form=form, inlines=inlines, **kwargs)
-
-                if hasattr(_admin, "pre_forms_valid"):
-
-                    def pre_forms_valid(self, form, inlines, **kwargs):
-                        return _admin.pre_forms_valid(view=self, form=form, inlines=inlines, **kwargs)
-
-                if hasattr(_admin, "post_form_save"):
-
-                    def post_form_save(self, form, inlines, **kwargs):
-                        return _admin.post_form_save(view=self, form=form, inlines=inlines, **kwargs)
-
-                if hasattr(_admin, "post_forms_valid"):
-
-                    def post_forms_valid(self, form, inlines, **kwargs):
-                        return _admin.post_forms_valid(view=self, form=form, inlines=inlines, **kwargs)
-
-                if hasattr(_admin, "inlines_save"):
-
-                    def inlines_save(self, inlines):
-                        return _admin.inlines_save(view=self, inlines=inlines)
-
-                if hasattr(_admin, "get_initial"):
-
-                    def get_initial(self):
-                        return _admin.get_initial(view=self)
-
-                if hasattr(_admin, "get_inlines"):
-
-                    def get_inlines(self):
-                        return _admin.get_inlines(view=self, object=self.object, request=self.request)
-
-                errors_on_popup = _admin.errors_on_popup
-
-                model_copy_fields = _admin.get_model_copy_fields()
-                enable_button_save_continue = (
-                    _admin.enable_button_save_continue_update
-                    if _admin.enable_button_save_continue_update is not None
-                    else _admin.enable_button_save_continue
-                )
-                enable_button_save_addanother = (
-                    _admin.enable_button_save_addanother_update
-                    if _admin.enable_button_save_addanother_update is not None
-                    else _admin.enable_button_save_addanother
-                )
-                enable_button_save_gotolist = (
-                    _admin.enable_button_save_gotolist_update
-                    if _admin.enable_button_save_gotolist_update is not None
-                    else _admin.enable_button_save_gotolist
-                )
-
-                add_permission = _admin.add_permission
-                change_permission = _admin.change_permission
-                delete_permission = _admin.delete_permission
-                view_permission = _admin.view_permission
-                view_or_change_permission = _admin.view_or_change_permission
-                module_permission = _admin.module_permission
-
-                def has_add_permission(self, request):
-                    return _admin.has_add_permission(view=self, request=request)
-
-                def has_change_permission(self, request, obj=None):
-                    return _admin.has_change_permission(view=self, request=request, obj=obj)
-
-                def has_delete_permission(self, request, obj=None):
-                    return _admin.has_delete_permission(view=self, request=request, obj=obj)
-
-                def has_view_permission(self, request, obj=None):
-                    return _admin.has_view_permission(view=self, request=request, obj=obj)
-
-                get_failure_add_related_objects = _admin.get_failure_add_related_objects
-                get_failure_change_related_objects = _admin.get_failure_change_related_objects
-                get_failure_delete_related_objects = _admin.get_failure_delete_related_objects
-                get_failure_view_related_objects = _admin.get_failure_view_related_objects
-
-                def get_info_no_add_permission(self, has_permission, request):
-                    return _admin.get_info_no_add_permission(self, has_permission, request)
-
-                def get_info_no_change_permission(self, has_permission, request, obj=None):
-                    return _admin.get_info_no_change_permission(self, has_permission, request, obj=obj)
-
-                def get_info_no_delete_permission(self, has_permission, request, obj=None):
-                    return _admin.get_info_no_delete_permission(self, has_permission, request, obj=obj)
-
-                def get_info_no_view_permission(self, has_permission, request, obj=None):
-                    return _admin.get_info_no_view_permission(self, has_permission, request, obj=obj)
-
-                remove_disabled_buttons = _admin.remove_disabled_buttons
-                get_layers = _admin.get_layers
-                if hasattr(_admin, "qxs_layers"):
-                    qxs_layers = _admin.qxs_layers
-
-                if _admin.change_form_template is not None:
-                    template_name = _admin.change_form_template
-
-                def get_queryset(self):
-                    return _admin.get_queryset(view=self, request=self.request)
-
-                def get_context_data(self, **kwargs):
-                    context = super().get_context_data(**kwargs)
-                    context["urls_namespace"] = _admin.admin_site.urls_namespace
-                    context.update(_admin.get_extra_context(view=self, request=self.request))
-                    return context
-
-            return WebixAdminUpdateView
-
-    def get_delete_view(self):
+    def get_delete_view(self) -> type:
         """
         Retrieves the view for deleting objects.
 
         Returns:
             View: The view for deleting objects.
         """
-        _admin = self
         if self.delete_view is not None:
             return self.delete_view
-        else:
-            from django_webix.views import WebixDeleteView
 
-            @method_decorator(script_login_required, name="dispatch")
-            class WebixAdminDeleteView(WebixDeleteView):
+        from django_webix.views import WebixDeleteView
 
-                if hasattr(_admin, "dispatch"):
+        attrs: dict = {}
+        attrs.update(self._build_dispatch_attrs(has_history_redirect=True))
+        attrs.update(self._build_common_view_attrs())
+        attrs.update(self._build_url_override_attrs())
 
-                    def dispatch(self, *args, **kwargs):
-                        kwargs.update({"view": self})
-                        if hasattr(settings, "WEBIX_HISTORY_ENABLE"):
-                            # manage 404 to go to list view if history is enabled
-                            try:
-                                return _admin.dispatch(*args, **kwargs)
-                            except Http404:
-                                return HttpResponseRedirect(self.get_url_list())
-                        else:
-                            return _admin.dispatch(*args, **kwargs)
+        if self.delete_template is not None:
+            attrs["template_name"] = self.delete_template
 
-                else:
+        WebixAdminDeleteView = type("WebixAdminDeleteView", (WebixDeleteView,), attrs)
+        WebixAdminDeleteView = method_decorator(script_login_required, name="dispatch")(WebixAdminDeleteView)
+        return WebixAdminDeleteView
 
-                    def dispatch(self, request, *args, **kwargs):
-                        if hasattr(settings, "WEBIX_HISTORY_ENABLE"):
-                            # manage 404 to go to list view if history is enabled
-                            try:
-                                return super().dispatch(request, *args, **kwargs)
-                            except Http404:
-                                return HttpResponseRedirect(self.get_url_list())
-                        else:
-                            return super().dispatch(request, *args, **kwargs)
-
-                admin_prefix = _admin.get_prefix()
-
-                def get_view_prefix(self):
-                    if self.admin_prefix is not None:
-                        return "{}_{}_{}_".format(
-                            self.admin_prefix, self.model._meta.app_label, self.model._meta.model_name
-                        )
-                    else:
-                        return "{}_{}_".format(self.model._meta.app_label, self.model._meta.model_name)
-
-                url_pattern_list = "{}:{}".format(_admin.admin_site.urls_namespace, _admin.get_url_pattern_list())
-                url_pattern_create = "{}:{}".format(_admin.admin_site.urls_namespace, _admin.get_url_pattern_create())
-                url_pattern_update = "{}:{}".format(_admin.admin_site.urls_namespace, _admin.get_url_pattern_update())
-                url_pattern_delete = "{}:{}".format(_admin.admin_site.urls_namespace, _admin.get_url_pattern_delete())
-
-                add_permission = _admin.add_permission
-                change_permission = _admin.change_permission
-                delete_permission = _admin.delete_permission
-                view_permission = _admin.view_permission
-                view_or_change_permission = _admin.view_or_change_permission
-                module_permission = _admin.module_permission
-
-                def has_add_permission(self, request):
-                    return _admin.has_add_permission(view=self, request=request)
-
-                def has_change_permission(self, request, obj=None):
-                    return _admin.has_change_permission(view=self, request=request, obj=obj)
-
-                def has_delete_permission(self, request, obj=None):
-                    return _admin.has_delete_permission(view=self, request=request, obj=obj)
-
-                def has_view_permission(self, request, obj=None):
-                    return _admin.has_view_permission(view=self, request=request, obj=obj)
-
-                get_failure_add_related_objects = _admin.get_failure_add_related_objects
-                get_failure_change_related_objects = _admin.get_failure_change_related_objects
-                get_failure_delete_related_objects = _admin.get_failure_delete_related_objects
-                get_failure_view_related_objects = _admin.get_failure_view_related_objects
-
-                def get_info_no_add_permission(self, has_permission, request):
-                    return _admin.get_info_no_add_permission(self, has_permission, request)
-
-                def get_info_no_change_permission(self, has_permission, request, obj=None):
-                    return _admin.get_info_no_change_permission(self, has_permission, request, obj=obj)
-
-                def get_info_no_delete_permission(self, has_permission, request, obj=None):
-                    return _admin.get_info_no_delete_permission(self, has_permission, request, obj=obj)
-
-                def get_info_no_view_permission(self, has_permission, request, obj=None):
-                    return _admin.get_info_no_view_permission(self, has_permission, request, obj=obj)
-
-                remove_disabled_buttons = _admin.remove_disabled_buttons
-                get_layers = _admin.get_layers
-
-                model = _admin.model
-
-                if hasattr(_admin, "response_valid"):
-
-                    def response_valid(self, view=None, success_url=None, **kwargs):
-                        return _admin.response_valid(view=self, success_url=success_url, **kwargs)
-
-                if hasattr(_admin, "get_container_id"):
-
-                    def get_container_id(self, request):
-                        return _admin.get_container_id(view=self, request=request)
-
-                if hasattr(_admin, "get_success_url"):
-
-                    def get_success_url(self, next_step=None):
-                        return _admin.get_success_url(view=self, next_step=next_step)
-
-                if hasattr(_admin, "get_url_create_kwargs"):
-
-                    def get_url_create_kwargs(self):
-                        return _admin.get_url_create_kwargs(view=self)
-
-                if hasattr(_admin, "get_url_create"):
-
-                    def get_url_create(self):
-                        return _admin.get_url_create(view=self)
-
-                if hasattr(_admin, "get_url_update"):
-
-                    def get_url_update(self, obj=None):
-                        return _admin.get_url_update(view=self, obj=obj)
-
-                if hasattr(_admin, "get_url_delete"):
-
-                    def get_url_delete(self, obj=None):
-                        return _admin.get_url_delete(view=self, obj=obj)
-
-                if hasattr(_admin, "get_url_list"):
-
-                    def get_url_list(self):
-                        return _admin.get_url_list(view=self)
-
-                if _admin.delete_template is not None:
-                    template_name = _admin.delete_template
-
-                def get_queryset(self):
-                    return _admin.get_queryset(view=self, request=self.request)
-
-                def get_context_data(self, **kwargs):
-                    context = super().get_context_data(**kwargs)
-                    context["urls_namespace"] = _admin.admin_site.urls_namespace
-                    context.update(_admin.get_extra_context(view=self, request=self.request))
-                    return context
-
-            return WebixAdminDeleteView
-
-    def is_actions_flexport_enable(self, view, request):
+    def is_actions_flexport_enable(self, view, request: HttpRequest) -> list | bool:
         if request.user_agent.is_mobile:
             return []
         return super(view.__class__, view).is_actions_flexport_enable(request=request)
 
-    def get_list_view(self):
+    def get_list_view(self) -> type:
         """
         Retrieves the view for listing objects.
 
         Returns:
             View: The view for listing objects.
         """
-        _admin = self
         if self.list_view is not None:
             return self.list_view
-        else:
-            from django_webix.views import WebixListView
 
-            @method_decorator(script_login_required, name="dispatch")
-            class WebixAdminListView(WebixListView):
+        from django_webix.views import WebixListView
 
-                if hasattr(_admin, "dispatch"):
+        _admin = self
+        attrs: dict = {}
 
-                    def dispatch(self, *args, **kwargs):
-                        kwargs.update({"view": self})
-                        return _admin.dispatch(*args, **kwargs)
+        # List view has simpler dispatch (no history redirect on 404)
+        if hasattr(_admin, "dispatch"):
 
-                admin_prefix = _admin.get_prefix()
+            def dispatch(self, *args, **kwargs) -> HttpResponse:
+                kwargs.update({"view": self})
+                return _admin.dispatch(*args, **kwargs)
 
-                def get_view_prefix(self):
-                    if self.admin_prefix is not None:
-                        return "{}_{}_{}_".format(
-                            self.admin_prefix, self.model._meta.app_label, self.model._meta.model_name
-                        )
-                    else:
-                        return "{}_{}_".format(self.model._meta.app_label, self.model._meta.model_name)
+            attrs["dispatch"] = dispatch
 
-                url_pattern_list = "{}:{}".format(_admin.admin_site.urls_namespace, _admin.get_url_pattern_list())
-                url_pattern_create = "{}:{}".format(_admin.admin_site.urls_namespace, _admin.get_url_pattern_create())
-                url_pattern_update = "{}:{}".format(_admin.admin_site.urls_namespace, _admin.get_url_pattern_update())
-                url_pattern_delete = "{}:{}".format(_admin.admin_site.urls_namespace, _admin.get_url_pattern_delete())
+        attrs.update(self._build_common_view_attrs())
+        attrs.update(self._build_url_override_attrs())
 
-                if hasattr(_admin, "get_adjust_row_height"):
+        # List-specific attributes
+        if hasattr(_admin, "get_adjust_row_height"):
 
-                    def get_adjust_row_height(self, request):
-                        return _admin.get_adjust_row_height(view=self, request=request)
+            def get_adjust_row_height(self, request: HttpRequest) -> bool:
+                return _admin.get_adjust_row_height(view=self, request=request)
 
-                adjust_row_height = False
+            attrs["get_adjust_row_height"] = get_adjust_row_height
 
-                model = _admin.model
-                pk_field = _admin.pk_field
-                order_by = _admin.ordering
-                actions = _admin.actions
+        attrs["adjust_row_height"] = False
+        attrs["pk_field"] = _admin.pk_field
+        attrs["order_by"] = _admin.ordering
+        attrs["actions"] = _admin.actions
 
-                def is_actions_flexport_enable(self, request):
-                    return _admin.is_actions_flexport_enable(view=self, request=request)
+        def is_actions_flexport_enable(self, request: HttpRequest) -> bool:
+            return _admin.is_actions_flexport_enable(view=self, request=request)
 
-                if hasattr(_admin, "get_actions"):
+        attrs["is_actions_flexport_enable"] = is_actions_flexport_enable
 
-                    def get_actions(self):
-                        return _admin.get_actions(view=self)
+        if hasattr(_admin, "get_actions"):
 
-                if hasattr(_admin, "get_choices_filters"):
+            def get_actions(self) -> list:
+                return _admin.get_actions(view=self)
 
-                    def get_choices_filters(self, empty=False):
-                        return _admin.get_choices_filters(view=self, empty=False)
+            attrs["get_actions"] = get_actions
 
-                errors_on_popup = _admin.errors_on_popup
+        if hasattr(_admin, "get_choices_filters"):
 
-                enable_json_loading = _admin.enable_json_loading
-                paginate_count_default = _admin.paginate_count_default
-                title = _admin.title
-                enable_column_copy = _admin.enable_column_copy
-                enable_column_delete = _admin.enable_column_delete
-                enable_row_click = _admin.enable_row_click
-                is_enable_row_click = _admin.is_enable_row_click
-                type_row_click = _admin.type_row_click
-                enable_actions = _admin.enable_actions
+            def get_choices_filters(self, empty: bool = False) -> list:
+                return _admin.get_choices_filters(view=self, empty=False)
 
-                enable_column_webgis = _admin.enable_column_webgis
+            attrs["get_choices_filters"] = get_choices_filters
 
-                add_permission = _admin.add_permission
-                change_permission = _admin.change_permission
-                delete_permission = _admin.delete_permission
-                view_permission = _admin.view_permission
-                view_or_change_permission = _admin.view_or_change_permission
-                module_permission = _admin.module_permission
+        attrs["errors_on_popup"] = _admin.errors_on_popup
+        attrs["enable_json_loading"] = _admin.enable_json_loading
+        attrs["paginate_count_default"] = _admin.paginate_count_default
+        attrs["title"] = _admin.title
+        attrs["enable_column_copy"] = _admin.enable_column_copy
+        attrs["enable_column_delete"] = _admin.enable_column_delete
+        attrs["enable_row_click"] = _admin.enable_row_click
+        attrs["is_enable_row_click"] = _admin.is_enable_row_click
+        attrs["type_row_click"] = _admin.type_row_click
+        attrs["enable_actions"] = _admin.enable_actions
+        attrs["enable_column_webgis"] = _admin.enable_column_webgis
 
-                def has_add_permission(self, request):
-                    return _admin.has_add_permission(view=self, request=request)
+        if self.change_list_template is not None:
+            attrs["template_name"] = self.change_list_template
 
-                def has_change_permission(self, request, obj=None):
-                    return _admin.has_change_permission(view=self, request=request, obj=obj)
+        if hasattr(_admin, "get_footer"):
 
-                def has_delete_permission(self, request, obj=None):
-                    return _admin.has_delete_permission(view=self, request=request, obj=obj)
+            def get_footer(self) -> dict:
+                return _admin.get_footer(view=self)
 
-                def has_view_permission(self, request, obj=None):
-                    return _admin.has_view_permission(view=self, request=request, obj=obj)
+            attrs["get_footer"] = get_footer
 
-                get_failure_add_related_objects = _admin.get_failure_add_related_objects
-                get_failure_change_related_objects = _admin.get_failure_change_related_objects
-                get_failure_delete_related_objects = _admin.get_failure_delete_related_objects
-                get_failure_view_related_objects = _admin.get_failure_view_related_objects
+        # Override get_queryset for list (uses get_initial_queryset)
+        def get_initial_queryset(self) -> QuerySet:
+            return _admin.get_queryset(view=self, request=self.request)
 
-                def get_info_no_add_permission(self, has_permission, request):
-                    return _admin.get_info_no_add_permission(self, has_permission, request)
+        attrs["get_initial_queryset"] = get_initial_queryset
+        # Remove the generic get_queryset set by _build_common_view_attrs
+        attrs.pop("get_queryset", None)
 
-                def get_info_no_change_permission(self, has_permission, request, obj=None):
-                    return _admin.get_info_no_change_permission(self, has_permission, request, obj=obj)
+        def get_fields_editable(self) -> list[str]:
+            return _admin.get_list_editable(request=self.request)
 
-                def get_info_no_delete_permission(self, has_permission, request, obj=None):
-                    return _admin.get_info_no_delete_permission(self, has_permission, request, obj=obj)
+        attrs["get_fields_editable"] = get_fields_editable
 
-                def get_info_no_view_permission(self, has_permission, request, obj=None):
-                    return _admin.get_info_no_view_permission(self, has_permission, request, obj=obj)
+        if hasattr(_admin, "_get_objects_datatable_values"):
 
-                remove_disabled_buttons = _admin.remove_disabled_buttons
-                get_layers = _admin.get_layers
-                if hasattr(_admin, "qxs_layers"):
-                    qxs_layers = _admin.qxs_layers
+            def _get_objects_datatable_values(self, qs: QuerySet) -> list[dict]:
+                return _admin._get_objects_datatable_values(view=self, qs=qs)
 
-                if _admin.change_list_template is not None:
-                    template_name = _admin.change_list_template
+            attrs["_get_objects_datatable_values"] = _get_objects_datatable_values
 
-                if hasattr(_admin, "get_footer"):
+        @property
+        def fields_editable(self) -> list[str]:
+            return _admin.list_editable
 
-                    def get_footer(self):
-                        return _admin.get_footer(view=self)
+        attrs["fields_editable"] = fields_editable
 
-                if hasattr(_admin, "get_container_id"):
+        @property
+        def fields(self) -> list[dict | str] | None:
+            _fields = _admin.get_list_display(view=self, request=self.request)
+            if len(_fields) > 0:
+                return _fields
+            else:
+                return None
 
-                    def get_container_id(self, request):
-                        return _admin.get_container_id(view=self, request=request)
+        attrs["fields"] = fields
 
-                if hasattr(_admin, "get_url_create_kwargs"):
-
-                    def get_url_create_kwargs(self):
-                        return _admin.get_url_create_kwargs(view=self)
-
-                if hasattr(_admin, "get_url_create"):
-
-                    def get_url_create(self):
-                        return _admin.get_url_create(view=self)
-
-                if hasattr(_admin, "get_url_update"):
-
-                    def get_url_update(self, obj=None):
-                        return _admin.get_url_update(view=self, obj=obj)
-
-                if hasattr(_admin, "get_url_delete"):
-
-                    def get_url_delete(self, obj=None):
-                        return _admin.get_url_delete(view=self, obj=obj)
-
-                if hasattr(_admin, "get_url_list"):
-
-                    def get_url_list(self):
-                        return _admin.get_url_list(view=self)
-
-                def get_initial_queryset(self):
-                    return _admin.get_queryset(view=self, request=self.request)
-
-                def get_context_data(self, **kwargs):
-                    context = super().get_context_data(**kwargs)
-                    context["urls_namespace"] = _admin.admin_site.urls_namespace
-                    context.update(_admin.get_extra_context(view=self, request=self.request))
-                    return context
-
-                def get_fields_editable(self):
-                    return _admin.get_list_editable(request=self.request)
-
-                if hasattr(_admin, "_get_objects_datatable_values"):
-
-                    def _get_objects_datatable_values(self, qs):
-                        return _admin._get_objects_datatable_values(view=self, qs=qs)
-
-                @property
-                def fields_editable(self):
-                    return _admin.list_editable
-
-                # full mode
-                @property
-                def fields(self):
-                    _fields = _admin.get_list_display(view=self, request=self.request)
-                    if len(_fields) > 0:
-                        return _fields
-                    else:
-                        return None
-
-            return WebixAdminListView
+        WebixAdminListView = type("WebixAdminListView", (WebixListView,), attrs)
+        WebixAdminListView = method_decorator(script_login_required, name="dispatch")(WebixAdminListView)
+        return WebixAdminListView
 
     enable_url_list = True
     enable_url_create = True
     enable_url_delete = True
     enable_url_update = True
 
-    def get_urls(self):
+    def get_urls(self) -> list[URLPattern]:
         """
         Retrieves the URL patterns for the admin views.
 
@@ -1513,7 +1335,7 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
         return _urls
 
     @property
-    def urls(self):
+    def urls(self) -> list[URLPattern]:
         """
         Retrieves the URL patterns for the admin views.
 

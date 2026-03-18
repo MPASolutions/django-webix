@@ -17,6 +17,7 @@ from django.forms.fields import JSONField
 from django.forms.forms import DeclarativeFieldsMetaclass
 from django.forms.models import ModelFormMetaclass
 from django.forms.utils import ErrorList
+from django.http import QueryDict
 from django.urls import reverse
 from django.utils import formats
 from django.utils.datastructures import MultiValueDict
@@ -82,18 +83,20 @@ class BaseWebixMixin:
     class Meta:
         localized_fields = "__all__"  # to use comma as separator in i18n
 
-    def get_label_width(self):
+    def get_label_width(self) -> int:
         if self.request is not None and hasattr(self.request, "user_agent") and self.request.user_agent.is_mobile:
             return self.label_width_mobile
         return self.label_width
 
-    def get_suggest_width(self):
+    def get_suggest_width(self) -> int | None:
         return self.suggest_width
 
-    def get_label_align(self):
+    def get_label_align(self) -> str:
         return self.label_align
 
-    def get_fields_data_with_prefix(self, data=None):
+    def get_fields_data_with_prefix(
+        self, data: QueryDict | MultiValueDict | None = None
+    ) -> QueryDict | MultiValueDict | None:
         readonly_fields = self.get_readonly_fields()
         if data is not None:
             qdict = data.copy()
@@ -190,7 +193,7 @@ class BaseWebixMixin:
                 self.fields[readonly_field].initial = value
                 self.initial[readonly_field] = value
 
-    def webix_extra_clean(self, cleaned_data):
+    def webix_extra_clean(self, cleaned_data: dict[str, str]) -> dict[str, str]:
         for key, value in cleaned_data.items():
             if isinstance(value, six.string_types):
                 cleaned_data[key] = value.strip()
@@ -292,7 +295,7 @@ class BaseWebixMixin:
                 help_text=field.help_text,
             )
 
-    def get_readonly_fields(self):
+    def get_readonly_fields(self) -> list[str]:
         """Returns a list of readonly fields"""
         if self.has_change_permission is False:
             readonly_fields = []
@@ -303,10 +306,16 @@ class BaseWebixMixin:
         else:
             return self.readonly_fields
 
-    def _add_null_choice(self, choices):
+    def _add_null_choice(self, choices: list[dict]) -> list[dict]:
         return [option for option in choices if option["id"] not in ["", None]]
 
-    def _get_url_suggest(self, app_label, model_name, to_field_name=None, limit_choices_to=None):
+    def _get_url_suggest(
+        self,
+        app_label: str,
+        model_name: str,
+        to_field_name: str | None = None,
+        limit_choices_to: dict[str, str] | None = None,
+    ) -> str:
         """Returns the url to autocomplete model choice field"""
 
         url = "{url}?app_label={app_label}&model_name={model_name}"
@@ -325,14 +334,14 @@ class BaseWebixMixin:
             to_field=to_field_name,
         )
 
-    def get_model(self):
+    def get_model(self) -> type[models.Model] | None:
         if hasattr(self.Meta, "model"):
             return self.Meta.model
         else:
             return None
 
     @property
-    def webix_id(self):
+    def webix_id(self) -> str:
         """Returns the form id"""
         model = self.get_model()
         if model is not None:
@@ -341,7 +350,7 @@ class BaseWebixMixin:
             )
         return self.__class__.__name__
 
-    def get_rules(self):
+    def get_rules(self) -> dict:
         """Returns the form rules"""
 
         rules = defaultdict(list)
@@ -366,7 +375,7 @@ class BaseWebixMixin:
         return dict(rules)
 
     @property
-    def get_elements(self):
+    def get_elements(self) -> OrderedDict[str, dict]:
         """Return an OrderedDict with all form fields in Webix format"""
 
         elements = OrderedDict()
@@ -1505,7 +1514,7 @@ class BaseWebixMixin:
         return elements
 
     @property
-    def get_tabular_fields_header(self):
+    def get_tabular_fields_header(self) -> OrderedDict[str, dict]:
         """Returns the header for the tabular inlines as webix js format"""
 
         fields_header = OrderedDict()
@@ -1548,7 +1557,7 @@ class BaseWebixMixin:
         return fields_header
 
     @property
-    def get_tabular_header(self):
+    def get_tabular_header(self) -> str:
         """Returns the header for the tabular inlines as webix js format"""
         return dumps(
             {
@@ -1562,15 +1571,15 @@ class BaseWebixMixin:
             cls=DjangoJSONEncoder,
         )
 
-    def as_webix(self):
+    def as_webix(self) -> str:
         """Webix js format form structure"""
 
         return dumps(list(self.get_fieldsets()), cls=DjangoJSONEncoder)[1:-1]
 
-    def get_fieldsets(self, **kwargs):
+    def get_fieldsets(self, **kwargs) -> list[dict]:
         """Returns a dict with all the fields"""
 
-        def _hide_elements(el, visibility_key):
+        def _hide_elements(el: dict, visibility_key: str):
             if "labelVisibility" in el and not el["labelVisibility"].get(visibility_key, True):
                 if "label" in el:
                     el["label"] = ""
@@ -1698,7 +1707,7 @@ class BaseWebixForm(forms.BaseForm, BaseWebixMixin):
         # Setup three-state booleans (must be after super().__init__ and set_readonly_fields)
         self._setup_three_state_booleans()
 
-    def clean(self):
+    def clean(self) -> dict:
         cleaned_data = super(BaseWebixForm, self).clean()
         cleaned_data = self.webix_extra_clean(cleaned_data)
         return cleaned_data
@@ -1804,7 +1813,7 @@ class BaseWebixModelForm(forms.BaseModelForm, BaseWebixMixin):
         # Setup three-state booleans (must be after super().__init__ and set_readonly_fields)
         self._setup_three_state_booleans()
 
-    def clean(self):
+    def clean(self) -> dict:
         cleaned_data = super(BaseWebixModelForm, self).clean()
         cleaned_data = self.webix_extra_clean(cleaned_data)
         return cleaned_data
@@ -1816,7 +1825,7 @@ class BaseWebixModelForm(forms.BaseModelForm, BaseWebixMixin):
                 self.cleaned_data[name] = self._coerce_three_state_value(self.cleaned_data[name], has_null)
         super()._post_clean()
 
-    def get_name(self):
+    def get_name(self) -> str:
         model = self.get_model()
         return capfirst(model._meta.verbose_name.strip())
 

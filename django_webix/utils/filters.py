@@ -32,7 +32,7 @@ except ImportError:
     MultiPolygon = object
 
 
-def decode_text_filters(filters_text):
+def decode_text_filters(filters_text: str | dict[str, str] | None) -> dict[str, str] | None:
     filters = None
     if filters_text is not None:
         if type(filters_text) is str:
@@ -48,7 +48,7 @@ def decode_text_filters(filters_text):
     return filters  # by default filters are not set
 
 
-def from_dict_to_qset(data, model):
+def from_dict_to_qset(data: dict, model: type[models.Model]) -> Q:
     if "qsets" in data and "operator" in data:
         operator = data.get("operator")
         negate = data.get("negate", False)
@@ -144,7 +144,7 @@ def from_dict_to_qset(data, model):
     return qset
 
 
-def combo_with_icontains_filter(combo_widget):
+def combo_with_icontains_filter(combo_widget: dict) -> dict:
     if "options" in combo_widget:
 
         options_data = combo_widget["options"]

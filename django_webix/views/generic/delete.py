@@ -1,10 +1,12 @@
 import copy
 import json
+from typing import TYPE_CHECKING
 
 from django.apps import apps
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
-from django.http import HttpResponseRedirect, JsonResponse
+from django.db.models import Model, QuerySet
+from django.http import HttpRequest, HttpResponseRedirect, JsonResponse
 from django.utils.translation import gettext as _
 from django.views.generic import DeleteView
 from django_webix.views.generic.base import WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin
@@ -16,6 +18,9 @@ try:
 except ImportError:
     from django.utils.encoding import force_str
 
+if TYPE_CHECKING:
+    from django.http import HttpResponse
+
 
 class WebixDeleteView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, DeleteView):
     logs_enable = True
@@ -24,18 +29,18 @@ class WebixDeleteView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, Dele
 
     template_name = "django_webix/generic/delete.js"
 
-    def get_exclude_models(self):
+    def get_exclude_models(self) -> list[type[Model]] | None:
         return self.exclude_models
 
-    def get_only_models(self):
+    def get_only_models(self) -> list[type[Model]] | None:
         return self.only_models
 
-    def get_object(self, queryset=None):
+    def get_object(self, queryset: QuerySet | None = None) -> Model:
         if getattr(self, "object", None) is not None:
             return self.object
         return super(WebixDeleteView, self).get_object(queryset=queryset)
 
-    def get_json(self):
+    def get_json(self) -> JsonResponse:
         context = self.get_context_data(object=self.object)
         return JsonResponse(
             {
@@ -44,7 +49,7 @@ class WebixDeleteView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, Dele
             }
         )
 
-    def dispatch(self, *args, **kwargs):
+    def dispatch(self, *args, **kwargs) -> HttpResponse:
         self.object = self.get_object()
         if self.request.method == "GET":
             if self.request.GET.get("json", None) is not None:
@@ -56,7 +61,7 @@ class WebixDeleteView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, Dele
                 raise PermissionDenied(_("Delete permission is not allowed"))
         return super(WebixDeleteView, self).dispatch(*args, **kwargs)
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs) -> dict:
         context = super(WebixDeleteView, self).get_context_data(**kwargs)
         context.update(self.get_context_data_webix_permissions(request=self.request, obj=self.object))
         context.update(self.get_context_data_webix_url(request=self.request, obj=self.object))
@@ -79,7 +84,7 @@ class WebixDeleteView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, Dele
 
         return context
 
-    def get_success_url(self, next_step=None):
+    def get_success_url(self, next_step: str | None = None) -> str:
         if self.success_url is not None:
             url = self.success_url
         elif self.get_url_list() is not None:
@@ -94,7 +99,7 @@ class WebixDeleteView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, Dele
             )
         return url
 
-    def get_failure_url(self):
+    def get_failure_url(self) -> str:
         if self.failure_url:
             url = self.failure_url
         elif self.get_delete(obj=self.object) is not None:
@@ -114,7 +119,7 @@ class WebixDeleteView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, Dele
     def post_delete_valid(self, **kwargs):
         django_webix_view_post_delete.send(sender=self, instance=self.copied_object)
 
-    def response_valid(self, success_url=None, **kwargs):
+    def response_valid(self, success_url: str | None = None, **kwargs) -> HttpResponseRedirect:
         if success_url is not None:
             if "?" in success_url:
                 success_url += f"?state={success_url}"
@@ -122,13 +127,13 @@ class WebixDeleteView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, Dele
                 success_url += ""
         return HttpResponseRedirect(success_url)
 
-    def response_invalid(self, failure_url=None, **kwargs):
+    def response_invalid(self, failure_url: str | None = None, **kwargs) -> HttpResponseRedirect:
         return HttpResponseRedirect(failure_url)
 
-    def form_valid(self, form):
+    def form_valid(self, form) -> HttpResponseRedirect:
         return self.delete(request=self.request)
 
-    def delete(self, request, *args, **kwargs):
+    def delete(self, request: HttpRequest, *args, **kwargs) -> HttpResponseRedirect:
         self.object = self.get_object()
         self.copied_object = copy.deepcopy(self.object)
 

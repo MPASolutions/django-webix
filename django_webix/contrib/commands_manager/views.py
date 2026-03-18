@@ -9,7 +9,7 @@ from django_webix.views import WebixCreateView, WebixDeleteView, WebixListView, 
 
 
 class CommandExecutionMixin:
-    def get_model_name(self):
+    def get_model_name(self) -> str:
         return "dwcommands_manager.commandexecution"
 
 
@@ -20,7 +20,7 @@ class CommandExecutionListView(CommandExecutionMixin, WebixListView):
     template_name = "django_webix/commands_manager/list.js"
     actions = []
 
-    def get_fields(self):
+    def get_fields(self) -> list[dict]:
         _fields = [
             {
                 "field_name": "command_name",
