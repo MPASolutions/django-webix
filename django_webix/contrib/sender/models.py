@@ -1,5 +1,5 @@
 from decimal import Decimal
-from typing import Any, Dict, List, Union
+from typing import TYPE_CHECKING
 
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
@@ -13,10 +13,27 @@ try:
 except ImportError:
     from django.db.models import Model
 
+if TYPE_CHECKING:
+    from django.contrib.auth.base_user import AbstractBaseUser
+
 CONF = getattr(settings, "WEBIX_SENDER", None)
 
 
-def save_attachments(files: Dict[str, Any], *args, **kwargs):
+def get_user_scoped_filter(user: "AbstractBaseUser | None", user_field: str = "user") -> Q:
+    """Return a Q filter scoping queryset to the given user.
+
+    - None/anonymous: empty queryset
+    - superuser: no filter
+    - regular user: scoped by user_field
+    """
+    if user is None or user.is_anonymous:
+        return Q(pk__isnull=True)
+    if user.is_superuser:
+        return Q()
+    return Q(**{user_field: user})
+
+
+def save_attachments(files: dict, *args, **kwargs) -> list["MessageAttachment"]:
     """
     Save attachments function
 
@@ -46,7 +63,7 @@ class DjangoWebixSender(Model):
         abstract = True
 
     @property
-    def get_sms(self) -> Union[str, list]:
+    def get_sms(self) -> str | list[str]:
         """
         Get sms number
 
@@ -56,7 +73,7 @@ class DjangoWebixSender(Model):
         raise NotImplementedError(_("`get_sms` not implemented!"))
 
     @property
-    def get_email(self) -> Union[str, list]:
+    def get_email(self) -> str | list[str]:
         """
         Get email address
 
@@ -66,7 +83,7 @@ class DjangoWebixSender(Model):
         raise NotImplementedError(_("`get_email` not implemented!"))
 
     @property
-    def get_telegram(self) -> Union[str, list]:
+    def get_telegram(self) -> str | list[str]:
         """
         Get telegram id
 
@@ -105,7 +122,7 @@ class DjangoWebixSender(Model):
         return NotImplementedError(_("`get_telegram_fieldpath` not implemented!"))
 
     @property
-    def get_sms_related(self) -> List[Any]:
+    def get_sms_related(self) -> list["DjangoWebixSender"]:
         """
         Get all sms related recipients to this instance
 
@@ -115,7 +132,7 @@ class DjangoWebixSender(Model):
         return []
 
     @property
-    def get_email_related(self) -> List[Any]:
+    def get_email_related(self) -> list["DjangoWebixSender"]:
         """
         Get all email related recipients to this instance
 
@@ -125,7 +142,7 @@ class DjangoWebixSender(Model):
         return []
 
     @property
-    def get_telegram_related(self) -> List[Any]:
+    def get_telegram_related(self) -> list["DjangoWebixSender"]:
         """
         Get all email related recipients to this instance
 
@@ -135,7 +152,7 @@ class DjangoWebixSender(Model):
         return []
 
     @classmethod
-    def get_select_related(cls) -> List[str]:
+    def get_select_related(cls) -> list[str]:
         """
         Related field to optimize django queries
 
@@ -145,7 +162,7 @@ class DjangoWebixSender(Model):
         return []
 
     @classmethod
-    def get_prefetch_related(cls) -> List[str]:
+    def get_prefetch_related(cls) -> list[str]:
         """
         Related field to optimize django queries
 
@@ -155,7 +172,7 @@ class DjangoWebixSender(Model):
         return []
 
     @classmethod
-    def get_filters_viewers(cls, user, *args, **kwargs) -> Q:
+    def get_filters_viewers(cls, user: "AbstractBaseUser", *args, **kwargs) -> Q:
         """
         Filters recipients that can be seen by this user
 
@@ -191,7 +208,7 @@ class CustomerTypology(Model):
         verbose_name = _("Customer typology")
         verbose_name_plural = _("Customer typologies")
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "{}".format(self.typology)
 
 
@@ -221,7 +238,7 @@ class Customer(DjangoWebixSender):
         verbose_name = _("Customer")
         verbose_name_plural = _("Customers")
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "{}".format(self.name)
 
     @property
@@ -249,14 +266,8 @@ class Customer(DjangoWebixSender):
         return "telegram"
 
     @classmethod
-    def get_filters_viewers(cls, user, *args, **kwargs) -> Q:
-        if user is None:
-            return Q(pk__isnull=True)  # Fake filter, empty queryset
-        if user.is_anonymous:
-            return Q(pk__isnull=True)  # Fake filter, empty queryset
-        if not user.is_superuser:
-            return Q(user=user)
-        return Q()  # Non filters
+    def get_filters_viewers(cls, user: "AbstractBaseUser", *args, **kwargs) -> Q:
+        return get_user_scoped_filter(user)
 
     @classmethod
     def get_representation(cls) -> F:
@@ -276,7 +287,7 @@ class ExternalSubjectTypology(Model):
         verbose_name = _("External subject typology")
         verbose_name_plural = _("External subject typologies")
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "{}".format(self.typology)
 
 
@@ -306,7 +317,7 @@ class ExternalSubject(DjangoWebixSender):
         verbose_name = _("External subject")
         verbose_name_plural = _("External subjects")
 
-    def __str__(self):
+    def __str__(self) -> str:
         if self.name:
             return self.name
         else:
@@ -337,14 +348,8 @@ class ExternalSubject(DjangoWebixSender):
         return "telegram"
 
     @classmethod
-    def get_filters_viewers(cls, user, *args, **kwargs) -> Q:
-        if user is None:
-            return Q(pk__isnull=True)  # Fake filter, empty queryset
-        if user.is_anonymous:
-            return Q(pk__isnull=True)  # Fake filter, empty queryset
-        if not user.is_superuser:
-            return Q(user=user)
-        return Q()  # Non filters
+    def get_filters_viewers(cls, user: "AbstractBaseUser", *args, **kwargs) -> Q:
+        return get_user_scoped_filter(user)
 
     @classmethod
     def get_representation(cls) -> F:
@@ -365,10 +370,10 @@ class MessageAttachment(Model):
         verbose_name = _("Attachment")
         verbose_name_plural = _("Attachments")
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "{}".format(self.file.name)
 
-    def get_url(self):
+    def get_url(self) -> str:
         return "{}".format(self.file.url)
 
     @staticmethod
@@ -390,11 +395,11 @@ class MessageTypology(Model):
         verbose_name = _("Message typology")
         verbose_name_plural = _("Message typologies")
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "{}".format(self.typology)
 
     @staticmethod
-    def autocomplete_search_fields():
+    def autocomplete_search_fields() -> tuple[str, ...]:
         return ("typology__icontains",)
 
 
@@ -413,11 +418,11 @@ class MessageTypologiesGroup(Model):
         verbose_name = _("Message typologies group")
         verbose_name_plural = _("Message typologies groups")
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "{}".format(self.group_typologies)
 
     @staticmethod
-    def autocomplete_search_fields():
+    def autocomplete_search_fields() -> tuple[str, ...]:
         return ("group_typologies__icontains",)
 
 
@@ -463,7 +468,7 @@ class MessageSent(Model):
         verbose_name = _("Sent message")
         verbose_name_plural = _("Sent messages")
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "[{}] {}".format(self.send_method, self.typology)
 
 
@@ -502,7 +507,7 @@ class MessageRecipient(Model):
         verbose_name = _("Recipient")
         verbose_name_plural = _("Recipients")
 
-    def __str__(self):
+    def __str__(self) -> str:
         return str(self.recipient)
 
 
@@ -522,7 +527,7 @@ class MessageUserRead(Model):
         verbose_name_plural = _("Readed messages")
         unique_together = (("message_sent", "user"),)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "{} {}".format(self.message_sent, self.user)
 
 

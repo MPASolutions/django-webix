@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 from django.apps import apps
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
@@ -6,8 +8,11 @@ from django.db import models
 from django.db.models.fields.reverse_related import ForeignObjectRel
 from django_webix.contrib.filter.utils.operators import counter_operator, matches, operators_override
 
+if TYPE_CHECKING:
+    from django.db.models import Field
 
-def _get_config_new(model_class):
+
+def _get_config_new(model_class: type[models.Model]) -> dict:
     fields = []
     prefix_id = "{app_label}.{model_name}.".format(
         app_label=model_class._meta.app_label, model_name=model_class._meta.model_name
@@ -155,7 +160,7 @@ def _get_config_new(model_class):
     }
 
 
-def get_enabled_model(initial=False):
+def get_enabled_model(initial: bool = False) -> list[type[models.Model]]:
     result = []
     for key, value in settings.DJANGO_WEBIX_FILTER["models"].items():
         if initial is True and isinstance(value, dict) and "initial" in value and value["initial"] is False:
@@ -170,13 +175,13 @@ def get_enabled_model(initial=False):
     return result
 
 
-def model_is_enabled(model, initial=False):
+def model_is_enabled(model: type[models.Model], initial: bool = False) -> bool:
     if model in get_enabled_model(initial):
         return True
     return False
 
 
-def get_enable_field(model):
+def get_enable_field(model: type[models.Model] | None) -> list[Field]:
     if model is None:
         return []
     if not model_is_enabled(model):
@@ -217,7 +222,7 @@ def get_enable_field(model):
     return result
 
 
-def get_limit_suggest():
+def get_limit_suggest() -> int:
     if "AUTOCOMPLETE_LIMITS" in settings.DJANGO_WEBIX_FILTER:
         return settings.DJANGO_WEBIX_FILTER["AUTOCOMPLETE_LIMITS"]
     # dafualt

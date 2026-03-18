@@ -1,14 +1,15 @@
 from collections import OrderedDict
+from collections.abc import Callable
 from copy import deepcopy
 
 from django.apps import apps
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import EmptyResultSet, FieldDoesNotExist, ImproperlyConfigured, PermissionDenied
-from django.db.models import BooleanField, Case, F, ForeignKey, ManyToManyField, Value, When
+from django.db.models import BooleanField, Case, F, ForeignKey, ManyToManyField, Model, Value, When
 from django.db.models.functions import Coalesce
 from django.db.models.query import QuerySet
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.template import Context, Template
 from django.template.loader import get_template
 from django.utils.decorators import method_decorator
@@ -31,7 +32,7 @@ except ImportError:
     MultiPolygon = object
 
 
-def get_action_dict(request, action):
+def get_action_dict(request: HttpRequest, action: Callable) -> dict:
     """
     Constructs a dictionary of action attributes for a given action.
 
@@ -90,7 +91,7 @@ def get_action_dict(request, action):
     }
 
 
-def get_actions_flexport(request, model):
+def get_actions_flexport(request: HttpRequest, model: type[Model] | None) -> list:
     """
     Retrieves and constructs Flexport-specific actions for a given model.
 
@@ -210,7 +211,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
 
     fields_editable = []  # es. ['utilizzo__denominazione']
 
-    def is_actions_flexport_enable(self, request):
+    def is_actions_flexport_enable(self, request: HttpRequest) -> bool:
         """
         Determines whether Flexport actions are enabled for the current request.
 
@@ -222,20 +223,20 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         """
         return True
 
-    def is_errors_on_popup(self, request):
+    def is_errors_on_popup(self, request: HttpRequest) -> bool:
         return self.errors_on_popup
 
-    def is_installed_django_webix_filter(self):
+    def is_installed_django_webix_filter(self) -> bool:
         return apps.is_installed("django_webix.contrib.filter")
 
-    def is_enabled_django_webix_filter(self):
+    def is_enabled_django_webix_filter(self) -> bool:
         if self.is_installed_django_webix_filter() and self.model is not None:
             from django_webix.contrib.filter.utils.config import model_is_enabled
 
             return model_is_enabled(self.model)
         return False
 
-    def get_header_rows(self, request):
+    def get_header_rows(self, request: HttpRequest) -> int:
         """
         Returns the number of header rows to display in the list view.
 
@@ -247,7 +248,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         """
         return self.header_rows
 
-    def _optimize_select_related(self, qs):
+    def _optimize_select_related(self, qs: QuerySet) -> QuerySet:
         """
         Optimizes the queryset by adding `select_related` for foreign key relationships.
 
@@ -294,7 +295,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
                 qs = qs.select_related(*_select_related)
         return qs
 
-    def _model_translations(self, qs):
+    def _model_translations(self, qs: QuerySet) -> QuerySet:
         """
         Applies model translations to the queryset if the `modeltranslation` app is installed.
 
@@ -336,13 +337,13 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
                         )
         return qs
 
-    def get_column_id(self, request):
+    def get_column_id(self, request: HttpRequest) -> str:
         return self.column_id or "id"
 
-    def get_adjust_row_height(self, request):
+    def get_adjust_row_height(self, request: HttpRequest) -> bool:
         return self.adjust_row_height
 
-    def get_fields(self, fields=None):
+    def get_fields(self, fields: list[dict] | None = None) -> list[dict] | None:
         """
         Retrieves and processes the fields to be displayed in the list view.
 
@@ -399,7 +400,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
                 raise Exception("Must be at least one server filter")
             return _fields
 
-    def get_annotations_geoavailable(self, geo_field_names):
+    def get_annotations_geoavailable(self, geo_field_names: list[str]) -> dict[str, Case]:
         """
         Generates database annotations to check the availability of geographic fields.
 
@@ -428,7 +429,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
             )
         return annotations
 
-    def get_initial_queryset(self):
+    def get_initial_queryset(self) -> QuerySet:
         """
         Retrieves the initial queryset for the list view.
 
@@ -459,7 +460,9 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
             )
         return queryset
 
-    def get_queryset(self, initial_queryset=None, apply_translations=True, **kwargs):
+    def get_queryset(
+        self, initial_queryset: QuerySet | None = None, apply_translations: bool = True, **kwargs
+    ) -> QuerySet | None:
         """
         Retrieves and processes the queryset for the list view.
 
@@ -504,11 +507,11 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
 
         return None
 
-    def get_method_choices_filters(self, field_name):
+    def get_method_choices_filters(self, field_name: str) -> str:
         # usually DB distinct and order by are slower than distinct by python set
         return "distinct"  # "set" by python OR "distinct" by db query
 
-    def get_choices_filters(self, empty=False):
+    def get_choices_filters(self, empty: bool = False) -> dict:
         """
         Retrieves the filter choices for fields in the list view.
 
@@ -634,7 +637,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
 
         return _fields_choices
 
-    def is_enable_footer(self):
+    def is_enable_footer(self) -> bool:
         """
         Determines whether the footer should be displayed in the list view.
 
@@ -653,7 +656,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
                     is_footer = True
         return is_footer
 
-    def get_footer(self):
+    def get_footer(self) -> dict[str, int | float] | None:
         """
         Computes and returns the footer data for the list view.
 
@@ -676,7 +679,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         else:
             return None
 
-    def get_ordering(self):
+    def get_ordering(self) -> list[str] | tuple[str, ...]:
         """
         Determines the ordering for the queryset based on user input or default settings.
 
@@ -694,11 +697,11 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
             else:
                 return (self.get_pk_field(),)
 
-    def apply_ordering(self, queryset):
+    def apply_ordering(self, queryset: QuerySet) -> QuerySet:
         order = self.get_ordering()
         return queryset.order_by(*order)
 
-    def get_paginate_count(self):
+    def get_paginate_count(self) -> int:
         """
         Retrieves the number of items to display per page from the request.
 
@@ -720,7 +723,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         except ValueError:
             raise Exception(_("Paginate count is not integer"))
 
-    def get_paginate_start(self):
+    def get_paginate_start(self) -> int:
         """
         Retrieves the starting index for pagination from the request.
 
@@ -742,7 +745,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         except ValueError:
             raise Exception(_("Paginate start is not integer"))
 
-    def paginate_queryset(self, queryset, page_size):
+    def paginate_queryset(self, queryset: QuerySet, page_size: int) -> QuerySet:
         """
         Applies pagination to the queryset based on the current pagination settings.
 
@@ -758,7 +761,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         paginate_start = self.get_paginate_start()
         return queryset[paginate_start : paginate_start + paginate_count]
 
-    def _get_objects_datatable_values(self, qs):
+    def _get_objects_datatable_values(self, qs: QuerySet) -> QuerySet:
         """
         Extracts the values for the datatable from the queryset.
 
@@ -791,7 +794,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         )
         return data
 
-    def get_objects_datatable(self):
+    def get_objects_datatable(self) -> QuerySet | list | None:
         """
         Retrieves the data for the datatable in the list view.
 
@@ -819,7 +822,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
                     return self._get_objects_datatable_values(qs)
         return None
 
-    def filters_objects_datatable(self, qs):
+    def filters_objects_datatable(self, qs: QuerySet | list) -> QuerySet | list:
         """
         Filters the queryset or list based on the IDs provided in the request.
 
@@ -845,7 +848,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
                 qs = qs.filter(**{auto_field_name + "__in": ids})
         return qs
 
-    def get_pk_field(self):
+    def get_pk_field(self) -> str:
         """
         Retrieves the name of the primary key field for the model.
 
@@ -860,16 +863,16 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
 
     # ########## TEMPLATE BUILDER ###########
 
-    def _get_action_dict(self, action):
+    def _get_action_dict(self, action: Callable) -> dict:
         return get_action_dict(self.request, action)
 
-    def _get_actions_flexport(self, request):
+    def _get_actions_flexport(self, request: HttpRequest) -> list:
         if self.is_actions_flexport_enable(request=request):
             return get_actions_flexport(request, self.model)
         else:
             return []
 
-    def get_actions(self):
+    def get_actions(self) -> dict[str, dict]:
         """
         Retrieves all actions available in the list view, including Flexport actions.
 
@@ -889,7 +892,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
             _dict_actions[_action.action_key] = self._get_action_dict(_action)
         return _dict_actions
 
-    def get_actions_menu_grouped(self):
+    def get_actions_menu_grouped(self) -> list[dict]:
         """
         Groups actions into a menu structure for the Webix interface.
 
@@ -936,25 +939,25 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
             )
         return _menu_out
 
-    def is_enable_actions(self, request):
+    def is_enable_actions(self, request: HttpRequest) -> bool:
         return self.enable_actions
 
-    def is_enable_column_webgis(self, request):
+    def is_enable_column_webgis(self, request: HttpRequest) -> bool:
         return self.enable_column_webgis and apps.is_installed("django_webix_leaflet")
 
-    def is_enable_column_copy(self, request):
+    def is_enable_column_copy(self, request: HttpRequest) -> bool:
         return self.enable_column_copy
 
-    def is_enable_column_delete(self, request):
+    def is_enable_column_delete(self, request: HttpRequest) -> bool:
         return self.enable_column_delete
 
-    def is_enable_row_click(self, request):
+    def is_enable_row_click(self, request: HttpRequest) -> bool:
         return self.enable_row_click
 
-    def get_type_row_click(self, request):
+    def get_type_row_click(self, request: HttpRequest) -> str:
         return self.type_row_click
 
-    def get_title(self):
+    def get_title(self) -> str | None:
         if self.title is not None:
             return self.title
         if self.model is not None:
@@ -964,30 +967,30 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
     # ########## RESPONSE BUILDER ###########
 
     @property
-    def is_json_request(self):
+    def is_json_request(self) -> bool:
         if "json" in self.request.GET or "json" in self.request.POST:
             return True
         else:
             return False
 
     @property
-    def is_action_request(self):
+    def is_action_request(self) -> bool:
         if "action" in self.request.GET or "action" in self.request.POST:
             return True
         else:
             return False
 
     @property
-    def is_update_request(self):
+    def is_update_request(self) -> bool:
         if "update" in self.request.GET or "update" in self.request.POST:
             return True
         else:
             return False
 
-    def is_editable(self):
+    def is_editable(self) -> bool:
         return len(self.get_fields_editable()) > 0
 
-    def get_update_form_class(self):
+    def get_update_form_class(self) -> type[WebixModelForm]:
         """
         Dynamically generates a form class for updating editable fields in the list view.
 
@@ -1007,7 +1010,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
 
         return UpdateForm
 
-    def get_update_view(self, request, *args, **kwargs):
+    def get_update_view(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
         """
         Creates and returns a view for handling update requests.
 
@@ -1034,25 +1037,25 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
             has_change_permission = _list_view.has_change_permission
             has_delete_permission = _list_view.has_delete_permission
 
-            def get_queryset(self):
+            def get_queryset(self) -> QuerySet:
                 return _list_view.get_queryset()  # this use list initial queryset
 
             success_url = ""  # for bypass the template exception
             http_method_names = ["post"]  # only update directly without render
             model = _list_view.model
 
-            def get_form_class(self):
+            def get_form_class(self) -> type:
                 return _list_view.get_update_form_class()
 
-            def response_valid(self, success_url=None, **kwargs):
+            def response_valid(self, success_url=None, **kwargs) -> HttpResponse:
                 return JsonResponse({"status": True})
 
-            def response_invalid(self, success_url=None, **kwargs):
+            def response_invalid(self, success_url: str | None = None, **kwargs) -> JsonResponse:
                 return JsonResponse({"status": False})
 
         return ListUpdateView.as_view()(request, *args, **kwargs)
 
-    def get_fields_editable(self):
+    def get_fields_editable(self) -> list[str]:
         """
         Retrieves the list of editable fields for the current user.
 
@@ -1067,7 +1070,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         else:
             return []
 
-    def get_request_action(self):
+    def get_request_action(self) -> Callable:
         """
         Retrieves the action function associated with the current request.
 
@@ -1080,13 +1083,13 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         action_name = self.request.POST.get("action", self.request.GET.get("action", None))
         return self.get_actions().get(action_name)["func"]
 
-    def post(self, request, *args, **kwargs):  # all post works like get
+    def post(self, request, *args, **kwargs) -> HttpResponse:  # all post works like get
         return self.get(request, *args, **kwargs)
 
-    def get(self, request, *args, **kwargs):
+    def get(self, request, *args, **kwargs) -> HttpResponse:
         return super(WebixListView, self).get(request, *args, **kwargs)
 
-    def get_total_count(self, queryset):
+    def get_total_count(self, queryset: QuerySet) -> int:
         """
         Computes the total number of objects in the queryset.
 
@@ -1113,7 +1116,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
                 total_count = queryset.only(pk_field).count()
         return total_count
 
-    def json_response(self, request, *args, **kwargs):
+    def json_response(self, request: HttpRequest, *args, **kwargs) -> JsonResponse:
         """
         Generates a JSON response for the list view.
 
@@ -1168,7 +1171,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
             }
         return JsonResponse(data, safe=False)
 
-    def action_response(self, request, *args, **kwargs):
+    def action_response(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
         """
         Executes an action and returns the response.
 
@@ -1204,7 +1207,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
                 qs = self.apply_ordering(qs)
             return action_function(self, request, qs)
 
-    def dispatch(self, *args, **kwargs):
+    def dispatch(self, *args, **kwargs) -> HttpResponse:
         """
         Dispatches the request to the appropriate handler.
 
@@ -1232,7 +1235,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         else:  # standard response with js webix template structure
             return super(WebixListView, self).dispatch(*args, **kwargs)
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs) -> dict:
         """
         Prepares the context data for rendering the list view template.
 
@@ -1305,5 +1308,5 @@ class WebixTemplateListView(WebixListView):
     def get_objects_datatable(self):
         raise ImproperlyConfigured(_("Generic TemplateListView needs to define data for datatable"))
 
-    def get_view_prefix(self):
+    def get_view_prefix(self) -> str:
         return ""

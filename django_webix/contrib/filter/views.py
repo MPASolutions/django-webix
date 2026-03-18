@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 from django.apps import apps
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericRelation
@@ -26,17 +28,21 @@ from django_webix.views import (
     WebixUpdateView as UpdateView,
 )
 
+if TYPE_CHECKING:
+    from django.db.models import QuerySet
+    from django.http import HttpRequest, HttpResponse
+
 
 class DjangoWebixFilterView(TemplateView):
     template_name = "django_webix/filter/filters.js"
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs) -> dict:
         context = super().get_context_data(**kwargs)
         return context
 
 
 class FilterConfigView(View):
-    def get(self, *args, **kwargs):
+    def get(self, request: HttpRequest, *args, **kwargs) -> JsonResponse:
         app_label = kwargs.get("app_label")
         model_name = kwargs.get("model_name")
         model_class = apps.get_model(app_label=app_label, model_name=model_name)
@@ -45,7 +51,13 @@ class FilterConfigView(View):
 
         return JsonResponse(_get_config_new(model_class))
 
-    def _get_model_config(self, model_class, already_visited, prefix=None, model_prefix=None):
+    def _get_model_config(
+        self,
+        model_class: type[models.Model],
+        already_visited: list[str],
+        prefix: str | None = None,
+        model_prefix: str | None = None,
+    ) -> dict:
         # Create model configuration dict without fields
         _model_config = {
             "model": "{app_label}.{model_name}".format(
@@ -159,7 +171,7 @@ class FilterConfigView(View):
 
 
 class FilterSuggestExact(View):
-    def get(self, *args, **kwargs):
+    def get(self, request: HttpRequest, *args, **kwargs) -> JsonResponse:
         filed_complete = kwargs.get("field")
         names = filed_complete.split(".")
         limit = self.request.GET.get("limit", None)
@@ -212,15 +224,15 @@ class FilterSuggestExact(View):
 
 
 class WebixFilterMixin:
-    def get_container_id(self, request):
+    def get_container_id(self, request: HttpRequest) -> str:
         if self.is_popup():
             return "content_query_builder"
         return settings.WEBIX_CONTAINER_ID
 
-    def is_installed_django_webix_filter(self):
+    def is_installed_django_webix_filter(self) -> bool:
         return False
 
-    def has_view_permission(self, request, obj=None):
+    def has_view_permission(self, request: HttpRequest, obj: WebixFilter | None = None) -> bool:
         permission = super().has_view_permission(request, obj)
         if obj is not None and obj.visibility == "public":
             return permission and True
@@ -245,7 +257,7 @@ class WebixFilterMixin:
             )
         return permission
 
-    def has_change_permission(self, request, obj=None):
+    def has_change_permission(self, request: HttpRequest, obj: WebixFilter | None = None) -> bool:
         permission = super().has_change_permission(request, obj)
         if obj is not None:
             return permission and (
@@ -259,7 +271,7 @@ class WebixFilterMixin:
             )
         return permission
 
-    def has_delete_permission(self, request, obj=None):
+    def has_delete_permission(self, request: HttpRequest, obj: WebixFilter | None = None) -> bool:
         permission = super().has_delete_permission(request, obj)
         if obj is not None:
             return permission and (obj.insert_user == request.user or obj.insert_user is None)
@@ -275,10 +287,10 @@ class WebixFilterList(WebixFilterMixin, ListView):
 
     template_name = "django_webix/filter/list.js"
 
-    def get_actions(self):
+    def get_actions(self) -> dict:
         return {}
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs) -> dict:
         context = super().get_context_data(**kwargs)
         context["config_check"] = check_config()[0]
         if self.kwargs.get("app_label") and self.kwargs.get("model_name"):
@@ -286,7 +298,7 @@ class WebixFilterList(WebixFilterMixin, ListView):
             context["model_filtered"] = "{}.{}".format(self.kwargs.get("app_label"), self.kwargs.get("model_name"))
         return context
 
-    def get_initial_queryset(self):
+    def get_initial_queryset(self) -> QuerySet:
         qs = super().get_initial_queryset()
 
         qs = qs.annotate(
@@ -301,7 +313,9 @@ class WebixFilterList(WebixFilterMixin, ListView):
         )
         return qs
 
-    def get_queryset(self, initial_queryset=None, apply_translations=True, **kwargs):
+    def get_queryset(
+        self, initial_queryset: QuerySet | None = None, apply_translations: bool = True, **kwargs
+    ) -> QuerySet:
         qs = super().get_queryset(initial_queryset=initial_queryset)
 
         app_label = self.kwargs.get("app_label")
@@ -311,7 +325,7 @@ class WebixFilterList(WebixFilterMixin, ListView):
 
         return qs
 
-    def get_url_create(self):
+    def get_url_create(self) -> str | None:
         _url_create = super().get_url_create()
 
         app_label = self.kwargs.get("app_label", None)
@@ -325,7 +339,7 @@ class WebixFilterList(WebixFilterMixin, ListView):
 
         return _url_create
 
-    def get_fields(self, fields=None):
+    def get_fields(self, fields: list[dict] | None = None) -> list[dict]:
         _fields = [
             {
                 "field_name": "title",
@@ -383,7 +397,7 @@ class WebixFilterCreate(WebixFilterMixin, CreateView):
     enable_button_save_addanother = False
     enable_button_save_continue = False
 
-    def get_url_list(self):
+    def get_url_list(self) -> str:
         if self.is_popup():
             if self.request.GET.get("model", None):
                 app_label, module_name = self.request.GET.get("model", None).split(".")
@@ -401,14 +415,14 @@ class WebixFilterCreate(WebixFilterMixin, CreateView):
                 )
         return super().get_url_list()
 
-    def forms_valid(self, form, inlines, **kwargs):
+    def forms_valid(self, form: WebixFilterForm, inlines: list, **kwargs) -> HttpResponse:
         _filter = form.instance.filter
         form.instance.filter = get_JSON_for_DB(_filter)
         if self.request.user.is_authenticated:
             form.instance.insert_user = self.request.user
         return super().forms_valid(form, inlines, **kwargs)
 
-    def get_initial(self):
+    def get_initial(self) -> dict:
         initial = super().get_initial()
         if "visibility" in settings.DJANGO_WEBIX_FILTER:
             # Check configuration of the first group found
@@ -428,7 +442,7 @@ class WebixFilterCreate(WebixFilterMixin, CreateView):
                 ]
         return initial
 
-    def get_form_kwargs(self):
+    def get_form_kwargs(self) -> dict:
         kwargs = super().get_form_kwargs()
         if "visibility" in settings.DJANGO_WEBIX_FILTER:
             # Check configuration of the first group found
@@ -444,7 +458,7 @@ class WebixFilterCreate(WebixFilterMixin, CreateView):
                 ]
         return kwargs
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs) -> dict:
         context = super().get_context_data(**kwargs)
         context.update({"limit_suggest": get_limit_suggest()})
         return context
@@ -458,7 +472,7 @@ class WebixFilterUpdate(WebixFilterMixin, UpdateView):
     enable_button_save_addanother = False
     enable_button_save_continue = False
 
-    def get_url_list(self):
+    def get_url_list(self) -> str:
         if self.is_popup() and self.object is not None:
             app_label, module_name = self.object.model.split(".")
             return self.wrap_url_popup(
@@ -467,7 +481,7 @@ class WebixFilterUpdate(WebixFilterMixin, UpdateView):
         else:
             return super().get_url_list()
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs) -> dict:
         context = super().get_context_data(**kwargs)
         obj = self.get_object()
         correct = True
@@ -487,7 +501,7 @@ class WebixFilterUpdate(WebixFilterMixin, UpdateView):
         context.update({"check_filter": correct, "limit_suggest": get_limit_suggest()})
         return context
 
-    def forms_valid(self, form, inlines, **kwargs):
+    def forms_valid(self, form: WebixFilterForm, inlines: list, **kwargs) -> HttpResponse:
         form.instance.filter = get_JSON_for_DB(form.instance.filter)
         return super().forms_valid(form, inlines, **kwargs)
 
@@ -495,7 +509,7 @@ class WebixFilterUpdate(WebixFilterMixin, UpdateView):
 class WebixFilterDelete(WebixFilterMixin, DeleteView):
     model = WebixFilter
 
-    def get_url_list(self):
+    def get_url_list(self) -> str:
         if self.is_popup() and self.object is not None:
             app_label, module_name = self.object.model.split(".")
             return self.wrap_url_popup(
@@ -504,6 +518,6 @@ class WebixFilterDelete(WebixFilterMixin, DeleteView):
         else:
             return super().get_url_list()
 
-    def get_failure_delete_related_objects(self, request, obj=None):
+    def get_failure_delete_related_objects(self, request: HttpRequest, obj: WebixFilter | None = None) -> list:
         INSTANCES = []
         return INSTANCES

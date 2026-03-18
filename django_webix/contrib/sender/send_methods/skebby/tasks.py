@@ -5,7 +5,7 @@ from django_webix.contrib.sender.send_methods.skebby.gateway import Skebby
 
 
 @shared_task
-def check_state(order_id):
+def check_state(order_id: str) -> dict[str, str]:
     from django_webix.contrib.sender.models import MessageSent
 
     if "django_webix.contrib.sender" not in settings.INSTALLED_APPS:
@@ -51,7 +51,7 @@ def check_state(order_id):
 
 
 @shared_task
-def check_state_history(same_sender_name=True):
+def check_state_history(same_sender_name: bool = True) -> dict[str, str | int]:
     if "django_webix.contrib.sender" not in settings.INSTALLED_APPS:
         raise Exception("Django Webix Sender is not in INSTALLED_APPS")
 

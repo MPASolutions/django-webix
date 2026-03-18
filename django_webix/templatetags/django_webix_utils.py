@@ -17,7 +17,7 @@ register = template.Library()
 
 
 @register.filter("get_value_from_dict")
-def get_value_from_dict(dict_data, key):
+def get_value_from_dict(dict_data: dict[str, str], key: str) -> str | None:
     """
     usage example {{ your_dict|get_value_from_dict:your_key }}
     """
@@ -26,32 +26,32 @@ def get_value_from_dict(dict_data, key):
 
 
 @register.simple_tag(name="webix_version")
-def webix_version():
+def webix_version() -> str:
     return settings.WEBIX_VERSION
 
 
 @register.simple_tag(name="webix_debug")
-def webix_debug():
+def webix_debug() -> bool:
     return getattr(settings, "DEBUG_WEBIX") if hasattr(settings, "DEBUG_WEBIX") else False
 
 
 @register.simple_tag(name="webix_license")
-def webix_license():
+def webix_license() -> str:
     return settings.WEBIX_LICENSE
 
 
 @register.simple_tag(name="is_installed_djangowebixleaflet")
-def is_installed_djangowebixleaflet():
+def is_installed_djangowebixleaflet() -> bool:
     return apps.is_installed("django_webix_leaflet")
 
 
 @register.simple_tag(name="is_installed_djangowebixfilter")
-def is_installed_djangowebixfilter():
+def is_installed_djangowebixfilter() -> bool:
     return apps.is_installed("django_webix.contrib.filter")
 
 
 @register.simple_tag(name="webix_history_enable")
-def webix_history_enable():
+def webix_history_enable() -> bool:
     if hasattr(settings, "WEBIX_HISTORY_ENABLE"):
         return settings.WEBIX_HISTORY_ENABLE
     else:
@@ -59,28 +59,28 @@ def webix_history_enable():
 
 
 @register.simple_tag(name="webix_fontawesome_css_url")
-def webix_fontawesome_css_url():
+def webix_fontawesome_css_url() -> str:
     return settings.WEBIX_FONTAWESOME_CSS_URL
 
 
 @register.simple_tag(name="webix_fontawesome_version")
-def webix_fontawesome_version():
+def webix_fontawesome_version() -> str:
     return settings.WEBIX_FONTAWESOME_VERSION
 
 
 @register.filter
-def comma_to_underscore(value):
+def comma_to_underscore(value: str) -> str:
     return value.replace(".", "_")
 
 
 @register.filter_function
-def order_by(queryset, args):
+def order_by(queryset, args: str):
     args = [x.strip() for x in args.split(",")]
     return queryset.order_by(*args)
 
 
 @register.filter
-def format_list_value(value):
+def format_list_value(value: datetime.date | datetime.datetime | str | None) -> str:
     if type(value) is datetime.date:
         return value.strftime("%d/%m/%Y")
     elif type(value) is datetime.datetime:
@@ -93,7 +93,7 @@ def format_list_value(value):
 
 
 @register.filter
-def getattr(obj, args):
+def getattr(obj: str | template.Node, args: str) -> str:
     """Try to get an attribute from an object.
     Example: {% if block|getattr:"editable,True" %}
     Beware that the default is always a string, if you want this
@@ -123,17 +123,17 @@ def getattr(obj, args):
 
 
 class SetVarNode(template.Node):
-    def __init__(self, new_val, var_name):
+    def __init__(self, new_val: str, var_name: str):
         self.new_val = new_val
         self.var_name = var_name
 
-    def render(self, context):
+    def render(self, context: template.Context) -> str:
         context[self.var_name] = self.new_val
         return ""
 
 
 @register.tag
-def setvar(parser, token):
+def setvar(parser: template.base.Parser, token: template.base.Token) -> SetVarNode:
     # This version uses a regular expression to parse tag contents.
     try:
         # Splitting by None == splitting by spaces.
@@ -150,7 +150,7 @@ def setvar(parser, token):
 
 
 @register.tag
-def friendly_load(parser, token):
+def friendly_load(parser: template.base.Parser, token: template.base.Token) -> LoadNode:
     """
     Tries to load a custom template tag set. Non existing tag libraries
     are ignored.
@@ -189,7 +189,7 @@ def friendly_load(parser, token):
     return LoadNode()
 
 
-def do_if_has_tag(parser, token, negate=False):
+def do_if_has_tag(parser: template.base.Parser, token: template.base.Token, negate: bool = False) -> IfNode:
     """
     The logic for both ``{% if_has_tag %}`` and ``{% if not_has_tag %}``.
     Checks if all the given tags exist (or not exist if ``negate`` is ``True``)
@@ -233,7 +233,7 @@ def do_if_has_tag(parser, token, negate=False):
 
 
 @register.tag
-def if_has_tag(parser, token):
+def if_has_tag(parser: template.base.Parser, token: template.base.Token) -> IfNode:
     """
     Do something if all given tags are loaded::
     {% load friendly_loader %}
@@ -253,7 +253,7 @@ def if_has_tag(parser, token):
 
 
 @register.tag
-def ifnot_has_tag(parser, token):
+def ifnot_has_tag(parser: template.base.Parser, token: template.base.Token) -> IfNode:
     """
     Do something unless any given tag is loaded::
     {% load friendly_loader %}

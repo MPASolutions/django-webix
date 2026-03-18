@@ -2,7 +2,7 @@ from django.apps import AppConfig
 from django.conf import settings
 
 
-def check_settings():
+def check_settings() -> bool:
     # check webix version
     if not hasattr(settings, "WEBIX_VERSION"):
         raise Exception("WEBIX_VERSION is not found in your settings (eg.9.4.0)")

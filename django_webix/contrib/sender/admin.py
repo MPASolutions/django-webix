@@ -1,6 +1,9 @@
+from typing import TYPE_CHECKING
+
 from django.conf import settings
 from django.contrib import admin
-from django.db.models import Case, Count, IntegerField, Sum, When
+from django.db.models import Case, Count, IntegerField, QuerySet, Sum, When
+from django.http import HttpRequest
 from django.utils.translation import gettext_lazy as _
 from django_webix.contrib.sender.models import MessageRecipient, MessageSent, MessageTypology, MessageUserRead
 
@@ -25,12 +28,23 @@ if CONF is not None and any(
 if CONF is not None and CONF["attachments"]["model"] == "dwsender.MessageAttachment":
     from django_webix.contrib.sender.models import MessageAttachment
 
+if TYPE_CHECKING:
     admin.site.register(MessageAttachment)
 
 admin.site.register(MessageTypology)
 
 
-class MessageRecipientInline(admin.TabularInline):
+class ReadOnlyInlineMixin:
+    """Mixin that disables add and delete on inline admin forms."""
+
+    def has_add_permission(self, request: HttpRequest, obj: "MessageSent | None" = None) -> bool:
+        return False
+
+    def has_delete_permission(self, request: HttpRequest, obj: "MessageSent | None" = None) -> bool:
+        return False
+
+
+class MessageRecipientInline(ReadOnlyInlineMixin, admin.TabularInline):
     _fields = [
         "recipient",
         "recipient_address",
@@ -48,26 +62,14 @@ class MessageRecipientInline(admin.TabularInline):
     fields = _fields
     readonly_fields = _fields
 
-    def has_add_permission(self, request, obj=None):
-        return False
 
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-
-class MessageUserReadInline(admin.TabularInline):
+class MessageUserReadInline(ReadOnlyInlineMixin, admin.TabularInline):
     _fields = ["user"]
 
     model = MessageUserRead
     extra = 0
     fields = _fields
     readonly_fields = _fields
-
-    def has_add_permission(self, request, obj=None):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
 
 
 @admin.register(MessageSent)
@@ -117,7 +119,7 @@ class MessageSentAdmin(admin.ModelAdmin):
     search_fields = ("send_method", "user", "sender", "subject", "body")
     list_filter = ("send_method", "user", "cost", "invoiced", "sender", "status", "creation_date", "modification_date")
 
-    def get_queryset(self, request):
+    def get_queryset(self, request: HttpRequest) -> QuerySet:
         qs = super(MessageSentAdmin, self).get_queryset(request)
         return qs.annotate(
             recipients_count=Count("messagerecipient"),
@@ -138,56 +140,56 @@ class MessageSentAdmin(admin.ModelAdmin):
             ),
         )
 
-    def recipients_count(self, obj):
+    def recipients_count(self, obj: MessageSent) -> int:
         return obj.recipients_count
 
     recipients_count.short_description = _("Total recipients")
     recipients_count.admin_order_field = "recipients_count"
 
-    def recipients_success(self, obj):
+    def recipients_success(self, obj: MessageSent) -> int:
         return obj.recipients_success
 
     recipients_success.short_description = _("Success recipients")
     recipients_success.admin_order_field = "recipients_success"
 
-    def recipients_failed(self, obj):
+    def recipients_failed(self, obj: MessageSent) -> int:
         return obj.recipients_failed
 
     recipients_failed.short_description = _("Failed recipients")
     recipients_failed.admin_order_field = "recipients_failed"
 
-    def recipients_unknown(self, obj):
+    def recipients_unknown(self, obj: MessageSent) -> int:
         return obj.recipients_unknown
 
     recipients_unknown.short_description = _("Unknown recipients")
     recipients_unknown.admin_order_field = "recipients_unknown"
 
-    def recipients_invalid(self, obj):
+    def recipients_invalid(self, obj: MessageSent) -> int:
         return obj.recipients_invalid
 
     recipients_invalid.short_description = _("Invalid recipients")
     recipients_invalid.admin_order_field = "recipients_invalid"
 
-    def recipients_duplicate(self, obj):
+    def recipients_duplicate(self, obj: MessageSent) -> int:
         return obj.recipients_duplicate
 
     recipients_duplicate.short_description = _("Duplicate recipients")
     recipients_duplicate.admin_order_field = "recipients_duplicate"
 
-    def _method(self, obj):
+    def _method(self, obj: MessageSent) -> str:
         method, function = obj.send_method.split(".", 1)
         return method
 
     _method.short_description = _("Method")
 
-    def _function(self, obj):
+    def _function(self, obj: MessageSent) -> str:
         method, function = obj.send_method.split(".", 1)
         return function
 
     _function.short_description = _("Function")
 
-    def has_add_permission(self, request):
+    def has_add_permission(self, request: HttpRequest) -> bool:
         return False
 
-    def has_delete_permission(self, request, obj=None):
+    def has_delete_permission(self, request: HttpRequest, obj: MessageSent | None = None) -> bool:
         return False

@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 from django.apps import apps
 from django.conf import settings
 from django.db import models
@@ -6,6 +8,9 @@ from django.utils.translation import gettext_lazy as _
 from django_dal.models import DALModel
 from django_webix.contrib.filter.managers import WebixFilterManager
 from django_webix.utils.filters import from_dict_to_qset
+
+if TYPE_CHECKING:
+    from django.db.models import Q, QuerySet
 
 
 class WebixFilter(DALModel):
@@ -44,23 +49,23 @@ class WebixFilter(DALModel):
         verbose_name_plural = _("Webix Filters")
         # unique_together = (("model", "title"),)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "{}".format(self.title)
 
-    def get_model_class(self):
+    def get_model_class(self) -> type[models.Model] | None:
         try:
             app_label, model = self.model.lower().split(".")
         except Exception:
             return None
         return apps.get_model(app_label=app_label, model_name=model)
 
-    def get_query(self):
+    def get_query(self) -> Q | None:
         model_class = self.get_model_class()
         if model_class is None:
             return None
         return from_dict_to_qset(self.filter, model=model_class)
 
-    def get_queryset_filtered(self):
+    def get_queryset_filtered(self) -> QuerySet | None:
         query = self.get_query()
         model_class = self.get_model_class()
         if model_class is None:

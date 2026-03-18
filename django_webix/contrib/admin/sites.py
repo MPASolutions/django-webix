@@ -1,15 +1,18 @@
 import re
+from collections.abc import Callable
 from functools import update_wrapper
+from typing import TYPE_CHECKING
 from weakref import WeakSet
 
 from django.apps import apps
 from django.contrib.auth import REDIRECT_FIELD_NAME, get_user_model
+from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ImproperlyConfigured
-from django.db.models import Q
+from django.db.models import Q, QuerySet
 from django.db.models.base import ModelBase
-from django.http import HttpResponseRedirect
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.template.response import TemplateResponse
-from django.urls import NoReverseMatch, resolve, reverse, reverse_lazy
+from django.urls import NoReverseMatch, URLPattern, resolve, reverse, reverse_lazy
 from django.utils.decorators import method_decorator
 from django.utils.functional import LazyObject
 from django.utils.module_loading import import_string
@@ -19,7 +22,10 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 from django_webix.contrib.admin import ModelWebixAdmin
 
-all_sites = WeakSet()
+if TYPE_CHECKING:
+    from django.contrib.contenttypes.models import ContentType
+
+all_sites: "WeakSet[AdminWebixSite]" = WeakSet()
 
 
 class AlreadyRegistered(Exception):
@@ -34,71 +40,71 @@ class AdminWebixSite:
     # Text to put at the end of each page's <title>.
     site_title = _("Django webix site admin")
 
-    def get_site_title(self, request):
+    def get_site_title(self, request: HttpRequest) -> str:
         return self.site_title
 
     # Text to put in each page's <h1>.
     site_header = _("Django webix administration")
 
-    def get_site_header(self, request):
+    def get_site_header(self, request: HttpRequest) -> str:
         return self.site_header
 
     # Text to put at the top of the admin index page.
     index_title = _("Site administration")
 
-    def get_index_title(self, request):
+    def get_index_title(self, request: HttpRequest) -> str:
         return self.index_title
 
-    site_url = "/"
+    site_url: str = "/"
 
-    urls_namespace = "dwadmin"
+    urls_namespace: str = "dwadmin"
 
-    login_form = None
+    login_form: type | None = None
 
-    label_width = None
+    label_width: int | None = None
 
-    webix_container_id = "content_right"
-    webix_menu_type = "menu"  # ['menu', 'sidebar']
+    webix_container_id: str = "content_right"
+    webix_menu_type: str = "menu"  # ['menu', 'sidebar']
 
-    webix_menu_width = 180
+    webix_menu_width: int = 180
 
-    index_template = None
-    login_template = None
-    logout_template = None
-    dashboard_template = "django_webix/admin/dashboard.js"
-    password_change_template = None
-    password_change_done_template = None
+    index_template: str | None = None
+    login_template: str | None = None
+    logout_template: str | None = None
+    dashboard_template: str | None = "django_webix/admin/dashboard.js"
+    password_change_template: str | None = None
+    password_change_done_template: str | None = None
 
-    def __init__(self, name="dwadmin"):
-        self._registry = {}
+    def __init__(self, name: str = "dwadmin"):
+        self._registry: dict[tuple[type, str | None], ModelWebixAdmin] = {}
         self.name = name
         all_sites.add(self)
 
-    def model_admin_menu(self):
+    def model_admin_menu(self) -> type | None:
         from django_webix.contrib.admin.models import WebixAdminMenu
 
         return WebixAdminMenu
 
-    def get_label_width(self):
+    def get_label_width(self) -> int | None:
         return self.label_width
 
-    def is_hijack_enable(self):
+    def is_hijack_enable(self) -> bool:
         return apps.is_installed("hijack")
 
-    def is_webgis_enable(self):
+    def is_webgis_enable(self) -> bool:
         return apps.is_installed("django_webix_leaflet")
 
-    def is_webix_filter_enable(self):
+    def is_webix_filter_enable(self) -> bool:
         return apps.is_installed("django_webix.contrib.filter")
 
-    def has_permission(self, request):
+    def has_permission(self, request: HttpRequest) -> bool:
         """
         Return True if the given HttpRequest has permission to view
         *at least one* page in the admin site.
         """
         return request.user.is_active
 
-    def get_object_url(self, content_type, object_pk=None):
+    def get_object_url(self, content_type: "ContentType | None", object_pk: int | str | None = None) -> str | None:
         if content_type is not None:
             model = content_type.model_class()
             if model is not None:
@@ -128,7 +134,13 @@ class AdminWebixSite:
     #                errors.extend(modeladmin.check())
     #        return errors
 
-    def register(self, model_or_iterable, admin_class=None, prefix=None, **options):
+    def register(
+        self,
+        model_or_iterable: type | list[type],
+        admin_class: type[ModelWebixAdmin] | None = None,
+        prefix: str | None = None,
+        **options,
+    ):
         """
         Register the given model(s) with the given admin class.
         The model(s) should be Model classes, not instances.
@@ -189,7 +201,7 @@ class AdminWebixSite:
                 # else:
                 #     raise Exception(model, 'errore swap')
 
-    def unregister(self, model_or_iterable, prefix=None):
+    def unregister(self, model_or_iterable: type | list[tuple[type, str | None]], prefix: str | None = None):
         """
         Unregister the given model(s).
         If a model isn't already registered, raise NotRegistered.
@@ -203,13 +215,13 @@ class AdminWebixSite:
                 raise NotRegistered("The model {} is not registered".format(model))
             del self._registry[model]
 
-    def is_registered(self, model, prefix=None):
+    def is_registered(self, model: type, prefix: str | None = None) -> bool:
         """
         Check if a model class is registered with this `AdminWebixSite`.
         """
         return (model, prefix) in self._registry
 
-    def _build_app_dict(self, request, label=None):
+    def _build_app_dict(self, request: HttpRequest, label: str | None = None) -> dict:
         """
         Build the app dictionary. The optional `label` parameter filters models
         of a specific app.
@@ -273,7 +285,7 @@ class AdminWebixSite:
             return app_dict.get(label)
         return app_dict
 
-    def get_app_list(self, request):
+    def get_app_list(self, request: HttpRequest) -> list[dict]:
         """
         Return a sorted list of all the installed apps that have been
         registered in this site.
@@ -289,7 +301,7 @@ class AdminWebixSite:
 
         return app_list
 
-    def available_menu_items(self, user):
+    def available_menu_items(self, user: AbstractUser) -> list[int]:
         queryset = self.model_admin_menu().objects.all()
         if user.is_superuser:
             out = queryset.values_list("pk", flat=True)
@@ -303,7 +315,7 @@ class AdminWebixSite:
                     out.append(el.id)
         return out
 
-    def get_tree(self, items, available_items, language: str):
+    def get_tree(self, items: QuerySet, available_items: list[int], language: str) -> list[dict]:
         out = []
         for item in items:
             if item.id in available_items:
@@ -339,7 +351,7 @@ class AdminWebixSite:
                     out.append(menu_item)
         return out
 
-    def get_menu_list(self, request):
+    def get_menu_list(self, request: HttpRequest) -> list[dict] | dict:
         if self.model_admin_menu() is None or request.user.is_anonymous:
             return {}
         available = self.available_menu_items(request.user)
@@ -350,7 +362,7 @@ class AdminWebixSite:
             language=get_language(),
         )
 
-    def admin_view(self, view, cacheable=False):
+    def admin_view(self, view: Callable[..., HttpResponse], cacheable: bool = False) -> Callable[..., HttpResponse]:
         """
         Decorator to create an admin view attached to this ``AdminWebixSite``. This
         wraps the view and provides permission checking by calling
@@ -360,7 +372,7 @@ class AdminWebixSite:
         cacheable=True.
         """
 
-        def inner(request, *args, **kwargs):
+        def inner(request: HttpRequest, *args, **kwargs) -> HttpResponse:
             if not self.has_permission(request):
                 if request.path == reverse(f"{self.urls_namespace}:logout", current_app=self.name):
                     index_path = reverse(f"{self.urls_namespace}:index", current_app=self.name)
@@ -382,7 +394,7 @@ class AdminWebixSite:
             inner = csrf_protect(inner)
         return update_wrapper(inner, view)
 
-    def get_urls(self):
+    def get_urls(self) -> list[URLPattern]:
         from django.urls import include, path
 
         # Since this module gets imported in the application's root package,
@@ -390,8 +402,8 @@ class AdminWebixSite:
         # and django.contrib.contenttypes.views imports ContentType.
         from django_webix.contrib.admin import forms, views
 
-        def wrap(view, cacheable=False):
-            def wrapper(*args, **kwargs):
+        def wrap(view: Callable[..., HttpResponse], cacheable: bool = False) -> Callable[..., HttpResponse]:
+            def wrapper(*args, **kwargs) -> HttpResponse:
                 return self.admin_view(view, cacheable)(*args, **kwargs)
 
             wrapper.admin_site = self
@@ -466,17 +478,17 @@ class AdminWebixSite:
         return urlpatterns
 
     @property
-    def urls(self):
+    def urls(self) -> tuple[list[URLPattern], str, str]:
         return self.get_urls(), self.urls_namespace, self.name
 
-    def _get_user_model_list_url(self):
+    def _get_user_model_list_url(self) -> str | None:
         UserModel = get_user_model()
         if UserModel is not None:
             return f"{self.urls_namespace}:" + UserModel._meta.app_label + "." + UserModel._meta.model_name + ".list"
         else:
             return None
 
-    def each_context(self, request, permission_check=True):
+    def each_context(self, request: HttpRequest, permission_check: bool = True) -> dict:
         """
         Return a dictionary of variables to put in the template context for
         *every* page in the admin site.
@@ -503,7 +515,7 @@ class AdminWebixSite:
         }
 
     @method_decorator(never_cache)
-    def dashboard(self, request, extra_context=None):
+    def dashboard(self, request: HttpRequest, extra_context: dict | None = None) -> HttpResponse:
         from django.views.generic import TemplateView
 
         defaults = {
@@ -513,7 +525,7 @@ class AdminWebixSite:
             defaults["template_name"] = self.dashboard_template
         return TemplateView.as_view(**defaults)(request)
 
-    def password_change(self, request, extra_context=None):
+    def password_change(self, request: HttpRequest, extra_context: dict | None = None) -> HttpResponse:
         """
         Handle the "change password" task -- both form display and validation.
         """
@@ -534,7 +546,7 @@ class AdminWebixSite:
         request.current_app = self.name
         return PasswordChangeViewCustom.as_view(**defaults)(request)
 
-    def password_change_done(self, request, extra_context=None):
+    def password_change_done(self, request: HttpRequest, extra_context: dict | None = None) -> HttpResponse:
         """
         Display the "success" page after a password change.
         """
@@ -547,7 +559,7 @@ class AdminWebixSite:
         request.current_app = self.name
         return PasswordChangeDoneView.as_view(**defaults)(request)
 
-    def password_reset(self, request, extra_context=None):
+    def password_reset(self, request: HttpRequest, extra_context: dict | None = None) -> HttpResponse:
         """
         Handle the "reset password" task -- both form display and validation.
         """
@@ -582,7 +594,7 @@ class AdminWebixSite:
         PasswordResetView.extra_email_context = {**self.each_context(request), **(extra_context or {})}
         return PasswordResetView.as_view(**defaults)(request)
 
-    def password_reset_done(self, request, extra_context=None):
+    def password_reset_done(self, request: HttpRequest, extra_context: dict | None = None) -> HttpResponse:
         """
         Handle the "reset password" task -- both form display and validation.
         """
@@ -621,7 +633,7 @@ class AdminWebixSite:
     #         template_name='django_webix/admin/account/password_reset_confirm.js'
     #     )(request)
 
-    def password_reset_complete(self, request, extra_context=None):
+    def password_reset_complete(self, request: HttpRequest, extra_context: dict | None = None) -> HttpResponse:
 
         from django.contrib.auth.views import PasswordResetCompleteView
 
@@ -633,7 +645,7 @@ class AdminWebixSite:
         request.current_app = self.name
         return PasswordResetCompleteView.as_view(**defaults)(request)
 
-    def two_factor_profile(self, request, extra_context=None):
+    def two_factor_profile(self, request: HttpRequest, extra_context: dict | None = None) -> HttpResponse | None:
         if apps.is_installed("two_factor"):
             from django_webix.views import WebixTemplateView
 
@@ -648,7 +660,7 @@ class AdminWebixSite:
             return None
 
     @method_decorator(never_cache)
-    def logout(self, request, extra_context=None):
+    def logout(self, request: HttpRequest, extra_context: dict | None = None) -> HttpResponse:
         """
         Log out the user for the given HttpRequest.
         This should *not* assume the user is already logged in.
@@ -671,7 +683,7 @@ class AdminWebixSite:
         return LogoutView.as_view(**defaults)(request)
 
     @method_decorator(never_cache)
-    def login(self, request, extra_context=None):
+    def login(self, request: HttpRequest, extra_context: dict | None = None) -> HttpResponse:
         """
         Display the login form for the given HttpRequest.
         """
@@ -701,7 +713,7 @@ class AdminWebixSite:
             }
             required_css_class = "required"
 
-            def confirm_login_allowed(self, user):
+            def confirm_login_allowed(self, user: AbstractUser):
                 super().confirm_login_allowed(user)
                 # if not user.is_staff:
                 #    raise forms.ValidationError(
@@ -730,11 +742,11 @@ class AdminWebixSite:
         request.current_app = self.name
         return LoginView.as_view(**defaults)(request)
 
-    def extra_index_context(self, request):
+    def extra_index_context(self, request: HttpRequest) -> dict:
         return {}
 
     @method_decorator(never_cache)
-    def index(self, request, extra_context=None):
+    def index(self, request: HttpRequest, extra_context: dict | None = None) -> HttpResponse:
         """
         Display the main admin index page, which lists all of the installed
         apps that have been registered in this site.
@@ -773,7 +785,7 @@ class DefaultAdminWebixSite(LazyObject):
         AdminWebixSiteClass = import_string(apps.get_app_config("dwadmin").default_site)
         self._wrapped = AdminWebixSiteClass()
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return repr(self._wrapped)
 
 

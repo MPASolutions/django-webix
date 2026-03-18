@@ -27,5 +27,5 @@ class CommandExecution(models.Model):
         verbose_name = _("Command execution")
         verbose_name_plural = _("Commands executions")
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.command_name + ": " + self.description

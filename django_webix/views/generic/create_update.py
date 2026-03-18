@@ -2,11 +2,11 @@ import inspect
 
 from django.apps import apps
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied, ValidationError
-from django.db.models import FileField
+from django.db.models import FileField, Model, QuerySet
 from django.forms import model_to_dict
 from django.forms.formsets import all_valid
 from django.forms.models import ModelForm, _get_foreign_key, fields_for_model
-from django.http import HttpResponseRedirect, QueryDict
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, QueryDict
 from django.shortcuts import get_object_or_404, render
 from django.utils.text import get_text_list
 from django.utils.translation import gettext as _
@@ -69,11 +69,11 @@ class WebixCreateUpdateMixin:
 
     template_warnings_name = "django_webix/include/form_warnings.js"
 
-    def has_warning_clean(self, request):
+    def has_warning_clean(self, request: HttpRequest) -> bool:
         form_class = self.get_form_class()
         return hasattr(form_class, "warnings_clean")
 
-    def get_warnings(self, form, inlines, **kwargs):
+    def get_warnings(self, form: WebixModelForm, inlines: list, **kwargs) -> list[tuple]:
         warnings = []
         if hasattr(form, "warnings_clean"):
             warnings += form.warnings_clean()
@@ -82,7 +82,7 @@ class WebixCreateUpdateMixin:
                 warnings += _form.warnings_clean()
         return warnings
 
-    def get_form_class(self):
+    def get_form_class(self) -> type:
         """Return the form class to use."""
 
         form_class = super().get_form_class()
@@ -106,10 +106,10 @@ class WebixCreateUpdateMixin:
 
         return form_class
 
-    def get_default_id_tabbar(self):
+    def get_default_id_tabbar(self) -> str | None:
         return self.default_id_tabbar
 
-    def get_template_style(self):
+    def get_template_style(self) -> str:
         _template_style = None
         if self.template_style is None:
             _template_style = "standard"
@@ -124,26 +124,26 @@ class WebixCreateUpdateMixin:
             )
         return _template_style
 
-    def is_errors_on_popup(self, request):
+    def is_errors_on_popup(self, request: HttpRequest) -> bool:
         return self.errors_on_popup
 
-    def is_enable_button_save_continue(self, request):
+    def is_enable_button_save_continue(self, request: HttpRequest) -> bool:
         if self.get_success_url(next_step="_continue") is None:
             return False
         return self.enable_button_save_continue
 
-    def is_enable_button_save_addanother(self, request):
+    def is_enable_button_save_addanother(self, request: HttpRequest) -> bool:
         if self.get_success_url(next_step="_addanother") is None:
             return False
         return self.enable_button_save_addanother
 
-    def is_enable_button_save_gotolist(self, request):
+    def is_enable_button_save_gotolist(self, request: HttpRequest) -> bool:
         return self.enable_button_save_gotolist
 
-    def is_enable_button_reload(self, request):
+    def is_enable_button_reload(self, request: HttpRequest) -> bool:
         return self.enable_button_reload
 
-    def get_success_url(self, next_step=None):
+    def get_success_url(self, next_step: str | None = None) -> str | None:
         """
         Retrieves the success URL based on the next step.
 
@@ -182,7 +182,7 @@ class WebixCreateUpdateMixin:
 
         return url
 
-    def get_context_data_webix_create_update(self, request, obj=None, **kwargs):
+    def get_context_data_webix_create_update(self, request: HttpRequest, obj: Model | None = None, **kwargs) -> dict:
         return {
             "response_datatype": "script",
             "has_warning_clean": self.has_warning_clean(request=self.request),
@@ -197,7 +197,7 @@ class WebixCreateUpdateMixin:
             "default_id_tabbar": self.get_default_id_tabbar(),
         }
 
-    def form_save(self, form):
+    def form_save(self, form: WebixModelForm):
         obj = form.instance
         if obj is not None:
             for field in obj._meta.fields:
@@ -228,7 +228,7 @@ class WebixCreateUpdateMixin:
             formset.save()
         return None
 
-    def prepare_warnings(self, form, inlines, warnings):
+    def prepare_warnings(self, form: WebixModelForm, inlines: list, warnings: list[tuple]) -> list[dict]:
         _warnings_template = []
         for w in warnings:
             label = w[0]
@@ -242,7 +242,7 @@ class WebixCreateUpdateMixin:
             )
         return _warnings_template
 
-    def forms_valid(self, form, inlines, **kwargs):
+    def forms_valid(self, form, inlines, **kwargs) -> HttpResponse:
         # warnings
         if self.request.POST.get("warnings_enabled"):
             warnings = self.get_warnings(form, inlines, **kwargs)
@@ -281,10 +281,12 @@ class WebixCreateUpdateMixin:
 
         return self.response_valid(success_url=self.get_success_url(), **kwargs)
 
-    def full_validate(self, form, form_validated, inlines, inlines_validated):
+    def full_validate(
+        self, form: WebixModelForm, form_validated: bool, inlines: list, inlines_validated: bool
+    ) -> tuple[WebixModelForm, list, bool]:
         return form, inlines, form_validated and inlines_validated
 
-    def validate_form(self, form):
+    def validate_form(self, form: WebixModelForm) -> tuple[WebixModelForm, bool]:
         if form.is_valid():
             self.object = form.save(commit=False)
             form_validated = True
@@ -292,17 +294,19 @@ class WebixCreateUpdateMixin:
             form_validated = False
         return form, form_validated
 
-    def validate_inlines(self, inlines):
+    def validate_inlines(self, inlines: list) -> tuple[list, bool]:
         inlines_validated = all_valid(inlines)
         return inlines, inlines_validated
 
-    def response_valid(self, success_url=None, **kwargs):
+    def response_valid(self, success_url: str | None = None, **kwargs) -> HttpResponseRedirect:
         return HttpResponseRedirect(success_url)
 
-    def response_invalid(self, form=None, inlines=None, **kwargs):
+    def response_invalid(
+        self, form: WebixModelForm | None = None, inlines: list | None = None, **kwargs
+    ) -> HttpResponse:
         return self.render_to_response(self.get_context_data(form=form, inlines=inlines))
 
-    def forms_invalid(self, form, inlines, **kwargs):
+    def forms_invalid(self, form: WebixModelForm, inlines: list, **kwargs) -> HttpResponse:
         return self.response_invalid(form=form, inlines=inlines, **kwargs)
 
 
@@ -322,7 +326,7 @@ class WebixCreateView(
     inlines_copy_fields = None
     send_initial_data = None
 
-    def construct_inlines(self):
+    def construct_inlines(self) -> list:
         """
         Returns the inline formset instances
         """
@@ -336,7 +340,7 @@ class WebixCreateView(
             inline_formsets.append(inline_formset)
         return inline_formsets
 
-    def get_form_kwargs(self):
+    def get_form_kwargs(self) -> dict:
         kwargs = super(WebixCreateView, self).get_form_kwargs()
         kwargs.update(
             {
@@ -350,7 +354,7 @@ class WebixCreateView(
             kwargs.update({"qxs_layers": qxs_layers})
         return kwargs
 
-    def get_model_copy_fields(self):
+    def get_model_copy_fields(self) -> list[str]:
         if self.model_copy_fields is None:
             form_class = self.get_form_class()
             _model_copy_fields = form_class._meta.fields
@@ -376,7 +380,7 @@ class WebixCreateView(
             _model_copy_fields = self.model_copy_fields
         return _model_copy_fields
 
-    def get_inlines_copy_fields(self):
+    def get_inlines_copy_fields(self) -> dict[type, list[str]]:
 
         # init
         _inlines_copy_fields = {}
@@ -400,7 +404,7 @@ class WebixCreateView(
 
         return full_inlines_copy_fields
 
-    def get_initial(self):
+    def get_initial(self) -> dict:
         initial = {}
         # main option: send pk_copy for copy instance field values
         if self.request.GET.get("pk_copy", None) is not None:
@@ -415,7 +419,7 @@ class WebixCreateView(
 
         return initial
 
-    def get_initial_inlines(self):
+    def get_initial_inlines(self) -> dict:
         initial_inlines = {}
         if self.request.GET.get("pk_copy", None) is not None:
             object_to_copy = get_object_or_404(self.get_queryset(), pk=self.request.GET["pk_copy"])
@@ -440,7 +444,7 @@ class WebixCreateView(
                 initial_inlines.update({inline: datas})
         return initial_inlines
 
-    def dispatch(self, *args, **kwargs):
+    def dispatch(self, *args, **kwargs) -> HttpResponse:
         self.object = None
 
         # BYPASS POST for initial data
@@ -465,7 +469,7 @@ class WebixCreateView(
                 raise PermissionDenied(_("Add permission is not allowed"))
         return super(WebixCreateView, self).dispatch(*args, **kwargs)
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs) -> dict:
         context = super(WebixCreateView, self).get_context_data(**kwargs)
         context.update(self.get_context_data_webix_permissions(request=self.request))
         context.update(self.get_context_data_webix_url(request=self.request))
@@ -537,7 +541,7 @@ class WebixUpdateView(
 
     template_name = "django_webix/generic/update.js"
 
-    def get_form_kwargs(self):
+    def get_form_kwargs(self) -> dict:
         kwargs = super(WebixUpdateView, self).get_form_kwargs()
         kwargs.update(
             {
@@ -551,12 +555,12 @@ class WebixUpdateView(
             kwargs.update({"qxs_layers": qxs_layers})
         return kwargs
 
-    def get_object(self, queryset=None):
+    def get_object(self, queryset: QuerySet | None = None) -> Model:
         if getattr(self, "object", None) is not None:
             return self.object
         return super(WebixUpdateView, self).get_object(queryset=queryset)
 
-    def dispatch(self, *args, **kwargs):
+    def dispatch(self, *args, **kwargs) -> HttpResponse:
         self.object = self.get_object()
         if self.request.method == "GET":
             if not self.has_view_permission(request=self.request, obj=self.object):
@@ -566,7 +570,7 @@ class WebixUpdateView(
                 raise PermissionDenied(_("Change permission is not allowed"))
         return super(WebixUpdateView, self).dispatch(*args, **kwargs)
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs) -> dict:
         context = super(WebixUpdateView, self).get_context_data(**kwargs)
         context.update(self.get_context_data_webix_permissions(request=self.request, obj=self.object))
         context.update(self.get_context_data_webix_create_update(request=self.request, obj=self.object))

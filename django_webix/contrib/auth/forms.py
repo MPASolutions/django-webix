@@ -1,8 +1,15 @@
+from typing import TYPE_CHECKING
+
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import PasswordResetForm, SetPasswordForm, _unicode_ci_compare
 from django.utils.translation import gettext_lazy as _
 from django_webix.forms import WebixForm
+
+if TYPE_CHECKING:
+    from collections.abc import Generator
+
+    from django.contrib.auth.models import AbstractBaseUser
 
 UserModel = get_user_model()
 
@@ -10,7 +17,7 @@ UserModel = get_user_model()
 class WebixPasswordResetForm(PasswordResetForm, WebixForm):
     username = forms.CharField(label=_("Username"), required=False, widget=forms.HiddenInput())
 
-    def get_users(self, email):
+    def get_users(self, email: str) -> Generator[AbstractBaseUser, None, None]:
         """Given an email, return matching user(s) who should receive a reset.
 
         This allows subclasses to more easily customize the default policies
@@ -33,7 +40,7 @@ class WebixPasswordResetForm(PasswordResetForm, WebixForm):
             if u.has_usable_password() and _unicode_ci_compare(email, getattr(u, email_field_name))
         )
 
-    def clean(self):
+    def clean(self) -> dict[str, str]:
         email = self.cleaned_data.get("email")
         if len(list(self.get_users(email))) > 1:
             self.add_error("username", _("Enter your username"))

@@ -1,6 +1,8 @@
 import types
+from collections.abc import Generator
 
 from django.contrib.admin.utils import NestedObjects
+from django.db.models import Model
 from django.utils.text import capfirst
 
 try:
@@ -49,7 +51,7 @@ except ImportError:
 # TODO REMOVE: sono state spostate in django_webix/utils/layers.py to fix circular import
 
 
-def walk_items(item_list):
+def walk_items(item_list: list) -> Generator[tuple[Model, list | None], None, None]:
     item_iterator = iter(item_list)
     try:
         item = next(item_iterator)
@@ -74,7 +76,7 @@ def walk_items(item_list):
         pass
 
 
-def tree_formatter(item_list):
+def tree_formatter(item_list: list) -> list[dict[str, str | list | bool]]:
     output = []
     for item, children in walk_items(item_list):
         _data = {"value": "{}: {}".format(capfirst(item._meta.verbose_name), force_str(item))}
@@ -99,7 +101,7 @@ class NestedObjectsWithLimit(NestedObjects):
             raise Exception("Set only one of exclude_models or only_models parameter")
         super().__init__(*args, **kwargs)
 
-    def add_edge(self, source, target):
+    def add_edge(self, source: Model | None, target: Model | None):
         if self.only_models is None or (source is None or source._meta.model in self.only_models):
             if self.only_models is None or (target is not None and target._meta.model in self.only_models):
                 super(NestedObjectsWithLimit, self).add_edge(source, target)

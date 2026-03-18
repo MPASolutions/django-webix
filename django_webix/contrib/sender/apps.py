@@ -1,3 +1,5 @@
+from types import ModuleType
+
 import telegram
 from django.apps import AppConfig, apps
 from django.conf import settings
@@ -13,7 +15,7 @@ class SenderConfig(AppConfig):
     label = "dwsender"
     verbose_name = _("Django Webix Sender")
 
-    def __init__(self, app_name, app_module):
+    def __init__(self, app_name: str, app_module: ModuleType | None):
         super().__init__(app_name, app_module)
         self.CONF = None
 
@@ -36,9 +38,8 @@ class SenderConfig(AppConfig):
             user_cost_config = "django_webix.contrib.sender.send_methods.get_default_user_cost"
         _get_cost = import_string(user_cost_config)
         User.get_cost = _get_cost
-        return _get_cost
 
-    def load_config_send(self, config):
+    def load_config_send(self, config: str | dict) -> dict:
         if isinstance(config, str):
             config = import_string(config)(None)
         elif not isinstance(config, dict):

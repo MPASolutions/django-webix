@@ -3,7 +3,7 @@ from django.db import models
 from django.db.models.fields.reverse_related import ForeignObjectRel
 
 
-def get_JSON_for_JQB(filtro, model_class=None):
+def get_JSON_for_JQB(filtro: dict | None, model_class: type[models.Model] | None = None) -> dict:
     index = 0
     rules_result = {}
     rules_dependecy = {}
@@ -14,7 +14,7 @@ def get_JSON_for_JQB(filtro, model_class=None):
     return rules_result
 
 
-def get_JSON_for_DB(filtro):
+def get_JSON_for_DB(filtro: dict | None) -> dict:
     result = {}
 
     if filtro is not None and filtro.get("condition") is not None and filtro.get("rules"):
@@ -36,7 +36,7 @@ def get_JSON_for_DB(filtro):
     return result
 
 
-def get_JSON_from_DB(filtro):
+def get_JSON_from_DB(filtro: dict | None) -> dict:
     result = {}
 
     if filtro is not None and filtro.get("operator") is not None and filtro.get("qsets"):
@@ -62,7 +62,7 @@ def get_JSON_from_DB(filtro):
     return result
 
 
-def tree_visit(rules, d, index, model_class):
+def tree_visit(rules: list[dict], d: dict[int, dict], index: int, model_class: type[models.Model]) -> int:
     base_name = model_class._meta.app_label + "." + model_class._meta.model_name + "."
     for rule in rules:
         if rule.get("condition") is not None:

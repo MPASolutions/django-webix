@@ -1,4 +1,4 @@
-from typing import Dict, List
+from typing import TYPE_CHECKING
 
 import phonenumbers
 import six
@@ -7,6 +7,10 @@ from django.utils.translation import gettext_lazy as _
 from django_webix.contrib.sender.send_methods.skebby.enums import SkebbyBoolean
 from django_webix.contrib.sender.send_methods.skebby.exceptions import SkebbyException
 from django_webix.contrib.sender.send_methods.skebby.gateway import Skebby
+
+if TYPE_CHECKING:
+    from django.http import HttpRequest
+    from django_webix.contrib.sender.models import MessageSent
 
 # https://en.wikipedia.org/wiki/GSM_03.38#GSM_7-bit_default_alphabet_and_extension_table_of_3GPP_TS_23.038_.2F_GSM_03.38
 # ESC is an Escape to extension table (maps to NBSP).
@@ -159,7 +163,7 @@ GSM_7_BIT = [
 ]
 
 
-def check_config_skebby(config_skebby):
+def check_config_skebby(config_skebby: dict):
     assert isinstance(config_skebby, dict), "The skebby configuration must be a dictionary"
     assert "region" in config_skebby, "Missing key region in the configuration"
     assert "method" in config_skebby, "Missing key method in the configuration"
@@ -169,7 +173,9 @@ def check_config_skebby(config_skebby):
     assert "cost" in config_skebby, "Missing key cost in the configuration"
 
 
-def send(recipients: Dict[str, List[int]], subject: str, body: str, message_sent, request=None):
+def send(
+    recipients: dict, subject: str, body: str, message_sent: "MessageSent", request: "HttpRequest | None" = None
+) -> "MessageSent":
     """
     Send Sebby sms
 
@@ -283,7 +289,7 @@ def send(recipients: Dict[str, List[int]], subject: str, body: str, message_sent
     return message_sent
 
 
-def recipients_clean(recipients_instance, recipients, request=None):
+def recipients_clean(recipients_instance: list, recipients: dict, request: "HttpRequest | None" = None):
     from django_webix.contrib.sender.utils import get_config_from_settings
 
     config_skebby = get_config_from_settings("skebby", request)
@@ -317,7 +323,7 @@ def recipients_clean(recipients_instance, recipients, request=None):
                 recipients["invalids"]["recipients"].append(recipient)
 
 
-def presend_check(subject, body):
+def presend_check(subject: str, body: str) -> tuple[dict, int] | None:
     # Verify that the body of the SMS is valid
     invalid_characters = ""
     for c in body:
@@ -327,7 +333,7 @@ def presend_check(subject, body):
         return {"status": _("Invalid characters"), "data": invalid_characters}, 400
 
 
-def attachments_format(attachments, body):
+def attachments_format(attachments: list, body: str) -> str:
     body += "\n\n"
     for attachment in attachments:
         body += "{attachment}\n".format(attachment=attachment.get_url())

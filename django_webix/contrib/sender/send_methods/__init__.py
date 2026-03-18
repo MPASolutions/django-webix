@@ -1,4 +1,4 @@
-def get_default_user_cost(self, send_method: [str], request=None, *args, **kwargs):
+def get_default_user_cost(self, send_method: str, request=None, *args, **kwargs) -> float:
     """
     Get default user cost
 

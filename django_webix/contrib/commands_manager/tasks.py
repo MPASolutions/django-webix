@@ -12,14 +12,14 @@ app = importlib.import_module(
 ).app
 
 
-def _ord(e):
+def _ord(e: dict) -> int:
     if "pos_id" in e:
         return e["pos_id"]
     return 100
 
 
 @app.task(name="Execute command")
-def execute_command_task(ce_id):
+def execute_command_task(ce_id: int):
     ce = CommandExecution.objects.filter(id=ce_id).first()
     if ce is None:
         raise Exception(_("Command execution id is not valid"))

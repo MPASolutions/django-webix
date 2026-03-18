@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.contrib.auth.views import PasswordChangeView, PasswordResetConfirmView
@@ -6,6 +8,12 @@ from django.http import Http404
 from django.utils.translation import gettext as _
 from django_webix.contrib.admin.forms import UserForm
 from django_webix.views import WebixUpdateView
+
+if TYPE_CHECKING:
+    from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
+    from django.db import models
+    from django.db.models import QuerySet
+    from django.http import HttpResponse
 
 
 class UserUpdate(WebixUpdateView):
@@ -16,7 +24,7 @@ class UserUpdate(WebixUpdateView):
     success_url = "."
     url_pattern_update = "dwadmin:account_update"
 
-    def get_object(self, queryset=None):
+    def get_object(self, queryset: QuerySet | None = None) -> models.Model:
         if getattr(self, "object", None) is not None:
             return self.object
 
@@ -37,7 +45,7 @@ class UserUpdate(WebixUpdateView):
 
 class PasswordResetConfirmViewCustom(PasswordResetConfirmView):
 
-    def form_valid(self, form):
+    def form_valid(self, form: SetPasswordForm) -> HttpResponse:
         try:
             return super().form_valid(form)
         except ValidationError as e:
@@ -55,7 +63,7 @@ class PasswordChangeViewCustom(PasswordChangeView):
             from django.contrib.admin.forms import AdminPasswordChangeForm
         self.form_class = AdminPasswordChangeForm
 
-    def form_valid(self, form):
+    def form_valid(self, form: PasswordChangeForm) -> HttpResponse:
         try:
             return super().form_valid(form)
         except ValidationError as e:

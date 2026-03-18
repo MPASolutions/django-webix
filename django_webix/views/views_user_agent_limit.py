@@ -6,7 +6,7 @@ from django_webix.middleware import get_limit_version
 class UserAgentLimit(TemplateView):
     template_name = "django_webix/user_agent_limit.html"
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs) -> dict:
         context = super().get_context_data(**kwargs)
         user_agent = get_user_agent(self.request)
         family = user_agent.browser.family.lower()

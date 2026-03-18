@@ -1,7 +1,9 @@
 import json
+from collections.abc import Callable
 
 from django.apps import apps
-from django.http import JsonResponse, QueryDict
+from django.db.models import QuerySet
+from django.http import HttpRequest, HttpResponse, JsonResponse, QueryDict
 from django.utils.translation import gettext_lazy as _
 from django_webix.views import WebixFormView, WebixTemplateView
 
@@ -14,7 +16,7 @@ class DynamicTemplateFormView(WebixFormView):
     It includes the `queryset` and `parent_view` in the context data for further processing.
     """
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs) -> dict:
         context = super().get_context_data(**kwargs)
         context["queryset"] = kwargs.get("queryset")
         context["parent_view"] = kwargs.get("parent_view")
@@ -22,25 +24,25 @@ class DynamicTemplateFormView(WebixFormView):
 
 
 def action_config(
-    action_key,
-    response_type,
-    allowed_permissions=None,
-    short_description=None,
-    modal_header=_("Fill in the form"),
-    modal_title=_("Are you sure you want to proceed with this action?"),
-    modal_click=_("Go"),
-    modal_ok=_("Proceed"),
-    modal_cancel=_("Undo"),
-    form=None,
-    reload_list=True,
-    maximum_count=None,
-    template_view=None,
-    dynamic=False,
-    form_view=DynamicTemplateFormView,
-    form_view_template=None,
-    group=None,
-    icon=None,
-):  # TODO: permission check before execution
+    action_key: str,
+    response_type: str,
+    allowed_permissions: list[str] | None = None,
+    short_description: str | None = None,
+    modal_header: str = _("Fill in the form"),
+    modal_title: str = _("Are you sure you want to proceed with this action?"),
+    modal_click: str = _("Go"),
+    modal_ok: str = _("Proceed"),
+    modal_cancel: str = _("Undo"),
+    form: type | None = None,
+    reload_list: bool = True,
+    maximum_count: int | None = None,
+    template_view: type[WebixTemplateView] | None = None,
+    dynamic: bool = False,
+    form_view: type[WebixFormView] = DynamicTemplateFormView,
+    form_view_template: str | None = None,
+    group: str | None = None,
+    icon: str | None = None,
+) -> Callable:  # TODO: permission check before execution
     """
     A decorator to configure actions on a list view.
 
@@ -98,8 +100,8 @@ def action_config(
     if form_view is not None and not issubclass(form_view, WebixFormView):
         raise Exception("No valid form_view class, it must be subclass of WebixFormView")
 
-    def decorator(func):
-        def wrapper(self, request, qs):
+    def decorator(func: Callable) -> Callable:
+        def wrapper(self, request: HttpRequest, qs: QuerySet) -> HttpResponse:
 
             if maximum_count is not None and qs.only(qs.model._meta.pk.name).count() > maximum_count:
                 return JsonResponse(

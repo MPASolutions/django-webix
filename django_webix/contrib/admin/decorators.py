@@ -1,4 +1,16 @@
-def register(*models, site=None, prefix=None):
+from collections.abc import Callable
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from django.db import models
+    from django_webix.contrib.admin.sites import AdminWebixSite
+
+
+def register(
+    *models: type[models.Model],
+    site: AdminWebixSite | None = None,
+    prefix: str | None = None,
+) -> Callable[[type], type]:
     """
     Register the given model(s) classes and wrapped ModelWebixAdmin class with
     admin site:
@@ -14,7 +26,7 @@ def register(*models, site=None, prefix=None):
     from django_webix.contrib.admin import ModelWebixAdmin
     from django_webix.contrib.admin.sites import AdminWebixSite, site as default_site
 
-    def _model_admin_wrapper(admin_class):
+    def _model_admin_wrapper(admin_class: type[ModelWebixAdmin]) -> type[ModelWebixAdmin]:
         if not models:
             raise ValueError("At least one model must be passed to register.")
 

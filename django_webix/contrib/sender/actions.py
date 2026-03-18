@@ -1,4 +1,5 @@
-from django.http import JsonResponse
+from django.db.models import QuerySet
+from django.http import HttpRequest, JsonResponse
 from django.utils.translation import gettext_lazy as _
 from django_webix.views.generic.actions import DeleteRelatedObjectsView
 from django_webix.views.generic.decorators import action_config
@@ -12,7 +13,7 @@ from django_webix.views.generic.decorators import action_config
     reload_list=True,
     template_view=DeleteRelatedObjectsView,
 )
-def multiple_delete_messagesent_action(self, request, qs):
+def multiple_delete_messagesent_action(self, request: HttpRequest, qs: QuerySet) -> JsonResponse:
     _count_delete_instances = int(qs.only(qs.model._meta.pk.name).count())
     for method in ["telegram", "email", "skebby"]:
         if qs.filter(send_method__icontains=method).exists():

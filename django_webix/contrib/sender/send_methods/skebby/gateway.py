@@ -31,7 +31,7 @@ class Skebby:
             self._access_token = None
 
         @property
-        def headers(self):
+        def headers(self) -> dict[str, str]:
             if self._user_key is not None and (self._session_key is not None or self._access_token is not None):
                 if self._session_key is not None:
                     return {
@@ -47,7 +47,7 @@ class Skebby:
                     }
             raise SkebbyException("You need to authenticate before")
 
-        def session_key(self, username, password):
+        def session_key(self, username: str, password: str):
             """
             Authenticate using a session key
 
@@ -70,7 +70,7 @@ class Skebby:
                 self._user_key = user_key
                 self._session_key = session_key
 
-        def user_token(self, username, password):
+        def user_token(self, username: str, password: str):
             """
             Authenticate using a user token
 
@@ -101,10 +101,10 @@ class Skebby:
         (e.g. the user status, password reset, etc)
         """
 
-        def __init__(self, authentication):
+        def __init__(self, authentication: "Skebby.Authentication"):
             self._authentication = authentication
 
-        def dashboard(self):
+        def dashboard(self) -> str:
             """
             Dashboard
 
@@ -119,7 +119,7 @@ class Skebby:
                 response = r.text
                 return response
 
-        def verify_session(self):
+        def verify_session(self) -> bool:
             """
             Verify session
 
@@ -134,7 +134,7 @@ class Skebby:
                 response = r.text
                 return response == "true"
 
-        def reset_password(self, password):
+        def reset_password(self, password: str) -> bool:
             """
             Reset password
 
@@ -152,7 +152,9 @@ class Skebby:
                 response = r.text
                 return response == "true"
 
-        def user_status(self, get_money=SkebbyBoolean.FALSE, type_aliases=SkebbyBoolean.FALSE):
+        def user_status(
+            self, get_money: SkebbyBoolean = SkebbyBoolean.FALSE, type_aliases: SkebbyBoolean = SkebbyBoolean.FALSE
+        ) -> dict[str, str | int | list]:
             """
             User status
 
@@ -182,36 +184,36 @@ class Skebby:
         This part of the API is used to manage contacts.
         """
 
-        def __init__(self, authentication):
+        def __init__(self, authentication: "Skebby.Authentication"):
             self._authentication = authentication
 
         def add_contact(
             self,
-            email,
-            phone_number,
-            name="",
-            surname="",
-            gender="",
-            fax="",
-            address="",
-            city="",
-            province="",
-            birthdate="",
-            promotiondate="",
-            rememberdate="",
-            zip_code="",
-            group_ids=None,
-            custom1="",
-            custom2="",
-            custom3="",
-            custom4="",
-            custom5="",
-            custom6="",
-            custom7="",
-            custom8="",
-            custom9="",
-            custom10="",
-        ):
+            email: str,
+            phone_number: str,
+            name: str = "",
+            surname: str = "",
+            gender: str = "",
+            fax: str = "",
+            address: str = "",
+            city: str = "",
+            province: str = "",
+            birthdate: str = "",
+            promotiondate: str = "",
+            rememberdate: str = "",
+            zip_code: str = "",
+            group_ids: list[str] | None = None,
+            custom1: str = "",
+            custom2: str = "",
+            custom3: str = "",
+            custom4: str = "",
+            custom5: str = "",
+            custom6: str = "",
+            custom7: str = "",
+            custom8: str = "",
+            custom9: str = "",
+            custom10: str = "",
+        ) -> dict[str, str | int | list]:
             """
             Add a contact
 
@@ -320,7 +322,7 @@ class Skebby:
         sent to groups of contacts.
         """
 
-        def __init__(self, authentication):
+        def __init__(self, authentication: "Skebby.Authentication"):
             self._authentication = authentication
 
         def create_contacts_group(self):
@@ -355,7 +357,7 @@ class Skebby:
         (i.e. “SMS sender aliases”) of the user.
         """
 
-        def __init__(self, authentication):
+        def __init__(self, authentication: "Skebby.Authentication"):
             self._authentication = authentication
 
         def create_alias(self):
@@ -382,28 +384,28 @@ class Skebby:
         of contacts.
         """
 
-        def __init__(self, authentication):
+        def __init__(self, authentication: "Skebby.Authentication"):
             self._authentication = authentication
 
         def send_sms(
             self,
             message_type: SkebbyMessageType,
-            message,
-            recipient,
-            sender="",
-            scheduled_delivery_time=None,
-            scheduled_delivery_timezone=None,
-            order_id=None,
-            return_credits=SkebbyBoolean.FALSE,
-            return_remaining=SkebbyBoolean.FALSE,
-            allow_invalid_recipients=SkebbyBoolean.FALSE,
-            encoding=SkebbyEncoding.GSM,
-            id_landing=None,
-            campaign_name=None,
-            max_fragments=7,
-            truncate=SkebbyBoolean.TRUE,
-            richsms_url=None,
-        ):
+            message: str,
+            recipient: list[str] | None,
+            sender: str = "",
+            scheduled_delivery_time: str | None = None,
+            scheduled_delivery_timezone: str | None = None,
+            order_id: str | None = None,
+            return_credits: SkebbyBoolean = SkebbyBoolean.FALSE,
+            return_remaining: SkebbyBoolean = SkebbyBoolean.FALSE,
+            allow_invalid_recipients: SkebbyBoolean = SkebbyBoolean.FALSE,
+            encoding: SkebbyEncoding = SkebbyEncoding.GSM,
+            id_landing: str | None = None,
+            campaign_name: str | None = None,
+            max_fragments: int = 7,
+            truncate: SkebbyBoolean = SkebbyBoolean.TRUE,
+            richsms_url: str | None = None,
+        ) -> dict[str, str | int | list]:
             """
             Send an SMS message
 
@@ -482,23 +484,23 @@ class Skebby:
         def send_parametric_sms(
             self,
             message_type: SkebbyMessageType,
-            message,
-            recipients,
-            sender="",
-            scheduled_delivery_time=None,
-            scheduled_delivery_timezone=None,
-            order_id=None,
-            return_credits=SkebbyBoolean.FALSE,
-            return_remaining=SkebbyBoolean.FALSE,
-            allow_invalid_recipients=SkebbyBoolean.FALSE,
-            encoding=SkebbyEncoding.GSM,
-            id_landing=None,
-            campaign_name=None,
-            max_fragments=7,
-            truncate=SkebbyBoolean.TRUE,
-            richsms_url=None,
-            richsms_mode=None,
-        ):
+            message: str,
+            recipients: dict | None,
+            sender: str = "",
+            scheduled_delivery_time: str | None = None,
+            scheduled_delivery_timezone: str | None = None,
+            order_id: str | None = None,
+            return_credits: SkebbyBoolean = SkebbyBoolean.FALSE,
+            return_remaining: SkebbyBoolean = SkebbyBoolean.FALSE,
+            allow_invalid_recipients: SkebbyBoolean = SkebbyBoolean.FALSE,
+            encoding: SkebbyEncoding = SkebbyEncoding.GSM,
+            id_landing: str | None = None,
+            campaign_name: str | None = None,
+            max_fragments: int = 7,
+            truncate: SkebbyBoolean = SkebbyBoolean.TRUE,
+            richsms_url: str | None = None,
+            richsms_mode: str | None = None,
+        ) -> dict[str, str | int | list]:
             """
             Send a parametric SMS message
 
@@ -585,7 +587,7 @@ class Skebby:
             # TODO: to implement
             raise NotImplementedError
 
-        def get_sms_state(self, order_id):
+        def get_sms_state(self, order_id: str) -> dict[str, str | int | list]:
             """
             Get SMS message state
 
@@ -619,10 +621,17 @@ class Skebby:
         This API is used to retrieve the SMS messages sending history.
         """
 
-        def __init__(self, authentication):
+        def __init__(self, authentication: "Skebby.Authentication"):
             self._authentication = authentication
 
-        def get_sent_sms_history(self, date_from, date_to="now", timezone=None, page_number=1, page_size=10):
+        def get_sent_sms_history(
+            self,
+            date_from: str,
+            date_to: str = "now",
+            timezone: str | None = None,
+            page_number: int = 1,
+            page_size: int = 10,
+        ) -> dict[str, str | int | list]:
             """
             Get sent SMS history
 
@@ -646,8 +655,14 @@ class Skebby:
                 return obj
 
         def get_sent_sms_to_recipient(
-            self, recipient, date_from, date_to="now", timezone=None, page_number=1, page_size=10
-        ):
+            self,
+            recipient: str,
+            date_from: str,
+            date_to: str = "now",
+            timezone: str | None = None,
+            page_number: int = 1,
+            page_size: int = 10,
+        ) -> dict[str, str | int | list]:
             """
             Get sent SMS to a recipient
 
@@ -676,7 +691,7 @@ class Skebby:
                 obj = json.loads(response)
                 return obj
 
-        def get_sent_rich_sms_statistics(self, order_id):
+        def get_sent_rich_sms_statistics(self, order_id: str) -> dict[str, str | int | list]:
             """
             Get sent Rich SMS statistics
 
@@ -707,7 +722,7 @@ class Skebby:
         If the Stop SMS Service is active, any person who receive an SMS can add their phone number to the blacklist.
         """
 
-        def __init__(self, authentication):
+        def __init__(self, authentication: "Skebby.Authentication"):
             self._authentication = authentication
 
         def add_phone_number_to_blacklist(self):
@@ -729,7 +744,7 @@ class Skebby:
         This API allows to query the received SMS messages on the owned SIMs.
         """
 
-        def __init__(self, authentication):
+        def __init__(self, authentication: "Skebby.Authentication"):
             self._authentication = authentication
 
         def get_new_received_messages(self):
@@ -755,7 +770,7 @@ class Skebby:
         This is the part of the API that is concerned with the landing pages service.
         """
 
-        def __init__(self, authentication):
+        def __init__(self, authentication: "Skebby.Authentication"):
             self._authentication = authentication
 
         def list_published_landing_pages(self):
@@ -770,7 +785,7 @@ class Skebby:
         Superaccounts may or may not share credits with their subaccounts.
         """
 
-        def __init__(self, authentication):
+        def __init__(self, authentication: "Skebby.Authentication"):
             self._authentication = authentication
 
         def list_subaccounts(self):
@@ -824,7 +839,7 @@ class Skebby:
         The text message is sent with the highest quality on a preferred route, to guarantee a quick delivery.
         """
 
-        def __init__(self, authentication):
+        def __init__(self, authentication: "Skebby.Authentication"):
             self._authentication = authentication
 
         def request_2fa_pin(self):

@@ -6,7 +6,7 @@ register = template.Library()
 
 
 @register.simple_tag(takes_context=True)
-def field_type(context, model, field_name):
+def field_type(context: dict, model: str, field_name: str) -> str | None:
     """Returns model field type"""
 
     app_label, model = model.split(".")

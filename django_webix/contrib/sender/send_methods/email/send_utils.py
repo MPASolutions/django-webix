@@ -1,11 +1,17 @@
-from typing import Dict, List
+from typing import TYPE_CHECKING
 
 import six
 from django.conf import settings
 from django.core.mail import EmailMessage, get_connection
 
+if TYPE_CHECKING:
+    from django.http import HttpRequest
+    from django_webix.contrib.sender.models import MessageSent
 
-def send(recipients: Dict[str, List[int]], subject: str, body: str, message_sent, request=None):
+
+def send(
+    recipients: dict, subject: str, body: str, message_sent: "MessageSent", request: "HttpRequest | None" = None
+) -> "MessageSent":
     """
     Send email
 
@@ -46,7 +52,7 @@ def send(recipients: Dict[str, List[int]], subject: str, body: str, message_sent
     mail_connection = get_connection(
         backend=config_email.get("backend"),
         fail_silently=config_email.get("fail_silently", False),
-        **config_email.get("backend_arguments", {})
+        **config_email.get("backend_arguments", {}),
     )
 
     # For each recipient instance, loop through
@@ -106,7 +112,7 @@ def send(recipients: Dict[str, List[int]], subject: str, body: str, message_sent
     return message_sent
 
 
-def recipients_clean(recipients_instance, recipients, request=None):
+def recipients_clean(recipients_instance: list, recipients: dict, request: "HttpRequest | None" = None):
     for recipient in recipients_instance:
         # Retrieve the email address and put it in a list if it's not already a list
         _get_email = recipient.get_email
@@ -129,11 +135,11 @@ def recipients_clean(recipients_instance, recipients, request=None):
                 recipients["invalids"]["recipients"].append(recipient)
 
 
-def presend_check(subject, body):
+def presend_check(subject: str, body: str):
     pass
 
 
-def attachments_format(attachments, body):
+def attachments_format(attachments: list, body: str) -> str:
     body += "<br/><br/>"
     for attachment in attachments:
         body += "<a href='{attachment}'>{attachment}</a><br/>".format(attachment=attachment.get_url())

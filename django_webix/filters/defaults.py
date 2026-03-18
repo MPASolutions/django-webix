@@ -1,5 +1,10 @@
+from typing import TYPE_CHECKING
+
 from django_filtersmerger import RequestFilter
 from django_webix.utils.filters import decode_text_filters, from_dict_to_qset
+
+if TYPE_CHECKING:
+    from django.db.models import QuerySet
 
 
 class DjangoBaseLockedWebixFilter(RequestFilter):
@@ -9,7 +14,7 @@ class DjangoBaseLockedWebixFilter(RequestFilter):
 
     PARAM = "LOCKEDFILTER"  # wms params must be uppercase
 
-    def filter_queryset(self, queryset, **kwargs):
+    def filter_queryset(self, queryset, **kwargs) -> QuerySet:
         locked_filters = self.get_param(self.PARAM)
         if locked_filters not in [None, ""]:
             locked_filters_dict = decode_text_filters(locked_filters)
@@ -22,7 +27,7 @@ class DjangoBaseLockedWebixFilter(RequestFilter):
 class DjangoBaseWebixFilter(RequestFilter):
     PARAM = "filters"
 
-    def filter_queryset(self, queryset, **kwargs):
+    def filter_queryset(self, queryset, **kwargs) -> QuerySet:
         filters = self.get_param(self.PARAM)
         if filters not in [None, ""]:
             filters_dict = decode_text_filters(filters)
@@ -35,7 +40,7 @@ class DjangoBaseWebixFilter(RequestFilter):
 class DjangoBaseSqlFilter(RequestFilter):
     PARAM = "sql"
 
-    def filter_queryset(self, queryset, **kwargs):
+    def filter_queryset(self, queryset, **kwargs) -> QuerySet:
         sql_filters = self.get_param(self.PARAM)
         if sql_filters not in [None, ""]:
             sql_filters_dict = decode_text_filters(sql_filters)

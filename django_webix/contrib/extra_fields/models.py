@@ -1,3 +1,5 @@
+from collections.abc import Iterable
+
 from django.apps import apps
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey
@@ -16,7 +18,7 @@ except ImportError:
     from django.db.models import Model
 
 
-def get_ct_models_with_extra_fields():
+def get_ct_models_with_extra_fields() -> list[ContentType]:
     from django_webix.contrib.extra_fields.models_mixin import ExtraFieldsModel
 
     ct_models = []
@@ -78,10 +80,16 @@ class ModelField(Model):
         verbose_name_plural = _("Model fields")
         unique_together = [("content_type", "field_name")]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.label
 
-    def save(self, force_insert=False, force_update=False, using=None, update_fields=None):
+    def save(
+        self,
+        force_insert: bool = False,
+        force_update: bool = False,
+        using: str | None = None,
+        update_fields: Iterable[str] | None = None,
+    ):
         try:
             field = self.content_type.model_class()._meta.get_field(self.field_name)
         except FieldDoesNotExist:
@@ -102,7 +110,7 @@ class ModelFieldChoice(Model):
         verbose_name_plural = _("Model fields choices")
         unique_together = [("model_field", "key")]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "{}: {}".format(self.model_field, self.value)
 
 
@@ -127,7 +135,7 @@ class ModelFieldValue(Model):
             models.Index(fields=["content_type", "object_id", "model_field"]),
         ]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "{}: {}".format(self.content_object, self.model_field.label)
 
 
@@ -135,17 +143,19 @@ if getattr(settings, "WEBIX_EXTRA_FIELDS_ENABLE_CACHE", False):
     from django_webix.contrib.extra_fields.utils_cache import set_cache_extra_fields
 
     @receiver(post_save, sender=ModelField)
-    def handle_ModelField_post_save(sender, instance, created, **kwargs):
+    def handle_ModelField_post_save(sender: type[ModelField], instance: ModelField, created: bool, **kwargs):
         set_cache_extra_fields(force=True)
 
     @receiver(post_delete, sender=ModelField)
-    def handle_ModelField_post_delete(sender, instance, **kwargs):
+    def handle_ModelField_post_delete(sender: type[ModelField], instance: ModelField, **kwargs):
         set_cache_extra_fields(force=True)
 
     @receiver(post_save, sender=ModelFieldChoice)
-    def handle_ModelFieldChoice_post_save(sender, instance, created, **kwargs):
+    def handle_ModelFieldChoice_post_save(
+        sender: type[ModelFieldChoice], instance: ModelFieldChoice, created: bool, **kwargs
+    ):
         set_cache_extra_fields(force=True)
 
     @receiver(post_delete, sender=ModelFieldChoice)
-    def handle_ModelFieldChoice_post_delete(sender, instance, **kwargs):
+    def handle_ModelFieldChoice_post_delete(sender: type[ModelFieldChoice], instance: ModelFieldChoice, **kwargs):
         set_cache_extra_fields(force=True)

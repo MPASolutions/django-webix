@@ -3,7 +3,7 @@ from django.conf import settings
 from django_webix.contrib.filter.utils.config import get_enable_field, model_is_enabled
 
 
-def get_all_fields_from_json(json):
+def get_all_fields_from_json(json: dict) -> list[str]:
     result = []
     rules = json.get("rules", [])
     for rule in rules:
@@ -15,7 +15,7 @@ def get_all_fields_from_json(json):
     return result
 
 
-def check_config():
+def check_config() -> tuple[bool, str]:
     for k, item in settings.DJANGO_WEBIX_FILTER["models"].items():
         if not isinstance(k, str):
             return (False, "A key is malformed, is not a string")
@@ -46,7 +46,7 @@ def check_config():
     return (True, "")
 
 
-def check_filter(json):
+def check_filter(json: dict | None) -> bool:
     if json is None:
         return False
     # here must be the result given by get_JSON_for_JQB

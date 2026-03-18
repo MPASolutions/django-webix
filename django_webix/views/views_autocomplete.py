@@ -8,10 +8,11 @@ import json
 from django.apps import apps
 from django.conf import settings
 from django.contrib.admin.utils import prepare_lookup_value
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import connection, models
-from django.db.models import Q
+from django.db.models import Q, QuerySet
 from django.db.models.constants import LOOKUP_SEP
 from django.http import HttpResponse
 from django.utils.decorators import method_decorator
@@ -22,11 +23,11 @@ from django.views.decorators.cache import never_cache
 AUTOCOMPLETE_SEARCH_FIELDS = getattr(settings, "WEBIX_AUTOCOMPLETE_SEARCH_FIELDS", {})
 
 
-def get_label(f):
+def get_label(f: models.Model) -> str:
     return f.related_label() if getattr(f, "related_label", None) else smart_str(f)
 
 
-def ajax_response(data):
+def ajax_response(data: list[dict[str, str]]) -> HttpResponse:
     return HttpResponse(json.dumps(data, cls=DjangoJSONEncoder), content_type="application/javascript")
 
 
@@ -43,14 +44,14 @@ class RelatedLookup(View):
         if not (self.request.user.is_active and self.request.user.is_authenticated):
             raise PermissionDenied
 
-    def get_model(self):
+    def get_model(self) -> type[models.Model] | None:
         try:
             self.model = apps.get_model(self.GET["app_label"], self.GET["model_name"])
         except LookupError:
             self.model = None
         return self.model
 
-    def get_filtered_queryset(self, qs):
+    def get_filtered_queryset(self, qs: QuerySet) -> QuerySet:
         """CUSTOM"""
 
         query_string = self.GET.get("query_string", None)
@@ -76,7 +77,7 @@ class RelatedLookup(View):
             qs = qs.none()
         return qs
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet:
         if hasattr(self.model, "objects_autocomplete"):
             qs = self.model.objects_autocomplete.get_queryset()
         else:  # default
@@ -88,15 +89,16 @@ class RelatedLookup(View):
         return qs
 
 
+@method_decorator(login_required, name="dispatch")
 class AutocompleteWebixLookup(RelatedLookup):
     """
     AutocompleteLookup
     """
 
-    def request_is_valid(self):
+    def request_is_valid(self) -> bool:
         return "filter[value]" in self.GET and "app_label" in self.GET and "model_name" in self.GET
 
-    def get_searched_queryset(self, qs):
+    def get_searched_queryset(self, qs: QuerySet) -> QuerySet:
         """
         CUSTOM
         """
@@ -128,7 +130,7 @@ class AutocompleteWebixLookup(RelatedLookup):
             qs = model.objects.none()
         return qs
 
-    def get_final_ordering(self, model, previous_lookup_parts=None):
+    def get_final_ordering(self, model: type[models.Model], previous_lookup_parts: str | None = None) -> list[str]:
         """
         This recursive function returns the final lookups
         for the default ordering of a model.
@@ -165,7 +167,7 @@ class AutocompleteWebixLookup(RelatedLookup):
                 ordering.append(lookup)
         return ordering
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet:
 
         qs = super(AutocompleteWebixLookup, self).get_queryset()
         qs = self.get_filtered_queryset(qs)
@@ -181,7 +183,7 @@ class AutocompleteWebixLookup(RelatedLookup):
 
         return qs.distinct()
 
-    def get_data(self):
+    def get_data(self) -> list[dict[str, str]]:
         to_field = self.GET.get("to_field", "pk")
         if self.GET.get("nolimit", None):
             _AUTOCOMPLETE_LIMIT = 1000
@@ -193,7 +195,7 @@ class AutocompleteWebixLookup(RelatedLookup):
         ]
 
     @method_decorator(never_cache)
-    def get(self, request, *args, **kwargs):
+    def get(self, request, *args, **kwargs) -> HttpResponse:
         self.check_user_permission()
         self.GET = self.request.GET
 
