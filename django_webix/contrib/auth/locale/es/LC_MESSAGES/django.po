@@ -3,16 +3,15 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-12-16 10:49+0100\n"
-"PO-Revision-Date: 2022-11-09 11:44+0050\n"
+"POT-Creation-Date: 2026-03-18 15:51+0100\n"
+"PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: Sambado Paolo CBC Spagna <>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -20,16 +19,14 @@ msgstr ""
 "X-Translated-Using: django-rosetta 0.9.8\n"
 
 #: contrib/auth/apps.py:9
-#, fuzzy
-#| msgid "Django webix administration"
 msgid "Django Webix Authentication and Authorization"
-msgstr "Menú administración Django"
+msgstr "Autenticación y autorización Django Webix"
 
-#: contrib/auth/forms.py:11
+#: contrib/auth/forms.py:14
 msgid "Username"
 msgstr "Usuario"
 
-#: contrib/auth/forms.py:39
+#: contrib/auth/forms.py:42
 msgid "Enter your username"
 msgstr "Introducir usuario"
 
@@ -49,28 +46,28 @@ msgstr ""
 "Introduzca la nueva contraseña dos veces para verificar que es la deseada"
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_confirm.js:56
-#, fuzzy
-#| msgid "Change password"
 msgid "Change my password"
-msgstr "Cambiar la contraseña"
+msgstr "Cambiar mi contraseña"
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_confirm.js:71
 msgid ""
 "The link you used is invalid, try to request a new email to reset your "
 "password."
 msgstr ""
+"El enlace que utilizó no es válido, intente solicitar un nuevo email para "
+"restablecer su contraseña."
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_confirm.js:86
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_done.js:49
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_form.js:74
 msgid "Go back to the home page"
-msgstr ""
+msgstr "Volver a la página principal"
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_done.js:26
 msgid ""
 "We have sent instructions for setting the password to the email address you "
-"provided. You should receive them shortly as long as the address you entered "
-"is valid."
+"provided. You should receive them shortly as long as the address you entered"
+" is valid."
 msgstr ""
 "Le hemos enviado las instrucciones para restaurar su contraseña a la "
 "dirección de correo. En breves las recibirá."
@@ -118,7 +115,5 @@ msgstr ""
 "le enviaremos las instrucciones para restaurar la contraseña"
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_form.js:55
-#, fuzzy
-#| msgid "Reset password"
 msgid "Reset my password"
-msgstr "Regenerar la contraseña"
+msgstr "Restablecer mi contraseña"

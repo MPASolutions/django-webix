@@ -3,16 +3,15 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-12-16 10:49+0100\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-03-18 15:51+0100\n"
+"PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language: ca\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -20,57 +19,65 @@ msgstr ""
 
 #: contrib/auth/apps.py:9
 msgid "Django Webix Authentication and Authorization"
-msgstr ""
+msgstr "Autenticación y autorización Django Webix"
 
-#: contrib/auth/forms.py:11
+#: contrib/auth/forms.py:14
 msgid "Username"
-msgstr ""
+msgstr "Usuario"
 
-#: contrib/auth/forms.py:39
+#: contrib/auth/forms.py:42
 msgid "Enter your username"
-msgstr ""
+msgstr "Introducir usuario"
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_complete.js:26
 msgid "Your password has been set. You can log-in"
 msgstr ""
+"Su contraseña se ha establecido correctamente. Vuelva a entrar en el sistema"
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_complete.js:38
 msgid "Login"
-msgstr ""
+msgstr "Entrar"
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_confirm.js:36
 msgid ""
 "Enter the new password twice, to verify that you have written it correctly"
 msgstr ""
+"Introduzca la nueva contraseña dos veces para verificar que es la deseada"
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_confirm.js:56
 msgid "Change my password"
-msgstr ""
+msgstr "Cambiar mi contraseña"
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_confirm.js:71
 msgid ""
 "The link you used is invalid, try to request a new email to reset your "
 "password."
 msgstr ""
+"El enlace que utilizó no es válido, intente solicitar un nuevo email para "
+"restablecer su contraseña."
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_confirm.js:86
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_done.js:49
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_form.js:74
 msgid "Go back to the home page"
-msgstr ""
+msgstr "Volver a la página principal"
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_done.js:26
 msgid ""
 "We have sent instructions for setting the password to the email address you "
-"provided. You should receive them shortly as long as the address you entered "
-"is valid."
+"provided. You should receive them shortly as long as the address you entered"
+" is valid."
 msgstr ""
+"Le hemos enviado las instrucciones para restaurar su contraseña a la "
+"dirección de correo. En breves las recibirá."
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_done.js:35
 msgid ""
 "If you do not receive an email, make sure you have entered the address you "
 "registered with, and check your spam folder"
 msgstr ""
+"Si no recibe un email, asegúrese de haber ingresado la dirección con la que "
+"se registró y verifique su carpeta de spam."
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_email.html:2
 #, python-format
@@ -78,30 +85,34 @@ msgid ""
 "You're receiving this email because you requested a password reset for your "
 "user account at %(site_name)s."
 msgstr ""
+"Estás recibiendo este correo a causa de una petición de reinicio de "
+"contraseña para la web %(site_name)s"
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_email.html:4
 msgid "Please go to the following page and choose a new password:"
-msgstr ""
+msgstr "Por favor visita el siguiente enlace para actualizar la contraseña"
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_email.html:8
 msgid "Your username, in case you’ve forgotten:"
-msgstr ""
+msgstr "Tu usuario, en caso de que lo hayas olvidado es:"
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_email.html:10
 msgid "Thanks for using our site!"
-msgstr ""
+msgstr "Gracias por utilizar nuestra web!"
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_email.html:12
 #, python-format
 msgid "The %(site_name)s team"
-msgstr ""
+msgstr "El equipo de %(site_name)s"
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_form.js:35
 msgid ""
 "Forgot password? Enter your email address below, and we will send you "
 "instructions to set up a new one"
 msgstr ""
+"¿Olvidó su contraseña? Ingrese su dirección de email a continuación y le "
+"enviaremos instrucciones para establecer una nueva."
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_form.js:55
 msgid "Reset my password"
-msgstr ""
+msgstr "Restablecer mi contraseña"

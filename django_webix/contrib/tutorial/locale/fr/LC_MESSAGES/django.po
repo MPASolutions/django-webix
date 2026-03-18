@@ -3,16 +3,15 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2024-12-16 10:49+0100\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -20,81 +19,81 @@ msgstr ""
 
 #: contrib/tutorial/apps.py:9
 msgid "Django Webix Tutorial"
-msgstr ""
+msgstr "Tutoriel Django Webix"
 
 #: contrib/tutorial/models.py:11 contrib/tutorial/models.py:23
 #: contrib/tutorial/views.py:45
 msgid "Name"
-msgstr ""
+msgstr "Nom"
 
 #: contrib/tutorial/models.py:14
 msgid "Tutorial area"
-msgstr ""
+msgstr "Zone de tutoriel"
 
 #: contrib/tutorial/models.py:15
 msgid "Tutorial areas"
-msgstr ""
+msgstr "Zones de tutoriel"
 
 #: contrib/tutorial/models.py:24 contrib/tutorial/views.py:56
 msgid "Description"
-msgstr ""
+msgstr "Description"
 
 #: contrib/tutorial/models.py:27
 msgid "Tutorial type"
-msgstr ""
+msgstr "Type de tutoriel"
 
 #: contrib/tutorial/models.py:27
 msgid "PDF"
-msgstr ""
+msgstr "PDF"
 
 #: contrib/tutorial/models.py:27
 msgid "Video"
-msgstr ""
+msgstr "Vidéo"
 
 #: contrib/tutorial/models.py:30
 msgid "Type of opening file"
-msgstr ""
+msgstr "Type d'ouverture du fichier"
 
 #: contrib/tutorial/models.py:32
 msgid "Modal with iframe"
-msgstr ""
+msgstr "Modale avec iframe"
 
 #: contrib/tutorial/models.py:32
 msgid "Same window"
-msgstr ""
+msgstr "Même fenêtre"
 
 #: contrib/tutorial/models.py:32
 msgid "New tab"
-msgstr ""
+msgstr "Nouvel onglet"
 
 #: contrib/tutorial/models.py:35
 msgid "Area"
-msgstr ""
+msgstr "Zone"
 
 #: contrib/tutorial/models.py:37
 msgid "Visible from"
-msgstr ""
+msgstr "Visible depuis"
 
 #: contrib/tutorial/models.py:38
 msgid "Visible to"
-msgstr ""
+msgstr "Visible jusqu'au"
 
 #: contrib/tutorial/models.py:41
 msgid "Tutorial item"
-msgstr ""
+msgstr "Élément du tutoriel"
 
 #: contrib/tutorial/models.py:42
 msgid "Tutorial items"
-msgstr ""
+msgstr "Éléments du tutoriel"
 
 #: contrib/tutorial/templates/django_webix/tutorial/list.js:25
 msgid "Video tutorial"
-msgstr ""
+msgstr "Tutoriel vidéo"
 
 #: contrib/tutorial/templates/django_webix/tutorial/list.js:53
 msgid "PDF tutorial"
-msgstr ""
+msgstr "Tutoriel PDF"
 
 #: contrib/tutorial/views.py:14
 msgid "Video instructions and manuals"
-msgstr ""
+msgstr "Instructions vidéo et manuels"

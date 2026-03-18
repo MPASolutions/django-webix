@@ -3,16 +3,15 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-02-21 17:48+0100\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-03-18 15:51+0100\n"
+"PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language: ca\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -20,76 +19,76 @@ msgstr ""
 
 #: contrib/commands_manager/apps.py:10
 msgid "Django Webix Commands Manager"
-msgstr ""
+msgstr "Django Webix Gestor de Comandos"
 
 #: contrib/commands_manager/forms.py:46 contrib/commands_manager/models.py:11
 msgid "Parameters"
-msgstr ""
+msgstr "Parámetros"
 
 #: contrib/commands_manager/forms.py:56 contrib/commands_manager/models.py:24
 msgid "Output"
-msgstr ""
+msgstr "Salida"
 
 #: contrib/commands_manager/models.py:7 contrib/commands_manager/views.py:50
 msgid "Description"
-msgstr ""
+msgstr "Descripció"
 
 #: contrib/commands_manager/models.py:9 contrib/commands_manager/views.py:36
 msgid "Command name"
-msgstr ""
+msgstr "Nombre de comando"
 
 #: contrib/commands_manager/models.py:12
 msgid "Insert date"
-msgstr ""
+msgstr "Data de inserción"
 
 #: contrib/commands_manager/models.py:13
 msgid "Last Execution"
-msgstr ""
+msgstr "Última ejecución"
 
 #: contrib/commands_manager/models.py:17
 #: contrib/commands_manager/templates/django_webix/commands_manager/list.js:17
 #: contrib/commands_manager/templates/django_webix/commands_manager/update.js:21
 msgid "Started"
-msgstr ""
+msgstr "Iniciado"
 
 #: contrib/commands_manager/models.py:18
 #: contrib/commands_manager/templates/django_webix/commands_manager/list.js:9
 msgid "Error"
-msgstr ""
+msgstr "Error"
 
 #: contrib/commands_manager/models.py:19
 msgid "Finished"
-msgstr ""
+msgstr "Finalizado"
 
 #: contrib/commands_manager/models.py:20
 msgid "Unknown"
-msgstr ""
+msgstr "Desconegut"
 
 #: contrib/commands_manager/models.py:27
 msgid "Command execution"
-msgstr ""
+msgstr "Ejecución del comando"
 
 #: contrib/commands_manager/models.py:28
 msgid "Commands executions"
-msgstr ""
+msgstr "Ejecución de los comandos"
 
 #: contrib/commands_manager/tasks.py:25
 msgid "Command execution id is not valid"
-msgstr ""
+msgstr "Ejecución de comandos no válida"
 
 #: contrib/commands_manager/templates/django_webix/commands_manager/update.js:13
 #: contrib/commands_manager/views.py:96
 msgid "Execute"
-msgstr ""
+msgstr "Ejecutar"
 
 #: contrib/commands_manager/views.py:68
 msgid "Last ex. date"
-msgstr ""
+msgstr "Última ejecución"
 
 #: contrib/commands_manager/views.py:82
 msgid "Last ex. state"
-msgstr ""
+msgstr "Último resultado de ejecución"
 
-#: contrib/commands_manager/views_js.py:66
+#: contrib/commands_manager/views_js.py:67
 msgid "Invalid command name"
-msgstr ""
+msgstr "Nombre de comando inválido"

@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-12-16 10:49+0100\n"
-"PO-Revision-Date: 2023-02-24 09:00+0100\n"
+"POT-Creation-Date: 2026-03-18 15:50+0100\n"
+"PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: Stefano Menegon <menegon@mpasol.it>\n"
 "Language-Team: \n"
 "Language: it\n"
@@ -23,11 +23,11 @@ msgstr ""
 msgid "Django Webix Authentication and Authorization"
 msgstr "Autenticazione e autorizazzioni"
 
-#: contrib/auth/forms.py:11
+#: contrib/auth/forms.py:14
 msgid "Username"
 msgstr "Nome utente"
 
-#: contrib/auth/forms.py:39
+#: contrib/auth/forms.py:42
 msgid "Enter your username"
 msgstr "Inserisci il tuo nome utente"
 
@@ -67,8 +67,8 @@ msgstr "Torna alla homepage"
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_done.js:26
 msgid ""
 "We have sent instructions for setting the password to the email address you "
-"provided. You should receive them shortly as long as the address you entered "
-"is valid."
+"provided. You should receive them shortly as long as the address you entered"
+" is valid."
 msgstr ""
 "Abbiamo inviato le istruzioni per impostare la password all'indirizzo email "
 "che hai fornito. Dovresti riceverli a breve purché l'indirizzo che hai "

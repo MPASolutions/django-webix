@@ -3,16 +3,15 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-12-16 10:49+0100\n"
-"PO-Revision-Date: 2024-01-08 08:51+0100\n"
-"Last-Translator:   <>\n"
+"POT-Creation-Date: 2026-03-18 15:50+0100\n"
+"PO-Revision-Date: 2026-03-18 16:00+0100\n"
+"Last-Translator: <>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -23,11 +22,11 @@ msgstr ""
 msgid "Django Webix Authentication and Authorization"
 msgstr "Django webix Verwaltung"
 
-#: contrib/auth/forms.py:11
+#: contrib/auth/forms.py:14
 msgid "Username"
 msgstr "Benutzer"
 
-#: contrib/auth/forms.py:39
+#: contrib/auth/forms.py:42
 msgid "Enter your username"
 msgstr "Geben Sie Ihren Benutzernamen ein"
 
@@ -43,8 +42,8 @@ msgstr "Login"
 msgid ""
 "Enter the new password twice, to verify that you have written it correctly"
 msgstr ""
-"Geben Sie das neue Passwort zweimal ein, um zu überprüfen, ob Sie es richtig "
-"geschrieben haben."
+"Geben Sie das neue Passwort zweimal ein, um zu überprüfen, ob Sie es richtig"
+" geschrieben haben."
 
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_confirm.js:56
 msgid "Change my password"
@@ -67,8 +66,8 @@ msgstr "Zurück zur Startseite"
 #: contrib/auth/templates/django_webix/auth/password_reset/password_reset_done.js:26
 msgid ""
 "We have sent instructions for setting the password to the email address you "
-"provided. You should receive them shortly as long as the address you entered "
-"is valid."
+"provided. You should receive them shortly as long as the address you entered"
+" is valid."
 msgstr ""
 "Wir haben eine Anleitung zum Einrichten des Passworts an die von Ihnen "
 "angegebene E-Mail-Adresse geschickt. Sie sollten sie in Kürze erhalten, "

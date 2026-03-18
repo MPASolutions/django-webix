@@ -3,16 +3,15 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-02 15:36+0100\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-03-18 15:50+0100\n"
+"PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -20,150 +19,154 @@ msgstr ""
 
 #: contrib/filter/apps.py:11
 msgid "Django Webix Filter"
-msgstr ""
+msgstr "Django Webix Filter"
 
 #: contrib/filter/models.py:12
 msgid "Insert date"
-msgstr ""
+msgstr "Insert date"
 
 #: contrib/filter/models.py:13
 msgid "Update date"
-msgstr ""
+msgstr "Update date"
 
-#: contrib/filter/models.py:14 contrib/filter/views.py:337
+#: contrib/filter/models.py:14 contrib/filter/views.py:346
 msgid "Title"
-msgstr ""
+msgstr "Title"
 
-#: contrib/filter/models.py:15 contrib/filter/views.py:348
+#: contrib/filter/models.py:15 contrib/filter/views.py:357
 msgid "Description"
-msgstr ""
+msgstr "Description"
 
-#: contrib/filter/models.py:16 contrib/filter/views.py:359
+#: contrib/filter/models.py:16 contrib/filter/views.py:368
 msgid "Model"
-msgstr ""
+msgstr "Model"
 
 #: contrib/filter/models.py:17
 msgid "Filter"
-msgstr ""
+msgstr "Filter"
 
 #: contrib/filter/models.py:20
 msgid "Insert user"
-msgstr ""
+msgstr "Insert user"
 
-#: contrib/filter/models.py:23 contrib/filter/views.py:370
+#: contrib/filter/models.py:23 contrib/filter/views.py:379
 msgid "Visibility"
-msgstr ""
+msgstr "Visibility"
 
 #: contrib/filter/models.py:26
 msgid "Public"
-msgstr ""
+msgstr "Public"
 
 #: contrib/filter/models.py:27
 msgid "Private"
-msgstr ""
+msgstr "Private"
 
 #: contrib/filter/models.py:28
 msgid "Restricted"
-msgstr ""
+msgstr "Restricted"
 
 #: contrib/filter/models.py:35
 msgid "Assignees groups"
-msgstr ""
+msgstr "Assignees groups"
 
 #: contrib/filter/models.py:37
 msgid "Shared edit group"
-msgstr ""
+msgstr "Shared edit group"
 
 #: contrib/filter/models.py:38
 msgid "Temporary filter"
-msgstr ""
+msgstr "Temporary filter"
 
 #: contrib/filter/models.py:43
 msgid "Webix Filter"
-msgstr ""
+msgstr "Webix Filter"
 
 #: contrib/filter/models.py:44
 msgid "Webix Filters"
-msgstr ""
+msgstr "Webix Filters"
 
 #: contrib/filter/templates/django_webix/filter/create_update.js:31
 msgid "Filter error"
-msgstr ""
+msgstr "Filter error"
 
 #: contrib/filter/templates/django_webix/filter/create_update.js:32
 msgid ""
 "There is an error in the filter configuration, caused by a field or model "
 "that is now missing or not configured correctly."
 msgstr ""
+"There is an error in the filter configuration, caused by a field or model "
+"that is now missing or not configured correctly."
 
 #: contrib/filter/templates/django_webix/filter/create_update.js:33
 msgid "Unable to load filter, contact administrators to correct it"
-msgstr ""
+msgstr "Unable to load filter, contact administrators to correct it"
 
 #: contrib/filter/templates/django_webix/filter/create_update.js:106
 #: contrib/filter/templates/django_webix/filter/create_update.js:122
 #: contrib/filter/templates/django_webix/filter/create_update.js:138
 #: contrib/filter/templates/django_webix/filter/create_update.js:207
 msgid "You need to insert a filter before saving"
-msgstr ""
+msgstr "You need to insert a filter before saving"
 
 #: contrib/filter/templates/django_webix/filter/create_update.js:150
 msgid "Apply temporary filter"
-msgstr ""
+msgstr "Apply temporary filter"
 
 #: contrib/filter/templates/django_webix/filter/list.js:33
 msgid "No"
-msgstr ""
+msgstr "No"
 
 #: contrib/filter/templates/django_webix/filter/list.js:34
 msgid "Yes"
-msgstr ""
+msgstr "Yes"
 
 #: contrib/filter/templates/django_webix/filter/list.js:38
 msgid "Show active only"
-msgstr ""
+msgstr "Show active only"
 
 #: contrib/filter/templates/django_webix/filter/list.js:46
 msgid "Advanced filters"
-msgstr ""
+msgstr "Advanced filters"
 
 #: contrib/filter/templates/django_webix/filter/list.js:63
 msgid "Close"
-msgstr ""
+msgstr "Close"
 
 #: contrib/filter/templates/django_webix/filter/list.js:100
 msgid "Create new filter"
-msgstr ""
+msgstr "Create new filter"
 
 #: contrib/filter/templates/django_webix/filter/list.js:169
 msgid "Configuration error"
-msgstr ""
+msgstr "Configuration error"
 
 #: contrib/filter/templates/django_webix/filter/list.js:170
 msgid ""
 "ATTENTION: there is a filter application configuration error. Contact "
 "administrators."
 msgstr ""
+"ATTENTION: there is a filter application configuration error. Contact "
+"administrators."
 
 #: contrib/filter/templates/django_webix/filter/list.js:193
 #: contrib/filter/templates/django_webix/filter/list.js:236
 msgid "Change temporary filter"
-msgstr ""
+msgstr "Change temporary filter"
 
 #: contrib/filter/templates/django_webix/filter/list.js:205
 #: contrib/filter/templates/django_webix/filter/list.js:249
 msgid "Invalid filter"
-msgstr ""
+msgstr "Invalid filter"
 
 #: contrib/filter/templates/django_webix/filter/list.js:214
 #: contrib/filter/templates/django_webix/filter/list.js:258
 msgid "Disable temporary filter"
-msgstr ""
+msgstr "Disable temporary filter"
 
 #: contrib/filter/utils/operators.py:259
 msgid "Overlap"
-msgstr ""
+msgstr "Overlap"
 
 #: contrib/filter/utils/operators.py:260
 msgid "Contained by"
-msgstr ""
+msgstr "Contained by"
