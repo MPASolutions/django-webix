@@ -3,16 +3,15 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2024-12-16 10:49+0100\n"
-"PO-Revision-Date: 2022-09-01 11:37+0050\n"
+"PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: Sambado Paolo CBC Spagna <>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -21,30 +20,28 @@ msgstr ""
 
 #: contrib/tutorial/apps.py:9
 msgid "Django Webix Tutorial"
-msgstr ""
+msgstr "Tutorial Django Webix"
 
 #: contrib/tutorial/models.py:11 contrib/tutorial/models.py:23
 #: contrib/tutorial/views.py:45
 msgid "Name"
-msgstr ""
+msgstr "Nombre"
 
 #: contrib/tutorial/models.py:14
 msgid "Tutorial area"
-msgstr ""
+msgstr "Área de tutorial"
 
 #: contrib/tutorial/models.py:15
 msgid "Tutorial areas"
-msgstr ""
+msgstr "Áreas de tutorial"
 
 #: contrib/tutorial/models.py:24 contrib/tutorial/views.py:56
-#, fuzzy
-#| msgid "Descrizione"
 msgid "Description"
 msgstr "Descripción"
 
 #: contrib/tutorial/models.py:27
 msgid "Tutorial type"
-msgstr ""
+msgstr "Tipo de tutorial"
 
 #: contrib/tutorial/models.py:27
 msgid "PDF"
@@ -56,21 +53,17 @@ msgstr "Vídeo"
 
 #: contrib/tutorial/models.py:30
 msgid "Type of opening file"
-msgstr ""
+msgstr "Tipo de apertura del archivo"
 
 #: contrib/tutorial/models.py:32
-#, fuzzy
-#| msgid "Modale con iframe"
 msgid "Modal with iframe"
-msgstr "Modo con marco"
+msgstr "Modal con iframe"
 
 #: contrib/tutorial/models.py:32
 msgid "Same window"
-msgstr ""
+msgstr "Misma ventana"
 
 #: contrib/tutorial/models.py:32
-#, fuzzy
-#| msgid "Nuovo tab"
 msgid "New tab"
 msgstr "Nueva pestaña"
 
@@ -79,40 +72,32 @@ msgid "Area"
 msgstr "Área"
 
 #: contrib/tutorial/models.py:37
-#, fuzzy
-#| msgid "Visibile dal"
 msgid "Visible from"
 msgstr "Visible desde"
 
 #: contrib/tutorial/models.py:38
-#, fuzzy
-#| msgid "Visibile dal"
 msgid "Visible to"
-msgstr "Visible desde"
+msgstr "Visible hasta"
 
 #: contrib/tutorial/models.py:41
 msgid "Tutorial item"
-msgstr ""
+msgstr "Elemento del tutorial"
 
 #: contrib/tutorial/models.py:42
 msgid "Tutorial items"
-msgstr ""
+msgstr "Elementos del tutorial"
 
 #: contrib/tutorial/templates/django_webix/tutorial/list.js:25
-#, fuzzy
-#| msgid "Area tutorial"
 msgid "Video tutorial"
-msgstr "Área tutorial"
+msgstr "Tutorial en vídeo"
 
 #: contrib/tutorial/templates/django_webix/tutorial/list.js:53
-#, fuzzy
-#| msgid "Area tutorial"
 msgid "PDF tutorial"
-msgstr "Área tutorial"
+msgstr "Tutorial en PDF"
 
 #: contrib/tutorial/views.py:14
 msgid "Video instructions and manuals"
-msgstr ""
+msgstr "Instrucciones en vídeo y manuales"
 
 #~ msgid "Nome"
 #~ msgstr "Nombre"

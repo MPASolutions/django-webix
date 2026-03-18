@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-02 15:36+0100\n"
+"POT-Creation-Date: 2026-03-18 15:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -26,136 +26,156 @@ msgstr ""
 msgid "This choice has already been filled in."
 msgstr ""
 
-#: contrib/extra_fields/models.py:33
+#: contrib/extra_fields/models.py:35
 msgid "Model"
 msgstr ""
 
-#: contrib/extra_fields/models.py:38
+#: contrib/extra_fields/models.py:40
 #: templates/django_webix/include/list_failure_related_objects.js:24
 msgid "Description"
 msgstr ""
 
-#: contrib/extra_fields/models.py:40
+#: contrib/extra_fields/models.py:42
 msgid "Field name"
 msgstr ""
 
-#: contrib/extra_fields/models.py:45
+#: contrib/extra_fields/models.py:47
 msgid ""
 "Field name must not contain spaces and special characters, and must begin "
 "with a letter"
 msgstr ""
 
-#: contrib/extra_fields/models.py:50
+#: contrib/extra_fields/models.py:52
 msgid "Field type"
 msgstr ""
 
-#: contrib/extra_fields/models.py:68
+#: contrib/extra_fields/models.py:70
 msgid "Model for FK"
 msgstr ""
 
-#: contrib/extra_fields/models.py:74 contrib/extra_fields/models.py:119
+#: contrib/extra_fields/models.py:76 contrib/extra_fields/models.py:127
 msgid "Locked"
 msgstr ""
 
-#: contrib/extra_fields/models.py:77 contrib/extra_fields/models.py:95
-#: contrib/extra_fields/models.py:111
+#: contrib/extra_fields/models.py:79 contrib/extra_fields/models.py:103
+#: contrib/extra_fields/models.py:119
 msgid "Model field"
 msgstr ""
 
-#: contrib/extra_fields/models.py:78
+#: contrib/extra_fields/models.py:80
 msgid "Model fields"
 msgstr ""
 
-#: contrib/extra_fields/models.py:97
+#: contrib/extra_fields/models.py:105
 msgid "Key"
 msgstr ""
 
-#: contrib/extra_fields/models.py:98 contrib/extra_fields/models.py:117
+#: contrib/extra_fields/models.py:106 contrib/extra_fields/models.py:125
 msgid "Value"
 msgstr ""
 
-#: contrib/extra_fields/models.py:101
+#: contrib/extra_fields/models.py:109
 msgid "Model field choice"
 msgstr ""
 
-#: contrib/extra_fields/models.py:102
+#: contrib/extra_fields/models.py:110
 msgid "Model fields choices"
 msgstr ""
 
-#: contrib/extra_fields/models.py:113
+#: contrib/extra_fields/models.py:121
 msgid "Content type"
 msgstr ""
 
-#: contrib/extra_fields/models.py:114
+#: contrib/extra_fields/models.py:122
 msgid "Object ID"
 msgstr ""
 
-#: contrib/extra_fields/models.py:122
+#: contrib/extra_fields/models.py:130
 msgid "Model field value"
 msgstr ""
 
-#: contrib/extra_fields/models.py:123
+#: contrib/extra_fields/models.py:131
 msgid "Model fields values"
 msgstr ""
 
-#: forms/forms.py:458
+#: forms/forms.py:209
+msgid "This field is required."
+msgstr ""
+
+#: forms/forms.py:558 templates/django_webix/include/utils/templates.js:33
+#: templates/django_webix/include/utils/templates.js:40
+#: views/generic/list.py:548
+msgid "Yes"
+msgstr ""
+
+#: forms/forms.py:559 templates/django_webix/include/utils/templates.js:35
+#: templates/django_webix/include/utils/templates.js:42
+#: views/generic/list.py:549
+msgid "No"
+msgstr ""
+
+#: forms/forms.py:562
+msgid "Unknown"
+msgstr ""
+
+#: forms/forms.py:622
 msgid "Upload new image"
 msgstr ""
 
-#: forms/forms.py:458
+#: forms/forms.py:622
 msgid "Change image"
 msgstr ""
 
-#: forms/forms.py:569 forms/forms.py:726
+#: forms/forms.py:733 forms/forms.py:890
 msgid "Deleted"
 msgstr ""
 
-#: forms/forms.py:603
+#: forms/forms.py:767
 msgid "Upload file"
 msgstr ""
 
-#: forms/forms.py:603
+#: forms/forms.py:767
 msgid "Change file"
 msgstr ""
 
-#: forms/forms.py:639
+#: forms/forms.py:803
 msgid "Upload folder"
 msgstr ""
 
-#: forms/forms.py:639
+#: forms/forms.py:803
 msgid "Change folder"
 msgstr ""
 
-#: forms/forms.py:641
+#: forms/forms.py:805
 msgid "Upload files"
 msgstr ""
 
-#: forms/forms.py:641
+#: forms/forms.py:805
 msgid "Change files"
 msgstr ""
 
-#: forms/forms.py:754
+#: forms/forms.py:918
 msgid "MultipleChoiceField is available only with PRO webix license"
 msgstr ""
 
-#: forms/forms.py:794 forms/forms.py:827 forms/forms.py:898 forms/forms.py:963
-#: forms/forms.py:1055
+#: forms/forms.py:958 forms/forms.py:991 forms/forms.py:1062
+#: forms/forms.py:1127 forms/forms.py:1219
 msgid "Write and select"
 msgstr ""
 
-#: forms/forms.py:939 forms/forms.py:987
+#: forms/forms.py:1103 forms/forms.py:1151
 msgid "Click and select"
 msgstr ""
 
-#: forms/forms.py:1106
+#: forms/forms.py:1270
 msgid "Initial value {} for geo field {} is not supported"
 msgstr ""
 
-#: forms/forms.py:1145
+#: forms/forms.py:1309
 msgid "Edit"
 msgstr ""
 
-#: forms/forms.py:1305
+#: forms/forms.py:1469
 msgid "Type of field {} not supported"
 msgstr ""
 
@@ -205,7 +225,7 @@ msgstr ""
 #: templates/django_webix/generic/list.js:244
 #: templates/django_webix/include/toolbar_navigation.js:49
 #: templates/django_webix/include/toolbar_navigation.js:106
-#: views/generic/list.py:923
+#: views/generic/list.py:926
 msgid "Go to map"
 msgstr ""
 
@@ -232,8 +252,8 @@ msgid "You do not have permission to edit this item"
 msgstr ""
 
 #: templates/django_webix/generic/list.js:492
-#: templates/django_webix/include/utils.js:413
-#: templates/django_webix/include/utils.js:473
+#: templates/django_webix/include/utils/ajax.js:69
+#: templates/django_webix/include/utils/ajax.js:129
 msgid "Server error"
 msgstr ""
 
@@ -243,7 +263,7 @@ msgstr ""
 
 #: templates/django_webix/generic/list.js:548
 #: templates/django_webix/include/form_warnings.js:52
-#: views/generic/decorators.py:33 views/generic/list.py:130
+#: views/generic/decorators.py:35 views/generic/list.py:131
 msgid "Undo"
 msgstr ""
 
@@ -255,7 +275,7 @@ msgstr ""
 #: templates/django_webix/include/actions_list.js:74
 #: templates/django_webix/include/form_errors_popup.js:16
 #: templates/django_webix/include/form_warnings.js:23
-#: templates/django_webix/include/utils.js:329
+#: templates/django_webix/include/utils/modal.js:26
 msgid "Close"
 msgstr ""
 
@@ -374,12 +394,12 @@ msgid "Cancel selection"
 msgstr ""
 
 #: templates/django_webix/include/list_pager.js:89
-#: views/generic/decorators.py:31 views/generic/list.py:128
+#: views/generic/decorators.py:33 views/generic/list.py:129
 msgid "Go"
 msgstr ""
 
 #: templates/django_webix/include/toolbar_form.js:18
-#: views/generic/actions.py:55
+#: views/generic/actions.py:56
 msgid "Delete"
 msgstr ""
 
@@ -401,7 +421,7 @@ msgstr ""
 
 #: templates/django_webix/include/toolbar_list.js:43
 #: templates/django_webix/include/toolbar_list.js:52
-#: templates/django_webix/include/utils.js:641
+#: templates/django_webix/include/utils/webix_extensions.js:30
 msgid "All"
 msgstr ""
 
@@ -432,53 +452,43 @@ msgstr ""
 msgid "Reload"
 msgstr ""
 
-#: templates/django_webix/include/utils.js:250
-#: templates/django_webix/include/utils.js:257 views/generic/list.py:545
-msgid "Yes"
-msgstr ""
-
-#: templates/django_webix/include/utils.js:252
-#: templates/django_webix/include/utils.js:259 views/generic/list.py:546
-msgid "No"
-msgstr ""
-
-#: templates/django_webix/include/utils.js:281
-msgid "Default"
-msgstr ""
-
-#: templates/django_webix/include/utils.js:288
-msgid "Show on map"
-msgstr ""
-
-#: templates/django_webix/include/utils.js:294
-msgid "Duplicate element"
-msgstr ""
-
-#: templates/django_webix/include/utils.js:298
-msgid "Remove element"
-msgstr ""
-
-#: templates/django_webix/include/utils.js:302
-msgid "Detail"
-msgstr ""
-
-#: templates/django_webix/include/utils.js:326
-msgid "Image"
-msgstr ""
-
-#: templates/django_webix/include/utils.js:471
+#: templates/django_webix/include/utils/ajax.js:127
 msgid "Permission denied"
 msgstr ""
 
-#: templates/django_webix/include/utils.js:675
+#: templates/django_webix/include/utils/modal.js:23
+msgid "Image"
+msgstr ""
+
+#: templates/django_webix/include/utils/templates.js:64
+msgid "Default"
+msgstr ""
+
+#: templates/django_webix/include/utils/templates.js:71
+msgid "Show on map"
+msgstr ""
+
+#: templates/django_webix/include/utils/templates.js:77
+msgid "Duplicate element"
+msgstr ""
+
+#: templates/django_webix/include/utils/templates.js:81
+msgid "Remove element"
+msgstr ""
+
+#: templates/django_webix/include/utils/templates.js:85
+msgid "Detail"
+msgstr ""
+
+#: templates/django_webix/include/utils/webix_extensions.js:64
 msgid "Click and change"
 msgstr ""
 
-#: templates/django_webix/include/utils.js:677
+#: templates/django_webix/include/utils/webix_extensions.js:66
 msgid "Locked data"
 msgstr ""
 
-#: templates/django_webix/include/utils.js:719
+#: templates/django_webix/include/utils/webix_extensions.js:108
 msgid "Editable column"
 msgstr ""
 
@@ -506,12 +516,12 @@ msgstr ""
 msgid "You can use for example"
 msgstr ""
 
-#: views/generic/actions.py:83
+#: views/generic/actions.py:84
 #, python-brace-format
 msgid "{count_delete_instances} elements have been deleted"
 msgstr ""
 
-#: views/generic/actions.py:95
+#: views/generic/actions.py:96
 msgid "Download all attachments"
 msgstr ""
 
@@ -523,19 +533,19 @@ msgstr ""
 msgid "Webgis"
 msgstr ""
 
-#: views/generic/base.py:189
+#: views/generic/base.py:196
 msgid "You haven't add permission"
 msgstr ""
 
-#: views/generic/base.py:199
+#: views/generic/base.py:206
 msgid "You haven't change permission"
 msgstr ""
 
-#: views/generic/base.py:204
+#: views/generic/base.py:213
 msgid "You haven't delete permission"
 msgstr ""
 
-#: views/generic/base.py:209
+#: views/generic/base.py:220
 msgid "You haven't view permission"
 msgstr ""
 
@@ -545,99 +555,99 @@ msgid ""
 "'tabs' (standard by default)."
 msgstr ""
 
-#: views/generic/create_update.py:462 views/generic/create_update.py:563
-#: views/generic/delete.py:53 views/generic/detail.py:18
-#: views/generic/list.py:1225
+#: views/generic/create_update.py:466 views/generic/create_update.py:567
+#: views/generic/delete.py:54 views/generic/detail.py:20
+#: views/generic/list.py:1228
 msgid "View permission is not allowed"
 msgstr ""
 
-#: views/generic/create_update.py:465
+#: views/generic/create_update.py:469
 msgid "Add permission is not allowed"
 msgstr ""
 
-#: views/generic/create_update.py:566
+#: views/generic/create_update.py:570
 msgid "Change permission is not allowed"
 msgstr ""
 
-#: views/generic/create_update.py:625
+#: views/generic/create_update.py:629
 #, python-format
 msgid "Changed %s."
 msgstr ""
 
-#: views/generic/create_update.py:625
+#: views/generic/create_update.py:629
 msgid "and"
 msgstr ""
 
-#: views/generic/decorators.py:29 views/generic/list.py:126
+#: views/generic/decorators.py:31 views/generic/list.py:127
 msgid "Fill in the form"
 msgstr ""
 
-#: views/generic/decorators.py:30 views/generic/list.py:127
+#: views/generic/decorators.py:32 views/generic/list.py:128
 msgid "Are you sure you want to proceed with this action?"
 msgstr ""
 
-#: views/generic/decorators.py:32 views/generic/list.py:129
+#: views/generic/decorators.py:34 views/generic/list.py:130
 msgid "Proceed"
 msgstr ""
 
-#: views/generic/decorators.py:108
+#: views/generic/decorators.py:110
 msgid "You can perform this action on a maximum of {} raws"
 msgstr ""
 
-#: views/generic/decorators.py:185
+#: views/generic/decorators.py:187
 msgid "Action success: {} data:{}"
 msgstr ""
 
-#: views/generic/decorators.py:214
+#: views/generic/decorators.py:216
 msgid "Action success: {}"
 msgstr ""
 
-#: views/generic/delete.py:56
+#: views/generic/delete.py:57
 msgid "Delete permission is not allowed"
 msgstr ""
 
-#: views/generic/delete.py:93
+#: views/generic/delete.py:94
 msgid ""
 "No URL to redirect to.  Either provide a url or define a get_absolute_url "
 "method on the Model."
 msgstr ""
 
-#: views/generic/delete.py:105
+#: views/generic/delete.py:106
 msgid ""
 "No URL to failure redirect to.  Either provide a url or define a "
 "get_absolute_url method on the Model."
 msgstr ""
 
-#: views/generic/list.py:721
+#: views/generic/list.py:724
 msgid "Paginate count is not integer"
 msgstr ""
 
-#: views/generic/list.py:743
+#: views/generic/list.py:746
 msgid "Paginate start is not integer"
 msgstr ""
 
-#: views/generic/list.py:924
+#: views/generic/list.py:927
 msgid "Filter in map"
 msgstr ""
 
-#: views/generic/list.py:1154
+#: views/generic/list.py:1157
 msgid ""
 "Json response is available only if get_queryset() return a queryset and not "
 "a list"
 msgstr ""
 
-#: views/generic/list.py:1189
+#: views/generic/list.py:1192
 msgid "This action is not registered"
 msgstr ""
 
-#: views/generic/list.py:1195
+#: views/generic/list.py:1198
 msgid "Permission denied: {}"
 msgstr ""
 
-#: views/generic/list.py:1197
+#: views/generic/list.py:1200
 msgid "This permission is not registered on this class"
 msgstr ""
 
-#: views/generic/list.py:1306
+#: views/generic/list.py:1309
 msgid "Generic TemplateListView needs to define data for datatable"
 msgstr ""

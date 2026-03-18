@@ -3,16 +3,15 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-02-21 17:48+0100\n"
-"PO-Revision-Date: 2024-01-08 15:05+0100\n"
-"Last-Translator:   <>\n"
+"POT-Creation-Date: 2026-03-18 15:50+0100\n"
+"PO-Revision-Date: 2026-03-18 16:00+0100\n"
+"Last-Translator: <>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -91,6 +90,6 @@ msgstr "Letztes Ausführungs-Datum"
 msgid "Last ex. state"
 msgstr "Letzter Ausführungs-Status"
 
-#: contrib/commands_manager/views_js.py:66
+#: contrib/commands_manager/views_js.py:67
 msgid "Invalid command name"
 msgstr " Ungültiger Befehlsname"

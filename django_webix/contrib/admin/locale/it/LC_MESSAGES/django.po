@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-04 11:40+0100\n"
-"PO-Revision-Date: 2025-04-24 14:30+0200\n"
+"POT-Creation-Date: 2026-03-18 15:50+0100\n"
+"PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: Stefano Menegon <dallago@mpasol.it>\n"
 "Language-Team: \n"
 "Language: it\n"
@@ -23,113 +23,109 @@ msgstr ""
 msgid "Administration"
 msgstr "Amministrazione"
 
-#: contrib/admin/django_admin_utils.py:57 contrib/admin/forms.py:175
+#: contrib/admin/django_admin_utils.py:59 contrib/admin/forms.py:180
 msgid "Groups"
 msgstr "Gruppi"
 
-#: contrib/admin/dwadmin.py:77 contrib/admin/dwadmin.py:291
+#: contrib/admin/dwadmin.py:78 contrib/admin/dwadmin.py:293
 #: contrib/admin/templates/django_webix/admin/include/menu.js:38
 msgid "User"
 msgstr "Utente"
 
-#: contrib/admin/dwadmin.py:90
+#: contrib/admin/dwadmin.py:91
 msgid "Email"
 msgstr "Email"
 
-#: contrib/admin/dwadmin.py:103
+#: contrib/admin/dwadmin.py:104
 msgid "Name"
 msgstr "Nome"
 
-#: contrib/admin/dwadmin.py:116
+#: contrib/admin/dwadmin.py:117
 msgid "Surname"
 msgstr "Cognome"
 
-#: contrib/admin/dwadmin.py:131
+#: contrib/admin/dwadmin.py:132
 msgid "Staff"
 msgstr "Staff"
 
-#: contrib/admin/dwadmin.py:146
+#: contrib/admin/dwadmin.py:147
 msgid "Superuser"
 msgstr "Superuser"
 
-#: contrib/admin/dwadmin.py:161
+#: contrib/admin/dwadmin.py:162
 msgid "Active"
 msgstr "Attivo"
 
-#: contrib/admin/dwadmin.py:174
+#: contrib/admin/dwadmin.py:175
 msgid "Group"
 msgstr "Gruppo"
 
-#: contrib/admin/dwadmin.py:305
+#: contrib/admin/dwadmin.py:307
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
-#: contrib/admin/dwadmin.py:319
+#: contrib/admin/dwadmin.py:321
 msgid "Object ID"
-msgstr ""
+msgstr "ID oggetto"
 
-#: contrib/admin/dwadmin.py:332
+#: contrib/admin/dwadmin.py:334
 msgid "Data type"
-msgstr ""
+msgstr "Tipo di dato"
 
-#: contrib/admin/dwadmin.py:347
+#: contrib/admin/dwadmin.py:349
 msgid "Object"
-msgstr ""
+msgstr "Oggetto"
 
-#: contrib/admin/dwadmin.py:364
+#: contrib/admin/dwadmin.py:366
 msgid "Action"
 msgstr "Azione"
 
-#: contrib/admin/dwadmin.py:377
+#: contrib/admin/dwadmin.py:379
 msgid "Informations"
 msgstr "Informazioni personali"
 
-#: contrib/admin/forms.py:24 contrib/admin/forms.py:142
-#: contrib/admin/forms.py:151
+#: contrib/admin/forms.py:25 contrib/admin/forms.py:147
+#: contrib/admin/forms.py:156
 msgid "Available permissions"
 msgstr "Permessi disponibili"
 
-#: contrib/admin/forms.py:25 contrib/admin/forms.py:143
-#: contrib/admin/forms.py:152
+#: contrib/admin/forms.py:26 contrib/admin/forms.py:148
+#: contrib/admin/forms.py:157
 msgid "Selected"
 msgstr "Elementi selezionati"
 
-#: contrib/admin/forms.py:56 contrib/admin/forms.py:254
-msgid "The two password fields didn’t match."
-msgstr "Le due password non coincidono"
+#: contrib/admin/forms.py:59
+msgid "The two password fields didn't match."
+msgstr "Le due password non coincidono."
 
-#: contrib/admin/forms.py:59 contrib/admin/forms.py:258
+#: contrib/admin/forms.py:62
 #: contrib/admin/templates/django_webix/admin/login.html:46
 msgid "Password"
 msgstr "Password"
 
-#: contrib/admin/forms.py:65
+#: contrib/admin/forms.py:68
 msgid "Password confirmation"
 msgstr "Conferma password"
 
-#: contrib/admin/forms.py:68 contrib/admin/forms.py:267
+#: contrib/admin/forms.py:71
 msgid "Enter the same password as before, for verification."
 msgstr "Inserisci nuovamente la password"
 
-#: contrib/admin/forms.py:172
+#: contrib/admin/forms.py:177
 msgid "Private data"
 msgstr "Dati privati"
 
-#: contrib/admin/forms.py:173
+#: contrib/admin/forms.py:178
 msgid "Personal informations"
 msgstr "Informazioni personali"
 
-#: contrib/admin/forms.py:174
+#: contrib/admin/forms.py:179
 msgid "Permissions"
 msgstr "Permessi"
 
-#: contrib/admin/forms.py:196
+#: contrib/admin/forms.py:201
 msgid "Change password"
 msgstr "Cambia password"
-
-#: contrib/admin/forms.py:264
-msgid "Password (again)"
-msgstr "Password (conferma)"
 
 #: contrib/admin/models.py:15 contrib/admin/models.py:69
 msgid "Node name"
@@ -188,37 +184,36 @@ msgstr "Menu"
 msgid "Webix Admin Menu Languages"
 msgstr "Menu"
 
-#: contrib/admin/options.py:358
+#: contrib/admin/options.py:64
 msgid "Yes"
 msgstr "Sì"
 
-#: contrib/admin/options.py:358
+#: contrib/admin/options.py:64
 msgid "No"
 msgstr "No"
 
-#: contrib/admin/sites.py:35
+#: contrib/admin/sites.py:41
 msgid "Django webix site admin"
 msgstr "Area amministrazione"
 
-#: contrib/admin/sites.py:41
+#: contrib/admin/sites.py:47
 msgid "Django webix administration"
 msgstr "Amministrazione"
 
-#: contrib/admin/sites.py:47
+#: contrib/admin/sites.py:53
 msgid "Site administration"
 msgstr "Amministrazione sito"
 
-#: contrib/admin/sites.py:698
+#: contrib/admin/sites.py:710
 #, python-format
 msgid ""
-"Please enter the correct %(username)s and password for a staff account. Note "
-"that both fields may be case-sensitive."
+"Please enter the correct %(username)s and password for a staff account. Note"
+" that both fields may be case-sensitive."
 msgstr ""
-"Per favore inserisci il corretto %(username)s e password di un account "
-"staff.\n"
+"Per favore inserisci il corretto %(username)s e password di un account staff.\n"
 "Attenzione alle lettere maiuscole e minuscole."
 
-#: contrib/admin/sites.py:715
+#: contrib/admin/sites.py:727
 msgid "Log in"
 msgstr "Entra"
 
@@ -298,8 +293,8 @@ msgstr "Reset password inviato"
 #: contrib/admin/templates/django_webix/admin/account/password_reset_done.js:33
 msgid ""
 "We have sent instructions for setting the password to the email address you "
-"provided. You should receive them shortly as long as the address you entered "
-"is valid."
+"provided. You should receive them shortly as long as the address you entered"
+" is valid."
 msgstr ""
 "Abbiamo inviato le istruzioni per impostare la password all'indirizzo email "
 "che hai fornito. Dovresti riceverle a breve, purché l'indirizzo che hai "
@@ -410,7 +405,10 @@ msgstr "Nome utente"
 msgid "Password recovery"
 msgstr "Recupera password"
 
-#: contrib/admin/views.py:32
+#: contrib/admin/views.py:36
 #, python-format
 msgid "No %(verbose_name)s found matching the query"
 msgstr "Nessun elemento %(verbose_name)s trovato"
+
+#~ msgid "Password (again)"
+#~ msgstr "Password (conferma)"
