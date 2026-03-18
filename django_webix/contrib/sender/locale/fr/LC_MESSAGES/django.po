@@ -692,7 +692,7 @@ msgstr "Vous devez remplir tous les champs requis"
 
 #: contrib/sender/templates/django_webix/sender/sender.js:205
 msgid "Valid recipients: "
-msgstr "Destinataires valides :"
+msgstr "Destinataires valides : "
 
 #: contrib/sender/templates/django_webix/sender/sender.js:206
 msgid "Invalids recipients: "

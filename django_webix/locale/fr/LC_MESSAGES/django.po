@@ -365,12 +365,12 @@ msgstr "Champ de type nombre entier"
 #: templates/django_webix/include/form_validation.js:76
 #: templates/django_webix/include/form_validation.js:117
 msgid "Value less than "
-msgstr "Valeur inférieure à"
+msgstr "Valeur inférieure à "
 
 #: templates/django_webix/include/form_validation.js:80
 #: templates/django_webix/include/form_validation.js:121
 msgid "Value greater than "
-msgstr "Valeur supérieure à"
+msgstr "Valeur supérieure à "
 
 #: templates/django_webix/include/form_validation.js:113
 msgid "Not decimal field"
@@ -378,11 +378,11 @@ msgstr "Champ de type nombre entier"
 
 #: templates/django_webix/include/form_validation.js:142
 msgid "String shorter than "
-msgstr "Texte plus court que"
+msgstr "Texte plus court que "
 
 #: templates/django_webix/include/form_validation.js:146
 msgid "String longer than "
-msgstr "Texte plus longue que"
+msgstr "Texte plus longue que "
 
 #: templates/django_webix/include/form_warnings.js:20
 msgid "Oops! Some warnings here..."
@@ -575,8 +575,8 @@ msgid ""
 "Template style is improperly configured only options are 'standard' or "
 "'tabs' (standard by default)."
 msgstr ""
-"Le style du modèle n'est pas configuré correctement. Les seules options sont "
-"'standard' ou 'tabs' (standard par défaut)."
+"Le style du modèle n'est pas configuré correctement. Les seules options sont"
+" 'standard' ou 'tabs' (standard par défaut)."
 
 #: views/generic/create_update.py:466 views/generic/create_update.py:567
 #: views/generic/delete.py:54 views/generic/detail.py:20
@@ -634,16 +634,16 @@ msgid ""
 "No URL to redirect to.  Either provide a url or define a get_absolute_url "
 "method on the Model."
 msgstr ""
-"Pas de URL sur laquelle se rediriger. Fournir une URL ou définir une méthode "
-"get_absolute_url sur le modèle"
+"Pas de URL sur laquelle se rediriger. Fournir une URL ou définir une méthode"
+" get_absolute_url sur le modèle"
 
 #: views/generic/delete.py:106
 msgid ""
 "No URL to failure redirect to.  Either provide a url or define a "
 "get_absolute_url method on the Model."
 msgstr ""
-"En cas d'échec de redirection, adresse URL inexistante. Soit vous fournissez "
-"une adresse URL, soit vous définissez  une méthode get_absolute_url sur le "
+"En cas d'échec de redirection, adresse URL inexistante. Soit vous fournissez"
+" une adresse URL, soit vous définissez  une méthode get_absolute_url sur le "
 "Model"
 
 #: views/generic/list.py:724

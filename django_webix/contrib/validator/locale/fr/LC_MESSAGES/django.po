@@ -85,8 +85,8 @@ msgid ""
 "Text file not recognizable as delimiter-separated values with separator ' {}"
 " ' (Exception:{})"
 msgstr ""
-"Fichier de texte non reconnu en tant que texte délimité par le séparateur "
-"'{}'"
+"Fichier texte non reconnaissable comme valeurs séparées par le délimiteur "
+"'{}' (Exception:{})"
 
 #: contrib/validator/utils.py:53
 msgid "Could not find file '{}' (or read from buffer)"
