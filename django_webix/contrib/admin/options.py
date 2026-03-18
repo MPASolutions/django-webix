@@ -2,13 +2,17 @@ import copy
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
+from django import forms
+
+if TYPE_CHECKING:
+    from django_webix.contrib.admin.sites import AdminWebixSite
 from django.apps import apps
 from django.conf import settings
 from django.core.exceptions import FieldDoesNotExist
 from django.db import models
-from django.db.models import Case, When
-from django.http import Http404, HttpResponseRedirect
-from django.urls import path
+from django.db.models import Case, Field, QuerySet, When
+from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect
+from django.urls import URLPattern, path
 from django.utils.decorators import method_decorator
 from django.utils.html import escapejs
 from django.utils.text import capfirst
@@ -16,13 +20,6 @@ from django.utils.translation import gettext as _
 from django_webix.utils.decorators import script_login_required
 from django_webix.utils.layers import get_layers
 from django_webix.views.generic.base import WebixPermissionsBaseMixin
-
-if TYPE_CHECKING:
-    from django import forms
-    from django.db.models import Field, QuerySet
-    from django.http import HttpRequest, HttpResponse
-    from django.urls import URLPattern
-    from django_webix.contrib.admin.sites import AdminWebixSite
 
 
 class FieldDisplayConfig:
@@ -260,7 +257,7 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
     # permission custom
     only_superuser = False  #: Restrict access to superusers only.
 
-    def __init__(self, model: type[models.Model], admin_site: AdminWebixSite):
+    def __init__(self, model: type[models.Model], admin_site: "AdminWebixSite"):
         """
         Initializes the `ModelWebixAdmin` class.
 

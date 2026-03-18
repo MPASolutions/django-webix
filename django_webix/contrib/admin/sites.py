@@ -6,7 +6,6 @@ from weakref import WeakSet
 
 from django.apps import apps
 from django.contrib.auth import REDIRECT_FIELD_NAME, get_user_model
-from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ImproperlyConfigured
 from django.db.models import Q, QuerySet
 from django.db.models.base import ModelBase
@@ -23,6 +22,7 @@ from django.views.decorators.csrf import csrf_protect
 from django_webix.contrib.admin import ModelWebixAdmin
 
 if TYPE_CHECKING:
+    from django.contrib.auth.models import AbstractUser
     from django.contrib.contenttypes.models import ContentType
 
 all_sites: "WeakSet[AdminWebixSite]" = WeakSet()
@@ -301,7 +301,7 @@ class AdminWebixSite:
 
         return app_list
 
-    def available_menu_items(self, user: AbstractUser) -> list[int]:
+    def available_menu_items(self, user: "AbstractUser") -> list[int]:
         queryset = self.model_admin_menu().objects.all()
         if user.is_superuser:
             out = queryset.values_list("pk", flat=True)
@@ -713,7 +713,7 @@ class AdminWebixSite:
             }
             required_css_class = "required"
 
-            def confirm_login_allowed(self, user: AbstractUser):
+            def confirm_login_allowed(self, user: "AbstractUser"):
                 super().confirm_login_allowed(user)
                 # if not user.is_staff:
                 #    raise forms.ValidationError(

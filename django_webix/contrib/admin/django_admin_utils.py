@@ -1,5 +1,3 @@
-from typing import TYPE_CHECKING
-
 from django.contrib import admin
 from django.contrib.contenttypes.models import ContentType
 from django.http import HttpRequest
@@ -7,9 +5,7 @@ from django.utils.html import format_html_join
 from django.utils.translation import gettext as _
 from django_webix.contrib.admin.forms import WebixAdminMenuForm
 from django_webix.contrib.admin.models import WebixAdminMenu, WebixAdminMenuLanguage
-
-if TYPE_CHECKING:
-    from django_webix.contrib.admin.sites import AdminWebixSite
+from django_webix.contrib.admin.sites import AdminWebixSite
 
 
 def menu_dwadmin_register(site: AdminWebixSite):

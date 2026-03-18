@@ -1,15 +1,11 @@
-from typing import TYPE_CHECKING
+from collections.abc import Generator
 
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import PasswordResetForm, SetPasswordForm, _unicode_ci_compare
+from django.contrib.auth.models import AbstractBaseUser
 from django.utils.translation import gettext_lazy as _
 from django_webix.forms import WebixForm
-
-if TYPE_CHECKING:
-    from collections.abc import Generator
-
-    from django.contrib.auth.models import AbstractBaseUser
 
 UserModel = get_user_model()
 

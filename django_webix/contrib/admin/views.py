@@ -1,19 +1,14 @@
-from typing import TYPE_CHECKING
-
 from django.apps import apps
 from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
 from django.contrib.auth.views import PasswordChangeView, PasswordResetConfirmView
 from django.core.exceptions import ValidationError
-from django.http import Http404
+from django.db import models
+from django.db.models import QuerySet
+from django.http import Http404, HttpResponse
 from django.utils.translation import gettext as _
 from django_webix.contrib.admin.forms import UserForm
 from django_webix.views import WebixUpdateView
-
-if TYPE_CHECKING:
-    from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
-    from django.db import models
-    from django.db.models import QuerySet
-    from django.http import HttpResponse
 
 
 class UserUpdate(WebixUpdateView):

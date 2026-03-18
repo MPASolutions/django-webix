@@ -1,13 +1,9 @@
-from typing import TYPE_CHECKING
-
 from django.core.exceptions import PermissionDenied
 from django.db.models import Model, QuerySet
+from django.http import HttpResponse
 from django.utils.translation import gettext as _
 from django.views.generic import DetailView
 from django_webix.views.generic.base import WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin
-
-if TYPE_CHECKING:
-    from django.http import HttpResponse
 
 
 class WebixDetailView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, DetailView):

@@ -1,13 +1,8 @@
-from typing import TYPE_CHECKING
-
 from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse
+from django.http import HttpRequest, JsonResponse
 from django.utils.decorators import method_decorator
 from django_webix.contrib.extra_fields.models import ModelField
 from django_webix.views import WebixDetailView as DetailView
-
-if TYPE_CHECKING:
-    from django.http import HttpRequest
 
 
 @method_decorator(login_required, name="dispatch")

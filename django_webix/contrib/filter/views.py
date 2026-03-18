@@ -1,14 +1,12 @@
-from typing import TYPE_CHECKING
-
 from django.apps import apps
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import FieldDoesNotExist, FieldError
 from django.db import models
-from django.db.models import Case, CharField, F, Func, Value, When
+from django.db.models import Case, CharField, F, Func, QuerySet, Value, When
 from django.db.models.fields.reverse_related import ForeignObjectRel
-from django.http import JsonResponse
+from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.urls import reverse
 from django.utils.encoding import force_str
 from django.utils.html import escapejs
@@ -27,10 +25,6 @@ from django_webix.views import (
     WebixTemplateView as TemplateView,
     WebixUpdateView as UpdateView,
 )
-
-if TYPE_CHECKING:
-    from django.db.models import QuerySet
-    from django.http import HttpRequest, HttpResponse
 
 
 class DjangoWebixFilterView(TemplateView):

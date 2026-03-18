@@ -1,14 +1,15 @@
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
+from django.db import models
+
 if TYPE_CHECKING:
-    from django.db import models
     from django_webix.contrib.admin.sites import AdminWebixSite
 
 
 def register(
     *models: type[models.Model],
-    site: AdminWebixSite | None = None,
+    site: "AdminWebixSite | None" = None,
     prefix: str | None = None,
 ) -> Callable[[type], type]:
     """

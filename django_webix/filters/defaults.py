@@ -1,10 +1,6 @@
-from typing import TYPE_CHECKING
-
+from django.db.models import QuerySet
 from django_filtersmerger import RequestFilter
 from django_webix.utils.filters import decode_text_filters, from_dict_to_qset
-
-if TYPE_CHECKING:
-    from django.db.models import QuerySet
 
 
 class DjangoBaseLockedWebixFilter(RequestFilter):

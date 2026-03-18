@@ -1,16 +1,11 @@
-from typing import TYPE_CHECKING
-
 from django.apps import apps
 from django.conf import settings
 from django.db import models
-from django.db.models import JSONField
+from django.db.models import JSONField, Q, QuerySet
 from django.utils.translation import gettext_lazy as _
 from django_dal.models import DALModel
 from django_webix.contrib.filter.managers import WebixFilterManager
 from django_webix.utils.filters import from_dict_to_qset
-
-if TYPE_CHECKING:
-    from django.db.models import Q, QuerySet
 
 
 class WebixFilter(DALModel):
