@@ -1,12 +1,11 @@
 import copy
 import json
-from typing import TYPE_CHECKING
 
 from django.apps import apps
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 from django.db.models import Model, QuerySet
-from django.http import HttpRequest, HttpResponseRedirect, JsonResponse
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.utils.translation import gettext as _
 from django.views.generic import DeleteView
 from django_webix.views.generic.base import WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin
@@ -17,9 +16,6 @@ try:
     from django.utils.encoding import force_text as force_str
 except ImportError:
     from django.utils.encoding import force_str
-
-if TYPE_CHECKING:
-    from django.http import HttpResponse
 
 
 class WebixDeleteView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, DeleteView):

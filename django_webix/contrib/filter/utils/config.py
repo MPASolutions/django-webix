@@ -1,15 +1,11 @@
-from typing import TYPE_CHECKING
-
 from django.apps import apps
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
+from django.db.models import Field
 from django.db.models.fields.reverse_related import ForeignObjectRel
 from django_webix.contrib.filter.utils.operators import counter_operator, matches, operators_override
-
-if TYPE_CHECKING:
-    from django.db.models import Field
 
 
 def _get_config_new(model_class: type[models.Model]) -> dict:

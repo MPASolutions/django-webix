@@ -1,5 +1,3 @@
-from typing import TYPE_CHECKING
-
 from django.apps import apps
 from django.conf import settings
 from django.contrib.admin.models import LogEntry
@@ -7,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.db.models import F, Model, QuerySet
 from django.http import HttpRequest
-from django.urls import path
+from django.urls import URLPattern, path
 from django.utils.html import escapejs
 from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
@@ -20,9 +18,6 @@ from django_webix.contrib.admin.forms import (
 )
 from django_webix.views import WebixUpdateView
 from django_webix.views.generic.actions import multiple_delete_action
-
-if TYPE_CHECKING:
-    from django.urls import URLPattern
 
 
 class UserAdmin(admin.ModelWebixAdmin):

@@ -1,14 +1,10 @@
 import json
-from typing import TYPE_CHECKING
 
-from django.db.models import Q
+from django.db.models import Q, QuerySet
 from django_filtersmerger import RequestFilter
 from django_webix.contrib.filter.models import WebixFilter
 from django_webix.contrib.filter.utils.json_converter import get_JSON_for_DB
 from django_webix.utils.filters import from_dict_to_qset
-
-if TYPE_CHECKING:
-    from django.db.models import QuerySet
 
 
 class DjangoAdvancedOTFWebixFilter(RequestFilter):

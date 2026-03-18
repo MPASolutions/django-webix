@@ -1,15 +1,10 @@
 import datetime
-from typing import TYPE_CHECKING
 
-from django.db.models import F, Q
+from django.db.models import F, Q, QuerySet
 from django.utils.html import escapejs
 from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
 from django_webix.contrib.tutorial.models import TutorialItem
-
-if TYPE_CHECKING:
-    from django.db.models import QuerySet
-
 from django_webix.views import WebixListView as ListView
 
 

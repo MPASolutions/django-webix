@@ -1,7 +1,11 @@
+from typing import TYPE_CHECKING
+
 from django.conf import settings
-from django.contrib.auth.models import AbstractBaseUser
 from django.db.models import Model
 from django.http import HttpRequest
+
+if TYPE_CHECKING:
+    from django.contrib.auth.models import AbstractBaseUser
 from django.urls import resolve, reverse
 from django.urls.exceptions import NoReverseMatch
 from django.utils.translation import gettext as _
@@ -88,22 +92,22 @@ class WebixPermissionsBaseMixin:
                 return model_related_objects(request=request, obj=obj)
         return []
 
-    def has_add_django_user_permission(self, user: AbstractBaseUser) -> bool:
+    def has_add_django_user_permission(self, user: "AbstractBaseUser") -> bool:
         if self.model is not None:
             return user.has_perm("{}.add_{}".format(self.model._meta.app_label, self.model._meta.model_name))
         return False
 
-    def has_change_django_user_permission(self, user: AbstractBaseUser) -> bool:
+    def has_change_django_user_permission(self, user: "AbstractBaseUser") -> bool:
         if self.model is not None:
             return user.has_perm("{}.change_{}".format(self.model._meta.app_label, self.model._meta.model_name))
         return False
 
-    def has_delete_django_user_permission(self, user: AbstractBaseUser) -> bool:
+    def has_delete_django_user_permission(self, user: "AbstractBaseUser") -> bool:
         if self.model is not None:
             return user.has_perm("{}.delete_{}".format(self.model._meta.app_label, self.model._meta.model_name))
         return False
 
-    def has_view_django_user_permission(self, user: AbstractBaseUser) -> bool:
+    def has_view_django_user_permission(self, user: "AbstractBaseUser") -> bool:
         if self.model is not None:
             return user.has_perm("{}.view_{}".format(self.model._meta.app_label, self.model._meta.model_name))
         return False

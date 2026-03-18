@@ -1,20 +1,16 @@
 # noinspection PyUnresolvedReferences
 from argparse import Action, _StoreFalseAction, _StoreTrueAction
-from typing import TYPE_CHECKING
 
 from django.contrib.auth.decorators import login_required
 from django.core.management import get_commands, load_command_class
-from django.http import Http404, JsonResponse
+from django.db.models import QuerySet
+from django.http import Http404, HttpRequest, JsonResponse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import DetailView
 from django_webix.contrib.commands_manager.models import CommandExecution
 from django_webix.contrib.commands_manager.tasks import execute_command_task
-
-if TYPE_CHECKING:
-    from django.db.models import QuerySet
-    from django.http import HttpRequest
 
 # example fields command parameters
 # arguments = [
