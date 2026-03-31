@@ -1,11 +1,13 @@
 from decimal import Decimal
 from typing import TYPE_CHECKING
+from uuid import uuid4
 
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
 from django.db.models import F, JSONField, Q
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 try:
@@ -365,6 +367,7 @@ class MessageAttachment(Model):
     insert_date = models.DateTimeField(auto_now_add=True, verbose_name=_("Insert date"))
     creation_date = models.DateTimeField(auto_now_add=True, verbose_name=_("Creation date"))
     modification_date = models.DateTimeField(auto_now=True, verbose_name=_("Modification data"))
+    uuid = models.UUIDField(default=uuid4, editable=False)
 
     class Meta:
         verbose_name = _("Attachment")
@@ -375,6 +378,18 @@ class MessageAttachment(Model):
 
     def get_url(self) -> str:
         return "{}".format(self.file.url)
+
+    @staticmethod
+    def _get_short_url(uuid):
+        return reverse("dwsender.attachment_download", kwargs={"uuid": uuid})
+
+    def get_short_url(self) -> str:
+        return self._get_short_url(self.uuid)
+
+    @staticmethod
+    def get_lenght_short_url():
+        # il +1 serve per il a capo messo negli SMS
+        return len(MessageAttachment._get_short_url(uuid4())) + 1
 
     @staticmethod
     def get_file_fieldpath() -> str:

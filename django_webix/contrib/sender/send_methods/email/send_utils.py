@@ -142,5 +142,5 @@ def presend_check(subject: str, body: str):
 def attachments_format(attachments: list, body: str) -> str:
     body += "<br/><br/>"
     for attachment in attachments:
-        body += "<a href='{attachment}'>{attachment}</a><br/>".format(attachment=attachment.get_url())
+        body += "<a href='{attachment}'>{attachment}</a><br/>".format(attachment=attachment.get_short_url())
     return body
