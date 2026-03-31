@@ -56,11 +56,11 @@ def check_state_history(same_sender_name: bool = True) -> dict[str, str | int]:
         raise Exception("Django Webix Sender is not in INSTALLED_APPS")
 
     from django_webix.contrib.sender.models import MessageRecipient
+    from django_webix.contrib.sender.utils import get_config_from_settings
 
     try:
-        CONFIG_SKEBBY = next(
-            (item for item in settings.WEBIX_SENDER["send_methods"] if item["method"] == "skebby"), {}
-        ).get("config")
+        # TODO: questo non basta bisogna modificare mettendo anche il user o altro ....
+        CONFIG_SKEBBY = get_config_from_settings("skebby", None)
 
         # Connection
         skebby = Skebby()

@@ -131,7 +131,16 @@ function DjangoWebixSender() {
                 onKeyPress: function () {
                     webix.delay(function () {
                         var count = $$("django-webix-sender-form-body").getValue().length;
-                        $$("django-webix-sender-form-length").setValue(count + " {{ _("characters")|escapejs }}");
+                        if($$('django-webix-sender-form-attachments_list') !== undefined){
+                            count += $$('django-webix-sender-form-attachments_list').count() * {{ lenght_attachment_url }};
+                        }
+                        var messaggi = "";
+                        if($$("django-webix-sender-form-send_methods").getValue().split(',').filter(function(e) {return e.startsWith('skebby.') }).length > 0) {
+                            if ((count / 160) > 1) {
+                                messaggi = " / " + (Math.floor(count / 160) + 1) + " {{ _("messages")|escapejs }}";
+                            }
+                        }
+                        $$("django-webix-sender-form-length").setValue(count + " {{ _("characters")|escapejs }}" + messaggi);
                     });
                 }
             }
@@ -140,7 +149,7 @@ function DjangoWebixSender() {
             view: "label",
             id: "django-webix-sender-form-length",
             label: "0 {{ _("characters")|escapejs }}",
-            align: "right"
+            align: "right",
         });
         {% if 'skebby' in send_method_types or 'email' in send_method_types or 'storage' in send_method_types or 'telegram' in send_method_types %}
             elements.push({
@@ -149,7 +158,12 @@ function DjangoWebixSender() {
                 value: "{{ _("Attach file")|escapejs }}",
                 link: "django-webix-sender-form-attachments_list",
                 autosend: false,
-                hidden: initialSendMethods.filter(function(e) {return e.startsWith('skebby.') || e.startsWith('email.') || e.startsWith('storage.') || e.startsWith('telegram.')}).length === 0
+                hidden: initialSendMethods.filter(function(e) {return e.startsWith('skebby.') || e.startsWith('email.') || e.startsWith('storage.') || e.startsWith('telegram.')}).length === 0,
+                on: {
+                    onAfterFileAdd: function () {
+                        $$('django-webix-sender-form-body').callEvent('onKeyPress');
+                    }
+                }
             });
             elements.push({
                 view: "list",

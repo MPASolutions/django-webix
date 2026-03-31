@@ -23,7 +23,15 @@ from django.db.models import (
     When,
 )
 from django.db.models.functions import Cast, Left, StrIndex, Substr
-from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBadRequest, HttpResponseForbidden, JsonResponse
+from django.http import (
+    Http404,
+    HttpRequest,
+    HttpResponse,
+    HttpResponseBadRequest,
+    HttpResponseForbidden,
+    HttpResponseRedirect,
+    JsonResponse,
+)
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -270,10 +278,16 @@ class SenderWindowView(SenderPermissionMixin, WebixTemplateView):
 
         send_methods = list(filter(lambda i: i.get("show_in_sendmethods", True) is True, CONF["send_methods"]))
 
+        app_label_attachment, model_attachment = CONF["attachments"]["model"].lower().split(".")
+        model_class_attachment = apps.get_model(app_label=app_label_attachment, model_name=model_attachment)
+
         context["send_methods"] = send_methods
         context["typology_model"] = CONF["typology_model"]
         context["send_method_types"] = [i["method"] for i in send_methods]
         context["initial_send_methods"] = CONF.get("initial_send_methods", [])
+        context["lenght_attachment_url"] = 0
+        if hasattr(model_class_attachment, "get_lenght_short_url"):
+            context["lenght_attachment_url"] = model_class_attachment.get_lenght_short_url()
 
         return context
 
@@ -1122,3 +1136,21 @@ class SenderTelegramWebhookView(View):
         dispatcher.process_update(Update.de_json(response, bot))
 
         return JsonResponse({"ok": "POST request processed"})
+
+
+class DownloadAttachment(View):
+    def get(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
+        app_label, model = CONF["attachments"]["model"].lower().split(".")
+        model_class = apps.get_model(app_label=app_label, model_name=model)
+
+        if not hasattr(model_class, "uuid"):
+            raise Http404("Invalid request")
+
+        uuid_attachment = kwargs.get("uuid")
+        attachment = get_object_or_404(model_class, uuid=uuid_attachment)
+        if attachment is not None and hasattr(attachment, model_class.get_file_fieldpath()):
+            file_field = getattr(attachment, model_class.get_file_fieldpath())
+            if file_field.storage.exists(file_field.name):
+                return HttpResponseRedirect(file_field.url)
+
+        raise Http404("Invalid request")

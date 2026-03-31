@@ -334,7 +334,6 @@ def presend_check(subject: str, body: str) -> tuple[dict, int] | None:
 
 
 def attachments_format(attachments: list, body: str) -> str:
-    body += "\n\n"
     for attachment in attachments:
-        body += "{attachment}\n".format(attachment=attachment.get_url())
+        body += "\n{attachment}".format(attachment=attachment.get_short_url())
     return body

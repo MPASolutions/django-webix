@@ -98,6 +98,7 @@ def get_config_from_settings(method: str, request: "HttpRequest | None" = None) 
         "config"
     )
 
+    # TODO: mettere il user come parametro
     if isinstance(config, str):
         config = import_string(config)(request)
     return config
