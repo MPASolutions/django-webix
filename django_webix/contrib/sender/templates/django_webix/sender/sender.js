@@ -137,7 +137,7 @@ function DjangoWebixSender() {
                         var messaggi = "";
                         if($$("django-webix-sender-form-send_methods").getValue().split(',').filter(function(e) {return e.startsWith('skebby.') }).length > 0) {
                             if ((count / 160) > 1) {
-                                messaggi = " / " + (Math.floor(count / 160) + 1) + " {{ _("messages")|escapejs }}";
+                                messaggi = " / " + (Math.floor(count / 153) + 1) + " {{ _("messages")|escapejs }}";
                             }
                         }
                         $$("django-webix-sender-form-length").setValue(count + " {{ _("characters")|escapejs }}" + messaggi);
