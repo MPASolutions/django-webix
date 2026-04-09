@@ -4,6 +4,17 @@ import uuid
 from django.db import migrations, models
 
 
+def assign_uuids(apps, schema_editor):
+    MessageAttachment = apps.get_model('dwsender', 'messageattachment')  # Sostituisci con il tuo modello
+    for row in MessageAttachment.objects.all():
+        row.uuid = uuid.uuid4()
+        row.save()
+
+
+def remove_uuids(apps, schema_editor):
+    pass
+
+
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -16,4 +27,5 @@ class Migration(migrations.Migration):
             name='uuid',
             field=models.UUIDField(default=uuid.uuid4, editable=False),
         ),
+        migrations.RunPython(assign_uuids, remove_uuids),
     ]
