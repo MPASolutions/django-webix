@@ -957,6 +957,7 @@ class BaseWebixMixin:
                             "view": "multicombo",
                             "placeholder": _("Write and select"),
                             "suggest": {
+                                "id": el["id"] + "__suggest",
                                 "view": "checksuggest",
                                 "selectAll": True,
                                 "keyPressTimeout": 400,
@@ -990,6 +991,7 @@ class BaseWebixMixin:
                             "view": "multicombo",
                             "placeholder": _("Write and select"),
                             "suggest": {
+                                "id": el["id"] + "__suggest",
                                 "view": "checksuggest",
                                 "selectAll": True,
                                 "keyPressTimeout": 400,
@@ -1061,6 +1063,7 @@ class BaseWebixMixin:
                             "view": "combo",
                             "placeholder": _("Write and select"),
                             "suggest": {
+                                "id": el["id"] + "__suggest",
                                 "view": "suggest",
                                 "keyPressTimeout": 400,
                                 "body": {"data": [], "dataFeed": self.autocomplete_fields_urls[name]},
@@ -1102,6 +1105,7 @@ class BaseWebixMixin:
                                 "view": "richselect",
                                 "placeholder": _("Click and select"),
                                 "suggest": {
+                                    "id": el["id"] + "__suggest",
                                     "view": "suggest",
                                     "keyPressTimeout": 400,
                                     "body": {
@@ -1126,6 +1130,7 @@ class BaseWebixMixin:
                                 "view": "combo",
                                 "placeholder": _("Write and select"),  # scrivi e seleziona
                                 "suggest": {
+                                    "id": el["id"] + "__suggest",
                                     "view": "suggest",
                                     "keyPressTimeout": 400,
                                     "body": {
@@ -1150,6 +1155,7 @@ class BaseWebixMixin:
                         "view": "richselect",
                         "placeholder": _("Click and select"),
                         "suggest": {
+                            "id": el["id"] + "__suggest",
                             "view": "suggest",
                             "keyPressTimeout": 400,
                             "body": {
@@ -1218,6 +1224,7 @@ class BaseWebixMixin:
                             "view": "multicombo",
                             "placeholder": _("Write and select"),
                             "suggest": {
+                                "id": el["id"] + "__suggest",
                                 "view": "checksuggest",
                                 "selectAll": True,
                                 "keyPressTimeout": 400,
