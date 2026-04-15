@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-18 15:50+0100\n"
+"POT-Creation-Date: 2026-04-15 10:28+0200\n"
 "PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: Stefano Menegon <dallago@mpasol.it>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -144,8 +144,7 @@ msgid "You have to define a `model` as string in your recipients list"
 msgstr "You have to define a `model` as string in your recipients list"
 
 #: contrib/sender/apps.py:218
-msgid ""
-"You have to define a `datatable_fields` as list in your recipients list"
+msgid "You have to define a `datatable_fields` as list in your recipients list"
 msgstr ""
 "You have to define a `datatable_fields` as list in your recipients list"
 
@@ -153,16 +152,16 @@ msgstr ""
 msgid "Recipient model `{}` is not valid"
 msgstr "Recipient model `{}` is not valid"
 
-#: contrib/sender/dwadmin.py:21 contrib/sender/models.py:203
-#: contrib/sender/models.py:232 contrib/sender/models.py:282
-#: contrib/sender/models.py:311 contrib/sender/models.py:389
-#: contrib/sender/models.py:435
+#: contrib/sender/dwadmin.py:21 contrib/sender/models.py:205
+#: contrib/sender/models.py:234 contrib/sender/models.py:284
+#: contrib/sender/models.py:313 contrib/sender/models.py:404
+#: contrib/sender/models.py:450
 #: contrib/sender/templates/django_webix/sender/sender.js:100
-#: contrib/sender/views.py:359 contrib/sender/views.py:501
+#: contrib/sender/views.py:373 contrib/sender/views.py:515
 msgid "Typology"
 msgstr "Typologie"
 
-#: contrib/sender/dwadmin.py:41 contrib/sender/models.py:411
+#: contrib/sender/dwadmin.py:41 contrib/sender/models.py:426
 msgid "Group typologies"
 msgstr "Gruppentypologien"
 
@@ -186,274 +185,274 @@ msgstr "Telegram Webhook cannot be added"
 msgid "{} persistence elements have been deleted"
 msgstr "{} persistente Elemente wurden gelöscht"
 
-#: contrib/sender/models.py:73
+#: contrib/sender/models.py:75
 msgid "`get_sms` not implemented!"
 msgstr "`get_sms` not implemented!"
 
-#: contrib/sender/models.py:83
+#: contrib/sender/models.py:85
 msgid "`get_email` not implemented!"
 msgstr "`get_email` not implemented!"
 
-#: contrib/sender/models.py:92
+#: contrib/sender/models.py:94
 msgid "`get_telegram` not implemented!"
 msgstr "`get_telegram` not implemented!"
 
-#: contrib/sender/models.py:102
+#: contrib/sender/models.py:104
 msgid "`get_sms_fieldpath` not implemented!"
 msgstr "`get_sms_fieldpath` not implemented!"
 
-#: contrib/sender/models.py:112
+#: contrib/sender/models.py:114
 msgid "`get_email_fieldpath` not implemented!"
 msgstr "`get_email_fieldpath` not implemented!"
 
-#: contrib/sender/models.py:122
+#: contrib/sender/models.py:124
 msgid "`get_telegram_fieldpath` not implemented!"
 msgstr "`get_telegram_fieldpath` not implemented!"
 
-#: contrib/sender/models.py:185
+#: contrib/sender/models.py:187
 msgid "`get_filters_viewers` not implemented!"
 msgstr "`get_filters_viewers` not implemented!"
 
-#: contrib/sender/models.py:195
+#: contrib/sender/models.py:197
 msgid "`get_representation` not implemented!"
 msgstr "`get_representation` not implemented!"
 
-#: contrib/sender/models.py:204 contrib/sender/models.py:234
-#: contrib/sender/models.py:283 contrib/sender/models.py:313
-#: contrib/sender/models.py:366 contrib/sender/models.py:390
-#: contrib/sender/models.py:414 contrib/sender/models.py:464
-#: contrib/sender/models.py:503 contrib/sender/models.py:522
+#: contrib/sender/models.py:206 contrib/sender/models.py:236
+#: contrib/sender/models.py:285 contrib/sender/models.py:315
+#: contrib/sender/models.py:368 contrib/sender/models.py:405
+#: contrib/sender/models.py:429 contrib/sender/models.py:479
+#: contrib/sender/models.py:518 contrib/sender/models.py:537
 msgid "Creation date"
 msgstr "Erstellungsdatum"
 
-#: contrib/sender/models.py:205 contrib/sender/models.py:235
-#: contrib/sender/models.py:284 contrib/sender/models.py:314
-#: contrib/sender/models.py:367 contrib/sender/models.py:391
-#: contrib/sender/models.py:415 contrib/sender/models.py:465
-#: contrib/sender/models.py:504 contrib/sender/models.py:523
+#: contrib/sender/models.py:207 contrib/sender/models.py:237
+#: contrib/sender/models.py:286 contrib/sender/models.py:316
+#: contrib/sender/models.py:369 contrib/sender/models.py:406
+#: contrib/sender/models.py:430 contrib/sender/models.py:480
+#: contrib/sender/models.py:519 contrib/sender/models.py:538
 msgid "Modification data"
 msgstr "Änderungsdatum"
 
-#: contrib/sender/models.py:208
+#: contrib/sender/models.py:210
 msgid "Customer typology"
 msgstr "Kundentypologie"
 
-#: contrib/sender/models.py:209
+#: contrib/sender/models.py:211
 msgid "Customer typologies"
 msgstr "Kundentypologien"
 
-#: contrib/sender/models.py:221 contrib/sender/models.py:300
-#: contrib/sender/models.py:460 contrib/sender/models.py:520
+#: contrib/sender/models.py:223 contrib/sender/models.py:302
+#: contrib/sender/models.py:475 contrib/sender/models.py:535
 msgid "User"
 msgstr "Benutzer"
 
-#: contrib/sender/models.py:223 contrib/sender/models.py:302
+#: contrib/sender/models.py:225 contrib/sender/models.py:304
 msgid "Name"
 msgstr "Name"
 
-#: contrib/sender/models.py:224 contrib/sender/models.py:303
+#: contrib/sender/models.py:226 contrib/sender/models.py:305
 msgid "Vat number"
 msgstr "USt-IdNr."
 
-#: contrib/sender/models.py:225 contrib/sender/models.py:304
+#: contrib/sender/models.py:227 contrib/sender/models.py:306
 msgid "Fiscal code"
 msgstr "Steuernummer"
 
-#: contrib/sender/models.py:226 contrib/sender/models.py:305
+#: contrib/sender/models.py:228 contrib/sender/models.py:307
 msgid "Sms"
 msgstr "SMS"
 
-#: contrib/sender/models.py:227 contrib/sender/models.py:306
+#: contrib/sender/models.py:229 contrib/sender/models.py:308
 msgid "Email"
 msgstr "E-Mail"
 
-#: contrib/sender/models.py:228 contrib/sender/models.py:307
+#: contrib/sender/models.py:230 contrib/sender/models.py:309
 msgid "Telegram"
 msgstr "Telegram"
 
-#: contrib/sender/models.py:229 contrib/sender/models.py:308
+#: contrib/sender/models.py:231 contrib/sender/models.py:310
 msgid "Note"
 msgstr "Notiz"
 
-#: contrib/sender/models.py:230 contrib/sender/models.py:309
-#: contrib/sender/models.py:448 contrib/sender/models.py:497
+#: contrib/sender/models.py:232 contrib/sender/models.py:311
+#: contrib/sender/models.py:463 contrib/sender/models.py:512
 msgid "Extra"
 msgstr "Extra"
 
-#: contrib/sender/models.py:238
+#: contrib/sender/models.py:240
 msgid "Customer"
 msgstr "Kunde"
 
-#: contrib/sender/models.py:239
+#: contrib/sender/models.py:241
 msgid "Customers"
 msgstr "Kunden"
 
-#: contrib/sender/models.py:287
+#: contrib/sender/models.py:289
 msgid "External subject typology"
 msgstr "Externe Subjekttypologie"
 
-#: contrib/sender/models.py:288
+#: contrib/sender/models.py:290
 msgid "External subject typologies"
 msgstr "Externe Subjekttypologien"
 
-#: contrib/sender/models.py:317
+#: contrib/sender/models.py:319
 msgid "External subject"
 msgstr "Externes Subjekt"
 
-#: contrib/sender/models.py:318
+#: contrib/sender/models.py:320
 msgid "External subjects"
 msgstr "Externe Subjekte"
 
-#: contrib/sender/models.py:324
+#: contrib/sender/models.py:326
 msgid "Not defined"
 msgstr "Nicht definiert"
 
-#: contrib/sender/models.py:364
+#: contrib/sender/models.py:366
 msgid "Document"
 msgstr "Dokument"
 
-#: contrib/sender/models.py:365
+#: contrib/sender/models.py:367
 msgid "Insert date"
 msgstr "Einfügedatum"
 
-#: contrib/sender/models.py:370
+#: contrib/sender/models.py:373
 msgid "Attachment"
 msgstr "Anhang"
 
-#: contrib/sender/models.py:371 contrib/sender/models.py:450
-#: contrib/sender/views.py:411 contrib/sender/views.py:554
+#: contrib/sender/models.py:374 contrib/sender/models.py:465
+#: contrib/sender/views.py:425 contrib/sender/views.py:568
 msgid "Attachments"
 msgstr "Anhänge"
 
-#: contrib/sender/models.py:392 contrib/sender/models.py:452
+#: contrib/sender/models.py:407 contrib/sender/models.py:467
 msgid "Read required"
 msgstr "Lesebestätigung erforderlich"
 
-#: contrib/sender/models.py:395
+#: contrib/sender/models.py:410
 msgid "Message typology"
 msgstr "Nachrichtentypologie"
 
-#: contrib/sender/models.py:396 contrib/sender/models.py:413
+#: contrib/sender/models.py:411 contrib/sender/models.py:428
 msgid "Message typologies"
 msgstr "Nachrichtentypologien"
 
-#: contrib/sender/models.py:412
+#: contrib/sender/models.py:427
 msgid "Icon"
 msgstr "Symbol"
 
-#: contrib/sender/models.py:418
+#: contrib/sender/models.py:433
 msgid "Message typologies group"
 msgstr "Nachrichtentypologie-Gruppe"
 
-#: contrib/sender/models.py:419
+#: contrib/sender/models.py:434
 msgid "Message typologies groups"
 msgstr "Nachrichtentypologie-Gruppen"
 
-#: contrib/sender/models.py:437
+#: contrib/sender/models.py:452
 #: contrib/sender/templates/django_webix/sender/invoices.js:15
-#: contrib/sender/views.py:327
+#: contrib/sender/views.py:341
 msgid "Send method"
 msgstr "Versandmethode"
 
-#: contrib/sender/models.py:438
+#: contrib/sender/models.py:453
 #: contrib/sender/templates/django_webix/sender/sender.js:118
-#: contrib/sender/views.py:371 contrib/sender/views.py:526
+#: contrib/sender/views.py:385 contrib/sender/views.py:540
 msgid "Subject"
 msgstr "Betreff"
 
-#: contrib/sender/models.py:439 contrib/sender/views.py:385
-#: contrib/sender/views.py:540
+#: contrib/sender/models.py:454 contrib/sender/views.py:399
+#: contrib/sender/views.py:554
 msgid "Body"
 msgstr "Text"
 
-#: contrib/sender/models.py:443
+#: contrib/sender/models.py:458
 msgid "Sent"
 msgstr "Gesendet"
 
-#: contrib/sender/models.py:444
+#: contrib/sender/models.py:459
 msgid "Received"
 msgstr "Empfangen"
 
-#: contrib/sender/models.py:455
+#: contrib/sender/models.py:470
 msgid "Cost"
 msgstr "Kosten"
 
-#: contrib/sender/models.py:456
+#: contrib/sender/models.py:471
 #: contrib/sender/templates/django_webix/sender/invoices.js:86
-#: contrib/sender/views.py:1033
+#: contrib/sender/views.py:1047
 msgid "Invoiced"
 msgstr "Fakturiert"
 
-#: contrib/sender/models.py:462
+#: contrib/sender/models.py:477
 msgid "Sender"
 msgstr "Absender"
 
-#: contrib/sender/models.py:468
+#: contrib/sender/models.py:483
 msgid "Sent message"
 msgstr "Gesendete Nachricht"
 
-#: contrib/sender/models.py:469
+#: contrib/sender/models.py:484
 msgid "Sent messages"
 msgstr "Gesendete Nachrichten"
 
-#: contrib/sender/models.py:480 contrib/sender/models.py:519
+#: contrib/sender/models.py:495 contrib/sender/models.py:534
 msgid "Message sent"
 msgstr "Nachricht gesendet"
 
-#: contrib/sender/models.py:484
+#: contrib/sender/models.py:499
 msgid "Recipient address"
 msgstr "Empfängeradresse"
 
-#: contrib/sender/models.py:485
+#: contrib/sender/models.py:500
 msgid "Sent number"
 msgstr "Sendenummer"
 
-#: contrib/sender/models.py:489
+#: contrib/sender/models.py:504
 #: contrib/sender/templates/django_webix/sender/invoices.js:68
 msgid "Success"
 msgstr "Erfolg"
 
-#: contrib/sender/models.py:490
+#: contrib/sender/models.py:505
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
-#: contrib/sender/models.py:491
+#: contrib/sender/models.py:506
 msgid "Unknown"
 msgstr "Unbekannt"
 
-#: contrib/sender/models.py:492
+#: contrib/sender/models.py:507
 msgid "Invalid"
 msgstr "Ungültig"
 
-#: contrib/sender/models.py:493
+#: contrib/sender/models.py:508
 msgid "Duplicate"
 msgstr "Duplikat"
 
-#: contrib/sender/models.py:498
+#: contrib/sender/models.py:513
 msgid "Extra JSON"
 msgstr "Zusätzliches JSON"
 
-#: contrib/sender/models.py:507
+#: contrib/sender/models.py:522
 msgid "Recipient"
 msgstr "Empfänger"
 
-#: contrib/sender/models.py:508 contrib/sender/views.py:397
+#: contrib/sender/models.py:523 contrib/sender/views.py:411
 msgid "Recipients"
 msgstr "Empfänger"
 
-#: contrib/sender/models.py:526
+#: contrib/sender/models.py:541
 msgid "Readed message"
 msgstr "Gelesene Nachricht"
 
-#: contrib/sender/models.py:527
+#: contrib/sender/models.py:542
 msgid "Readed messages"
 msgstr "Gelesene Nachrichten"
 
-#: contrib/sender/models.py:546
+#: contrib/sender/models.py:561
 msgid "Telegram Persistence"
 msgstr "Telegram Persistenz"
 
-#: contrib/sender/models.py:547
+#: contrib/sender/models.py:562
 msgid "Telegram Persistences"
 msgstr "Telegram Persistenzen"
 
@@ -525,14 +524,14 @@ msgstr "Nachricht eingeben"
 
 #: contrib/sender/templates/django_webix/sender/chat_messages.js:92
 #: contrib/sender/templates/django_webix/sender/list.js:217
-#: contrib/sender/templates/django_webix/sender/sender.js:164
-#: contrib/sender/templates/django_webix/sender/sender.js:336
+#: contrib/sender/templates/django_webix/sender/sender.js:178
+#: contrib/sender/templates/django_webix/sender/sender.js:350
 msgid "Send"
 msgstr "Senden"
 
 #: contrib/sender/templates/django_webix/sender/chat_messages.js:129
-#: contrib/sender/templates/django_webix/sender/sender.js:250
-#: contrib/sender/templates/django_webix/sender/sender.js:270
+#: contrib/sender/templates/django_webix/sender/sender.js:264
+#: contrib/sender/templates/django_webix/sender/sender.js:284
 msgid "Unable to send messages"
 msgstr "Nachrichten können nicht gesendet werden"
 
@@ -541,7 +540,7 @@ msgid "Hi, there are messages to read..."
 msgstr "Hallo, es gibt Nachrichten zu lesen..."
 
 #: contrib/sender/templates/django_webix/sender/include/popup_message_read_required.js:24
-#: contrib/sender/templates/django_webix/sender/sender.js:340
+#: contrib/sender/templates/django_webix/sender/sender.js:354
 msgid "Close"
 msgstr "Schließen"
 
@@ -593,7 +592,7 @@ msgid "marks as billed"
 msgstr "Als fakturiert markieren"
 
 #: contrib/sender/templates/django_webix/sender/invoices.js:160
-#: contrib/sender/templates/django_webix/sender/sender.js:213
+#: contrib/sender/templates/django_webix/sender/sender.js:227
 msgid "Confirmation"
 msgstr "Bestätigung"
 
@@ -605,18 +604,18 @@ msgstr ""
 
 #: contrib/sender/templates/django_webix/sender/invoices.js:162
 #: contrib/sender/templates/django_webix/sender/list.js:156
-#: contrib/sender/templates/django_webix/sender/sender.js:215
+#: contrib/sender/templates/django_webix/sender/sender.js:229
 msgid "Yes"
 msgstr "Ja"
 
 #: contrib/sender/templates/django_webix/sender/invoices.js:163
 #: contrib/sender/templates/django_webix/sender/list.js:157
-#: contrib/sender/templates/django_webix/sender/sender.js:216
+#: contrib/sender/templates/django_webix/sender/sender.js:230
 msgid "No"
 msgstr "Nein"
 
 #: contrib/sender/templates/django_webix/sender/invoices.js:197
-#: contrib/sender/templates/django_webix/sender/sender.js:376
+#: contrib/sender/templates/django_webix/sender/sender.js:390
 msgid "Caution!"
 msgstr "Vorsicht!"
 
@@ -676,188 +675,194 @@ msgstr "Datei noch nicht vorhanden."
 msgid "Send methods"
 msgstr "Versandmethoden"
 
-#: contrib/sender/templates/django_webix/sender/sender.js:134
-#: contrib/sender/templates/django_webix/sender/sender.js:142
+#: contrib/sender/templates/django_webix/sender/sender.js:140
+#, fuzzy
+#| msgid "Messages"
+msgid "messages"
+msgstr "Nachrichten"
+
+#: contrib/sender/templates/django_webix/sender/sender.js:143
+#: contrib/sender/templates/django_webix/sender/sender.js:151
 msgid "characters"
 msgstr "Zeichen"
 
-#: contrib/sender/templates/django_webix/sender/sender.js:149
+#: contrib/sender/templates/django_webix/sender/sender.js:158
 msgid "Attach file"
 msgstr "Datei anhängen"
 
-#: contrib/sender/templates/django_webix/sender/sender.js:171
+#: contrib/sender/templates/django_webix/sender/sender.js:185
 msgid "You have to fill in all the required fields"
 msgstr "Sie müssen alle Pflichtfelder ausfüllen"
 
-#: contrib/sender/templates/django_webix/sender/sender.js:205
+#: contrib/sender/templates/django_webix/sender/sender.js:219
 msgid "Valid recipients: "
 msgstr "Gültige Empfänger: "
 
-#: contrib/sender/templates/django_webix/sender/sender.js:206
+#: contrib/sender/templates/django_webix/sender/sender.js:220
 msgid "Invalids recipients: "
 msgstr "Ungültige Empfänger: "
 
-#: contrib/sender/templates/django_webix/sender/sender.js:207
+#: contrib/sender/templates/django_webix/sender/sender.js:221
 msgid "Duplicate recipients: "
 msgstr "Doppelte Empfänger: "
 
-#: contrib/sender/templates/django_webix/sender/sender.js:210
+#: contrib/sender/templates/django_webix/sender/sender.js:224
 msgid "Are you sure to send this message?"
 msgstr "Sind Sie sicher, dass Sie diese Nachricht senden möchten?"
 
-#: contrib/sender/templates/django_webix/sender/sender.js:240
+#: contrib/sender/templates/django_webix/sender/sender.js:254
 msgid "Results"
 msgstr "Ergebnisse"
 
-#: contrib/sender/templates/django_webix/sender/sender.js:377
+#: contrib/sender/templates/django_webix/sender/sender.js:391
 msgid "There are no recipients for this communication"
 msgstr "Es gibt keine Empfänger für diese Mitteilung"
 
-#: contrib/sender/utils.py:149 contrib/sender/utils.py:154
-#: contrib/sender/utils.py:159
+#: contrib/sender/utils.py:150 contrib/sender/utils.py:155
+#: contrib/sender/utils.py:160
 msgid "Related is not subclass of `DjangoWebixSender`"
 msgstr "Related ist keine Unterklasse von `DjangoWebixSender`"
 
-#: contrib/sender/utils.py:172 contrib/sender/views.py:1010
+#: contrib/sender/utils.py:173 contrib/sender/views.py:1024
 msgid "Invalid send method"
 msgstr "Ungültige Versandmethode"
 
-#: contrib/sender/views.py:171
+#: contrib/sender/views.py:179
 msgid "Content type doesn't match"
 msgstr "Inhaltstyp stimmt nicht überein"
 
-#: contrib/sender/views.py:176
+#: contrib/sender/views.py:184
 msgid "Not valid and/or filter"
 msgstr "Nicht gültiger und/oder Filter"
 
-#: contrib/sender/views.py:285
+#: contrib/sender/views.py:299
 msgid "Grouped messages"
 msgstr "Gruppierte Nachrichten"
 
-#: contrib/sender/views.py:346 contrib/sender/views.py:488
+#: contrib/sender/views.py:360 contrib/sender/views.py:502
 msgid "Sent date"
 msgstr "Sendedatum"
 
-#: contrib/sender/views.py:422
+#: contrib/sender/views.py:436
 msgid "Messages"
 msgstr "Nachrichten"
 
-#: contrib/sender/views.py:469
+#: contrib/sender/views.py:483
 msgid "Send method type"
 msgstr "Versandmethodentyp"
 
-#: contrib/sender/views.py:514
+#: contrib/sender/views.py:528
 msgid "Interested"
 msgstr "Interessiert"
 
-#: contrib/sender/views.py:575
+#: contrib/sender/views.py:589
 msgid "Status"
 msgstr "Status"
 
-#: contrib/sender/views.py:853
+#: contrib/sender/views.py:867
 msgid "Jan"
 msgstr "Jan"
 
-#: contrib/sender/views.py:854
+#: contrib/sender/views.py:868
 msgid "Feb"
 msgstr "Feb"
 
-#: contrib/sender/views.py:855
+#: contrib/sender/views.py:869
 msgid "Mar"
 msgstr "Mär"
 
-#: contrib/sender/views.py:856
+#: contrib/sender/views.py:870
 msgid "Apr"
 msgstr "Apr"
 
-#: contrib/sender/views.py:857
+#: contrib/sender/views.py:871
 msgid "May"
 msgstr "Mai"
 
-#: contrib/sender/views.py:858
+#: contrib/sender/views.py:872
 msgid "Jun"
 msgstr "Jun"
 
-#: contrib/sender/views.py:859
+#: contrib/sender/views.py:873
 msgid "Jul"
 msgstr "Jul"
 
-#: contrib/sender/views.py:860
+#: contrib/sender/views.py:874
 msgid "Aug"
 msgstr "Aug"
 
-#: contrib/sender/views.py:861
+#: contrib/sender/views.py:875
 msgid "Sep"
 msgstr "Sep"
 
-#: contrib/sender/views.py:862
+#: contrib/sender/views.py:876
 msgid "Oct"
 msgstr "Okt"
 
-#: contrib/sender/views.py:863
+#: contrib/sender/views.py:877
 msgid "Nov"
 msgstr "Nov"
 
-#: contrib/sender/views.py:864
+#: contrib/sender/views.py:878
 msgid "Dec"
 msgstr "Dez"
 
-#: contrib/sender/views.py:866
+#: contrib/sender/views.py:880
 msgid "Jan - Feb"
 msgstr "Jan - Feb"
 
-#: contrib/sender/views.py:866
+#: contrib/sender/views.py:880
 msgid "Mar - Apr"
 msgstr "Mär - Apr"
 
-#: contrib/sender/views.py:866
+#: contrib/sender/views.py:880
 msgid "May - Jun"
 msgstr "Mai - Jun"
 
-#: contrib/sender/views.py:866
+#: contrib/sender/views.py:880
 msgid "Jul - Aug"
 msgstr "Jul - Aug"
 
-#: contrib/sender/views.py:866
+#: contrib/sender/views.py:880
 msgid "Sep - Oct"
 msgstr "Sep - Okt"
 
-#: contrib/sender/views.py:866
+#: contrib/sender/views.py:880
 msgid "Nov - Dec"
 msgstr "Nov - Dez"
 
-#: contrib/sender/views.py:867
+#: contrib/sender/views.py:881
 msgid "First quarter"
 msgstr "Erstes Quartal"
 
-#: contrib/sender/views.py:867
+#: contrib/sender/views.py:881
 msgid "Second quarter"
 msgstr "Zweites Quartal"
 
-#: contrib/sender/views.py:867
+#: contrib/sender/views.py:881
 msgid "Third quarter"
 msgstr "Drittes Quartal"
 
-#: contrib/sender/views.py:867
+#: contrib/sender/views.py:881
 msgid "Fourth quarter"
 msgstr "Viertes Quartal"
 
-#: contrib/sender/views.py:868
+#: contrib/sender/views.py:882
 msgid "First semester"
 msgstr "Erstes Halbjahr"
 
-#: contrib/sender/views.py:868
+#: contrib/sender/views.py:882
 msgid "Second semester"
 msgstr "Zweites Halbjahr"
 
-#: contrib/sender/views.py:869
+#: contrib/sender/views.py:883
 msgid "Year"
 msgstr "Jahr"
 
-#: contrib/sender/views.py:910 contrib/sender/views.py:1011
+#: contrib/sender/views.py:924 contrib/sender/views.py:1025
 msgid "Sender not specified"
 msgstr "Absender nicht angegeben"
 
-#: contrib/sender/views.py:1008
+#: contrib/sender/views.py:1022
 msgid "Invalid period"
 msgstr "Ungültiger Zeitraum"

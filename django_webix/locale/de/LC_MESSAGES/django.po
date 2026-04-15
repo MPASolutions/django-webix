@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-18 15:50+0100\n"
+"POT-Creation-Date: 2026-04-15 10:28+0200\n"
 "PO-Revision-Date: 2025-04-24 11:57+0200\n"
 "Last-Translator: Stefano Menegon <dallago@mpasol.it>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -45,8 +45,8 @@ msgid ""
 "Field name must not contain spaces and special characters, and must begin "
 "with a letter"
 msgstr ""
-"Der Feldname darf keine Leer- und Sonderzeichen enthalten und muss mit einem"
-" Buchstaben beginnen"
+"Der Feldname darf keine Leer- und Sonderzeichen enthalten und muss mit einem "
+"Buchstaben beginnen"
 
 #: contrib/extra_fields/models.py:52
 msgid "Field type"
@@ -163,24 +163,24 @@ msgstr "Dateien ändern"
 msgid "MultipleChoiceField is available only with PRO webix license"
 msgstr "Mehrfachauswahl-Feld nur mit PRO webix Lizenz verfügbar"
 
-#: forms/forms.py:958 forms/forms.py:991 forms/forms.py:1062
-#: forms/forms.py:1127 forms/forms.py:1219
+#: forms/forms.py:958 forms/forms.py:992 forms/forms.py:1064
+#: forms/forms.py:1131 forms/forms.py:1225
 msgid "Write and select"
 msgstr "Schreiben und auswählen"
 
-#: forms/forms.py:1103 forms/forms.py:1151
+#: forms/forms.py:1106 forms/forms.py:1156
 msgid "Click and select"
 msgstr "Klicken und auswählen"
 
-#: forms/forms.py:1270
+#: forms/forms.py:1277
 msgid "Initial value {} for geo field {} is not supported"
 msgstr "Anfangswert {} für Geo-Feld {} nicht unterstützt"
 
-#: forms/forms.py:1309
+#: forms/forms.py:1316
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#: forms/forms.py:1469
+#: forms/forms.py:1476
 msgid "Type of field {} not supported"
 msgstr "Feldtyp {} nicht unterstutzt "
 
@@ -559,8 +559,8 @@ msgid ""
 "Template style is improperly configured only options are 'standard' or "
 "'tabs' (standard by default)."
 msgstr ""
-"Template-Stil nicht richtig konfiguriert, einzige Optionen sind \"standard\""
-" oder \"tabs\" (standardmäßig)"
+"Template-Stil nicht richtig konfiguriert, einzige Optionen sind \"standard\" "
+"oder \"tabs\" (standardmäßig)"
 
 #: views/generic/create_update.py:466 views/generic/create_update.py:567
 #: views/generic/delete.py:54 views/generic/detail.py:20

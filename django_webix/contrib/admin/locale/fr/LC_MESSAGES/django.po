@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-18 15:51+0100\n"
+"POT-Creation-Date: 2026-04-15 10:28+0200\n"
 "PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: Stefano Menegon <dallago@mpasol.it>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,7 +22,7 @@ msgstr ""
 msgid "Administration"
 msgstr "Administration"
 
-#: contrib/admin/django_admin_utils.py:59 contrib/admin/forms.py:180
+#: contrib/admin/django_admin_utils.py:59 contrib/admin/forms.py:183
 msgid "Groups"
 msgstr "Groupes"
 
@@ -83,13 +83,13 @@ msgstr "Action"
 msgid "Informations"
 msgstr "Informations personnelles"
 
-#: contrib/admin/forms.py:25 contrib/admin/forms.py:147
-#: contrib/admin/forms.py:156
+#: contrib/admin/forms.py:25 contrib/admin/forms.py:150
+#: contrib/admin/forms.py:159
 msgid "Available permissions"
 msgstr "Autorisations disponibles"
 
-#: contrib/admin/forms.py:26 contrib/admin/forms.py:148
-#: contrib/admin/forms.py:157
+#: contrib/admin/forms.py:26 contrib/admin/forms.py:151
+#: contrib/admin/forms.py:160
 msgid "Selected"
 msgstr "sélectionnés "
 
@@ -97,32 +97,32 @@ msgstr "sélectionnés "
 msgid "The two password fields didn't match."
 msgstr "Les deux mots de passe ne correspondent pas."
 
-#: contrib/admin/forms.py:62
+#: contrib/admin/forms.py:65
 #: contrib/admin/templates/django_webix/admin/login.html:46
 msgid "Password"
 msgstr "Mot de passe"
 
-#: contrib/admin/forms.py:68
+#: contrib/admin/forms.py:71
 msgid "Password confirmation"
 msgstr "Confirmation mot de passe"
 
-#: contrib/admin/forms.py:71
+#: contrib/admin/forms.py:74
 msgid "Enter the same password as before, for verification."
 msgstr "Entrer le même mot de passe que précédemment, pour vérification"
 
-#: contrib/admin/forms.py:177
+#: contrib/admin/forms.py:180
 msgid "Private data"
 msgstr "Données privées"
 
-#: contrib/admin/forms.py:178
+#: contrib/admin/forms.py:181
 msgid "Personal informations"
 msgstr "Informations personnelles"
 
-#: contrib/admin/forms.py:179
+#: contrib/admin/forms.py:182
 msgid "Permissions"
 msgstr "Autorisations"
 
-#: contrib/admin/forms.py:201
+#: contrib/admin/forms.py:204
 msgid "Change password"
 msgstr "Changer mot de passe"
 
@@ -206,8 +206,8 @@ msgstr "Administration du site"
 #: contrib/admin/sites.py:710
 #, python-format
 msgid ""
-"Please enter the correct %(username)s and password for a staff account. Note"
-" that both fields may be case-sensitive."
+"Please enter the correct %(username)s and password for a staff account. Note "
+"that both fields may be case-sensitive."
 msgstr ""
 "Merci de saisir le bon %(username)s et mot de passe pour un compte. Les 2 "
 "champs peuvent être sensible à la casse"
@@ -292,12 +292,12 @@ msgstr "réinitialisation du mot de passe demandée"
 #: contrib/admin/templates/django_webix/admin/account/password_reset_done.js:33
 msgid ""
 "We have sent instructions for setting the password to the email address you "
-"provided. You should receive them shortly as long as the address you entered"
-" is valid."
+"provided. You should receive them shortly as long as the address you entered "
+"is valid."
 msgstr ""
-"Nous avons evoyé des inscrutions pour définir le mot de passe à l'adresse "
-"e-mail que vous avez fournie. Vous devriez les recevoir sous peu, à "
-"condition  que l'adresse que vous avez saisie soit valide. "
+"Nous avons evoyé des inscrutions pour définir le mot de passe à l'adresse e-"
+"mail que vous avez fournie. Vous devriez les recevoir sous peu, à condition  "
+"que l'adresse que vous avez saisie soit valide. "
 
 #: contrib/admin/templates/django_webix/admin/account/password_reset_done.html:23
 #: contrib/admin/templates/django_webix/admin/account/password_reset_done.js:40
@@ -305,8 +305,8 @@ msgid ""
 "If you do not receive an email, make sure you have entered the address you "
 "registered with, and check your spam folder"
 msgstr ""
-"Si vous ne recevez pas d'e-mail, assurez-vous d'avoir saisi l'adresse e-mail"
-" à laquelle vous vous êtes inscrit et vérifiez votre dossier de courrier "
+"Si vous ne recevez pas d'e-mail, assurez-vous d'avoir saisi l'adresse e-mail "
+"à laquelle vous vous êtes inscrit et vérifiez votre dossier de courrier "
 "indérable. "
 
 #: contrib/admin/templates/django_webix/admin/account/password_reset_done.js:20

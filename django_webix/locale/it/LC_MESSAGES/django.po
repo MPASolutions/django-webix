@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-18 15:50+0100\n"
+"POT-Creation-Date: 2026-04-15 10:28+0200\n"
 "PO-Revision-Date: 2025-04-24 14:31+0200\n"
 "Last-Translator: Stefano Menegon <dallago@mpasol.it>\n"
 "Language-Team: \n"
@@ -163,24 +163,24 @@ msgstr "Cambia files"
 msgid "MultipleChoiceField is available only with PRO webix license"
 msgstr "MultipleChoiceField è disponibile solo con licenza PRO webix"
 
-#: forms/forms.py:958 forms/forms.py:991 forms/forms.py:1062
-#: forms/forms.py:1127 forms/forms.py:1219
+#: forms/forms.py:958 forms/forms.py:992 forms/forms.py:1064
+#: forms/forms.py:1131 forms/forms.py:1225
 msgid "Write and select"
 msgstr "Scrivi e seleziona"
 
-#: forms/forms.py:1103 forms/forms.py:1151
+#: forms/forms.py:1106 forms/forms.py:1156
 msgid "Click and select"
 msgstr "Clicca e seleziona"
 
-#: forms/forms.py:1270
+#: forms/forms.py:1277
 msgid "Initial value {} for geo field {} is not supported"
 msgstr "Il valore iniziale {} per il campo geografico {} non è supportato"
 
-#: forms/forms.py:1309
+#: forms/forms.py:1316
 msgid "Edit"
 msgstr "Modifica"
 
-#: forms/forms.py:1469
+#: forms/forms.py:1476
 msgid "Type of field {} not supported"
 msgstr "Tipo di campo {} non supportato"
 
@@ -647,8 +647,8 @@ msgid ""
 "Json response is available only if get_queryset() return a queryset and not "
 "a list"
 msgstr ""
-"La risposta in json è disponibile solo se get_queryset() ritorna un queryset"
-" e non una lista"
+"La risposta in json è disponibile solo se get_queryset() ritorna un queryset "
+"e non una lista"
 
 #: views/generic/list.py:1192
 msgid "This action is not registered"
@@ -664,8 +664,7 @@ msgstr "Questo permesso non è registrato su questa classe"
 
 #: views/generic/list.py:1309
 msgid "Generic TemplateListView needs to define data for datatable"
-msgstr ""
-"In un generico TemplateListView vanno definiti i dati per il datatable"
+msgstr "In un generico TemplateListView vanno definiti i dati per il datatable"
 
 #~ msgid "Select an action"
 #~ msgstr "Scegli una azione"
