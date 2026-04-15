@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-18 15:50+0100\n"
+"POT-Creation-Date: 2026-04-15 10:28+0200\n"
 "PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: Stefano Menegon <dallago@mpasol.it>\n"
 "Language-Team: \n"
@@ -23,7 +23,7 @@ msgstr ""
 msgid "Administration"
 msgstr "Amministrazione"
 
-#: contrib/admin/django_admin_utils.py:59 contrib/admin/forms.py:180
+#: contrib/admin/django_admin_utils.py:59 contrib/admin/forms.py:183
 msgid "Groups"
 msgstr "Gruppi"
 
@@ -84,13 +84,13 @@ msgstr "Azione"
 msgid "Informations"
 msgstr "Informazioni personali"
 
-#: contrib/admin/forms.py:25 contrib/admin/forms.py:147
-#: contrib/admin/forms.py:156
+#: contrib/admin/forms.py:25 contrib/admin/forms.py:150
+#: contrib/admin/forms.py:159
 msgid "Available permissions"
 msgstr "Permessi disponibili"
 
-#: contrib/admin/forms.py:26 contrib/admin/forms.py:148
-#: contrib/admin/forms.py:157
+#: contrib/admin/forms.py:26 contrib/admin/forms.py:151
+#: contrib/admin/forms.py:160
 msgid "Selected"
 msgstr "Elementi selezionati"
 
@@ -98,32 +98,32 @@ msgstr "Elementi selezionati"
 msgid "The two password fields didn't match."
 msgstr "Le due password non coincidono."
 
-#: contrib/admin/forms.py:62
+#: contrib/admin/forms.py:65
 #: contrib/admin/templates/django_webix/admin/login.html:46
 msgid "Password"
 msgstr "Password"
 
-#: contrib/admin/forms.py:68
+#: contrib/admin/forms.py:71
 msgid "Password confirmation"
 msgstr "Conferma password"
 
-#: contrib/admin/forms.py:71
+#: contrib/admin/forms.py:74
 msgid "Enter the same password as before, for verification."
 msgstr "Inserisci nuovamente la password"
 
-#: contrib/admin/forms.py:177
+#: contrib/admin/forms.py:180
 msgid "Private data"
 msgstr "Dati privati"
 
-#: contrib/admin/forms.py:178
+#: contrib/admin/forms.py:181
 msgid "Personal informations"
 msgstr "Informazioni personali"
 
-#: contrib/admin/forms.py:179
+#: contrib/admin/forms.py:182
 msgid "Permissions"
 msgstr "Permessi"
 
-#: contrib/admin/forms.py:201
+#: contrib/admin/forms.py:204
 msgid "Change password"
 msgstr "Cambia password"
 
@@ -207,10 +207,11 @@ msgstr "Amministrazione sito"
 #: contrib/admin/sites.py:710
 #, python-format
 msgid ""
-"Please enter the correct %(username)s and password for a staff account. Note"
-" that both fields may be case-sensitive."
+"Please enter the correct %(username)s and password for a staff account. Note "
+"that both fields may be case-sensitive."
 msgstr ""
-"Per favore inserisci il corretto %(username)s e password di un account staff.\n"
+"Per favore inserisci il corretto %(username)s e password di un account "
+"staff.\n"
 "Attenzione alle lettere maiuscole e minuscole."
 
 #: contrib/admin/sites.py:727
@@ -293,8 +294,8 @@ msgstr "Reset password inviato"
 #: contrib/admin/templates/django_webix/admin/account/password_reset_done.js:33
 msgid ""
 "We have sent instructions for setting the password to the email address you "
-"provided. You should receive them shortly as long as the address you entered"
-" is valid."
+"provided. You should receive them shortly as long as the address you entered "
+"is valid."
 msgstr ""
 "Abbiamo inviato le istruzioni per impostare la password all'indirizzo email "
 "che hai fornito. Dovresti riceverle a breve, purché l'indirizzo che hai "

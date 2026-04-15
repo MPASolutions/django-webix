@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-18 15:51+0100\n"
+"POT-Creation-Date: 2026-04-15 10:28+0200\n"
 "PO-Revision-Date: 2025-04-24 14:39+0200\n"
 "Last-Translator: Stefano Menegon <dallago@mpasol.it>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -177,26 +177,26 @@ msgstr ""
 "La elección de múltiples campos solo está permitida con la licencia webix "
 "PRO "
 
-#: forms/forms.py:958 forms/forms.py:991 forms/forms.py:1062
-#: forms/forms.py:1127 forms/forms.py:1219
+#: forms/forms.py:958 forms/forms.py:992 forms/forms.py:1064
+#: forms/forms.py:1131 forms/forms.py:1225
 msgid "Write and select"
 msgstr ""
 
-#: forms/forms.py:1103 forms/forms.py:1151
+#: forms/forms.py:1106 forms/forms.py:1156
 #, fuzzy
 #| msgid "Click to select"
 msgid "Click and select"
 msgstr "Clic para seleccionar"
 
-#: forms/forms.py:1270
+#: forms/forms.py:1277
 msgid "Initial value {} for geo field {} is not supported"
 msgstr "El valor inicial {} para el campo geográfico {} no es compatible"
 
-#: forms/forms.py:1309
+#: forms/forms.py:1316
 msgid "Edit"
 msgstr "Editar"
 
-#: forms/forms.py:1469
+#: forms/forms.py:1476
 msgid "Type of field {} not supported"
 msgstr "El tipo de campo {} no compatible"
 
@@ -577,8 +577,8 @@ msgid ""
 "Template style is improperly configured only options are 'standard' or "
 "'tabs' (standard by default)."
 msgstr ""
-"El estilo de la plantilla está configurado incorrectamente, las opciones son"
-" 'estándar' o 'pestañas' (estándar por defecto)."
+"El estilo de la plantilla está configurado incorrectamente, las opciones son "
+"'estándar' o 'pestañas' (estándar por defecto)."
 
 #: views/generic/create_update.py:466 views/generic/create_update.py:567
 #: views/generic/delete.py:54 views/generic/detail.py:20

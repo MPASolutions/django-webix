@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-18 15:50+0100\n"
+"POT-Creation-Date: 2026-04-15 10:28+0200\n"
 "PO-Revision-Date: 2023-09-07 15:14+0200\n"
 "Last-Translator: Stefano Menegon <dallago@mpasol.it>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -175,26 +175,26 @@ msgstr "%s modifié."
 msgid "MultipleChoiceField is available only with PRO webix license"
 msgstr "Le champs ChoixMultiple n'est disponible qu'avec la licence Webix PRO"
 
-#: forms/forms.py:958 forms/forms.py:991 forms/forms.py:1062
-#: forms/forms.py:1127 forms/forms.py:1219
+#: forms/forms.py:958 forms/forms.py:992 forms/forms.py:1064
+#: forms/forms.py:1131 forms/forms.py:1225
 msgid "Write and select"
 msgstr ""
 
-#: forms/forms.py:1103 forms/forms.py:1151
+#: forms/forms.py:1106 forms/forms.py:1156
 #, fuzzy
 #| msgid "Click to select"
 msgid "Click and select"
 msgstr "Cliquer pour sélectionner"
 
-#: forms/forms.py:1270
+#: forms/forms.py:1277
 msgid "Initial value {} for geo field {} is not supported"
 msgstr "La valeur initiale {} pour le champ geo {} n'est pas valide"
 
-#: forms/forms.py:1309
+#: forms/forms.py:1316
 msgid "Edit"
 msgstr "Modifier"
 
-#: forms/forms.py:1469
+#: forms/forms.py:1476
 msgid "Type of field {} not supported"
 msgstr "Type de champ {} non supporté"
 
@@ -575,8 +575,8 @@ msgid ""
 "Template style is improperly configured only options are 'standard' or "
 "'tabs' (standard by default)."
 msgstr ""
-"Le style du modèle n'est pas configuré correctement. Les seules options sont"
-" 'standard' ou 'tabs' (standard par défaut)."
+"Le style du modèle n'est pas configuré correctement. Les seules options sont "
+"'standard' ou 'tabs' (standard par défaut)."
 
 #: views/generic/create_update.py:466 views/generic/create_update.py:567
 #: views/generic/delete.py:54 views/generic/detail.py:20
@@ -634,16 +634,16 @@ msgid ""
 "No URL to redirect to.  Either provide a url or define a get_absolute_url "
 "method on the Model."
 msgstr ""
-"Pas de URL sur laquelle se rediriger. Fournir une URL ou définir une méthode"
-" get_absolute_url sur le modèle"
+"Pas de URL sur laquelle se rediriger. Fournir une URL ou définir une méthode "
+"get_absolute_url sur le modèle"
 
 #: views/generic/delete.py:106
 msgid ""
 "No URL to failure redirect to.  Either provide a url or define a "
 "get_absolute_url method on the Model."
 msgstr ""
-"En cas d'échec de redirection, adresse URL inexistante. Soit vous fournissez"
-" une adresse URL, soit vous définissez  une méthode get_absolute_url sur le "
+"En cas d'échec de redirection, adresse URL inexistante. Soit vous fournissez "
+"une adresse URL, soit vous définissez  une méthode get_absolute_url sur le "
 "Model"
 
 #: views/generic/list.py:724
