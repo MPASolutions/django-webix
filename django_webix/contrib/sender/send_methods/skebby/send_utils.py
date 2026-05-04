@@ -180,6 +180,7 @@ def send(
     Send Sebby sms
 
     :param recipients: Dict {'<app_label>.<model>': [<id>, <id>]}
+    :param subject: Subject of message
     :param body: Body of message
     :param message_sent: MessageSent instance
     :param request:
@@ -218,6 +219,9 @@ def send(
         # Connection
         skebby = Skebby()
         skebby.authentication.session_key(username=config_skebby["username"], password=config_skebby["password"])
+
+        # clean body from "carriage return" \r
+        body = body.replace("\r\n", "\n")
 
         # Set message configuration
         send_configuration = {
