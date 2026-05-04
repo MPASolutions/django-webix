@@ -1,5 +1,6 @@
 from django.conf import settings
-from django.http import HttpRequest, HttpResponseRedirect
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.deprecation import MiddlewareMixin
 from django_user_agents.utils import get_user_agent
@@ -52,3 +53,65 @@ class UserAgentLimitMiddleware(MiddlewareMixin):
             if limit_version is not None and major_version < limit_version:
                 if reverse(url_redirect) != request.path:
                     return HttpResponseRedirect(reverse(url_redirect))
+
+
+class WebixAjaxLoginRedirectMiddleware:
+    """Intercetta redirect verso settings.LOGIN_URL su richieste XHR e li sostituisce
+    con una response JS che mostra un webix.modalbox e poi redirige in JS.
+
+    Necessario perche' load_js usa dataType="script" e jQuery passa il body al
+    converter "text script", causando SyntaxError quando il body e' HTML (pagina
+    login). Questo middleware traduce il redirect HTTP in JS comprensibile da
+    load_js / webix.
+
+    Indipendente rispetto al backend di autenticazione: si attiva su qualsiasi
+    301/302 verso settings.LOGIN_URL, a prescindere da Django auth standard,
+    OIDC o altro.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+        self._login_url_cache = None
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        if response.status_code not in (301, 302):
+            return response
+        if not self._is_xhr(request):
+            return response
+        if not self._is_login_redirect(response):
+            return response
+        login_url = response.get("Location") or self._login_url()
+        js = render_to_string("django_webix/redirect_to_login.js", {"login_url": login_url})
+        return HttpResponse(js, content_type="application/javascript; charset=utf-8", status=200)
+
+    @staticmethod
+    def _is_xhr(request: HttpRequest) -> bool:
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return True
+        accept = request.headers.get("Accept", "")
+        return "application/javascript" in accept or "text/javascript" in accept
+
+    def _is_login_redirect(self, response) -> bool:
+        location = response.get("Location", "")
+        if not location:
+            return False
+        login_url = self._login_url()
+        if not login_url:
+            return False
+        return location.startswith(login_url) or login_url in location
+
+    def _login_url(self) -> str | None:
+        if self._login_url_cache is not None:
+            return self._login_url_cache
+        url = getattr(settings, "LOGIN_URL", None)
+        if not url:
+            return None
+        if url.startswith("/") or url.startswith("http"):
+            self._login_url_cache = url
+        else:
+            try:
+                self._login_url_cache = reverse(url)
+            except Exception:
+                self._login_url_cache = None
+        return self._login_url_cache
