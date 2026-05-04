@@ -8,13 +8,14 @@ let isListenerPopstateAdded = false;
 
 if (!isListenerPopstateAdded) {
     window.addEventListener('popstate', function(event) {
-        console.log("Evento popstate scatenato!");
-        let _url = window.location.href;
-        let urlObj = new URL(_url);
-        let searchParams = new URLSearchParams(urlObj.search);
-        let state = searchParams.get('state');
-        let tab = searchParams.get('tab');
-        load_js(state);
+        const urlObj = new URL(window.location.href);
+        const state = (event.state && event.state.lnk) || urlObj.searchParams.get('state');
+        if (state && state !== 'null' && state !== 'undefined') {
+            console.debug('popstate: browser navigated back/forward, restoring state from URL', state);
+            load_js(state);
+        } else {
+            console.debug('popstate: no state in URL, ignoring (initial history entry)');
+        }
     });
     isListenerPopstateAdded = true;
 }

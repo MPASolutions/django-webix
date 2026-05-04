@@ -29,6 +29,11 @@ function load_js(lnk, hide, area, method, data, headers, dataType, abortAllPendi
     enableHistory = typeof enableHistory !== 'undefined' ? enableHistory : true;
     overlay = typeof overlay !== 'undefined' ? overlay : true;
 
+    if (dataType !== 'json' && (lnk === null || lnk === undefined || lnk === '')) {
+        console.warn('load_js called with empty lnk, aborting');
+        return;
+    }
+
     if (abortAllPending == true) {
         $.xhrPoolAbortAll();
     }
@@ -75,7 +80,7 @@ function load_js(lnk, hide, area, method, data, headers, dataType, abortAllPendi
             }
         })
     } else {
-        if (lnk != '') {
+        if (lnk != null && lnk !== '') {
 
             if ($$('{{ webix_overlay_container_id }}') !== undefined && $$('{{ webix_overlay_container_id }}') !== null && $$('{{ webix_overlay_container_id }}').showOverlay !== undefined)
                 $$('{{ webix_overlay_container_id }}').showOverlay("<img src='{% static 'django_webix/loading.gif' %}'>");
@@ -107,11 +112,16 @@ function load_js(lnk, hide, area, method, data, headers, dataType, abortAllPendi
                     // change state
                     {% if history_enable %}
                     if (enableHistory == true) {
-                        extra_url = '?state=' + lnk;
-                        if ($$('main_content_right') != undefined) {
-                            extra_url += '&tab=' + $$('main_content_right').getValue();
+                        var tabVal = ($$('main_content_right') != undefined) ? $$('main_content_right').getValue() : null;
+                        var extra_url = '?state=' + encodeURIComponent(lnk);
+                        if (tabVal != null) {
+                            extra_url += '&tab=' + encodeURIComponent(tabVal);
                         }
-                        history.pushState(null, null, extra_url);
+                        {# dedup: skip pushState if current state already matches lnk (avoid duplicate entries on double click / reload) #}
+                        var currentState = new URLSearchParams(window.location.search).get('state');
+                        if (currentState !== lnk) {
+                            history.pushState({ lnk: lnk, tab: tabVal }, '', extra_url);
+                        }
                     }
                     {% endif %}
                 }
