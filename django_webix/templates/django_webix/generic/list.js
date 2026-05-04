@@ -624,6 +624,10 @@ if (
         {% endif %}
 
         function {{ view_prefix }}enable_datatable_custom_ui() {
+            {# early return when datatable/pager are missing (user navigated away before onAfterLoad fired) #}
+            if (!$$("{{ view_prefix }}datatable") || !$$("{{ view_prefix }}datatable_pager")) {
+                return;
+            }
             {# init and remove pager and scroll #}
             {{ view_prefix }}save_state(area='init');
             {# attach save state #}
