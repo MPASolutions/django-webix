@@ -2,6 +2,8 @@
 
 function set_autocomplete_reload(selector, QS, finally_function) {
     var a = $$(selector);
+    {# selector removed from DOM (user navigated away during async call) #}
+    if (!a) return;
     var d = a.getList();
     if(a.config.view === 'multicombo' || a.config.view === 'multiselect'){
         if(d.config.dataFeed == undefined) {
@@ -30,6 +32,8 @@ function set_autocomplete_reload(selector, QS, finally_function) {
 
 function set_autocomplete_value(selector, QS, value, finally_function) {
     var a = $$(selector);
+    {# selector removed from DOM (user navigated away during async call) #}
+    if (!a) return;
     var d = a.getList();
     if(a.config.view === 'multicombo' || a.config.view === 'multiselect'){
         if(d.config.dataFeed == undefined) {
@@ -54,6 +58,8 @@ function set_autocomplete_value(selector, QS, value, finally_function) {
 
 function set_autocomplete(selector, QS, finally_function, no_reload) {
     var a = $$(selector);
+    {# selector removed from DOM (user navigated away during async call) #}
+    if (!a) return;
     var d = a.getList();
     if(a.config.view === 'multicombo' || a.config.view === 'multiselect'){
         d.define('dataFeed', QS);
@@ -77,6 +83,8 @@ function set_autocomplete(selector, QS, finally_function, no_reload) {
 
 function set_autocomplete_empty(selector, QS, finally_function) {
     var a = $$(selector);
+    {# selector removed from DOM (user navigated away during async call) #}
+    if (!a) return;
     var d = a.getList();
     d.load(QS + '&filter[value]=').finally(finally_function);
 }
