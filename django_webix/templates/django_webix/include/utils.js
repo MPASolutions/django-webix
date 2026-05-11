@@ -12,7 +12,8 @@ if (!isListenerPopstateAdded) {
         const state = (event.state && event.state.lnk) || urlObj.searchParams.get('state');
         if (state && state !== 'null' && state !== 'undefined') {
             console.debug('popstate: browser navigated back/forward, restoring state from URL', state);
-            load_js(state);
+            // abort pending xhr so stale .done() callbacks won't run on widgets that are about to be replaced
+            load_js(state, undefined, undefined, undefined, undefined, undefined, undefined, true);
         } else {
             console.debug('popstate: no state in URL, ignoring (initial history entry)');
         }
