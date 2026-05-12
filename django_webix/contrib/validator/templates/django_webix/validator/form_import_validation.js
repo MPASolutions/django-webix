@@ -179,7 +179,7 @@ webix.ui({
             label: "{{_("Close and correct")|escapejs}}",
             on: {
               'onItemClick': function (id) {
-                $$('err_pop').close();
+                if ($$('err_pop')) $$('err_pop').close();
               }
             }
           },

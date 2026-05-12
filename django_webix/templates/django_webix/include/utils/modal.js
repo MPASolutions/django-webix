@@ -26,7 +26,7 @@ function image_modal(url, width, height, id) {
                     label: '{{_("Close")|escapejs}}',
                     width: 100,
                     align: 'right',
-                    click: "$$('" + id + "').close();"
+                    click: "if ($$('" + id + "')) $$('" + id + "').close();"
                 }
             ]
         },

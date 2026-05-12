@@ -11,6 +11,7 @@
           if ('exist' in result && result.exist) {
             var file_path = result.url;
             if (pdf_view &&'is_pdf' in result && result.is_pdf){
+                if ($$('pdfviewer_window')) { $$('pdfviewer_window').close(); }
                 webix.ui({
                   view:"window",
                   id:"pdfviewer_window",
@@ -26,7 +27,7 @@
                   head:{
                     view:"toolbar", cols:[
                       {},
-                      { view:"button", label: 'Chiudi', width: 100, align: 'left', click:function(){ $$('pdfviewer_window').close(); }}
+                      { view:"button", label: 'Chiudi', width: 100, align: 'left', click:function(){ if ($$('pdfviewer_window')) $$('pdfviewer_window').close(); }}
                     ]
                   },
                   body:{
