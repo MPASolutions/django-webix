@@ -690,7 +690,8 @@ class CheckAttachmentView(View):
             attachment = model_class.objects.filter(pk=pk_attachment).first()
             if attachment is not None and hasattr(attachment, model_class.get_file_fieldpath()):
                 file_field = getattr(attachment, model_class.get_file_fieldpath())
-                if file_field.storage.exists(file_field.name):
+                # Skip storage exists() if FileField empty: backend may reject empty key with validation error
+                if file_field and file_field.name and file_field.storage.exists(file_field.name):
                     is_pdf = False
                     if (
                         file_field.name.split(".")[-1] == "pdf"
@@ -1150,7 +1151,8 @@ class DownloadAttachment(View):
         attachment = get_object_or_404(model_class, uuid=uuid_attachment)
         if attachment is not None and hasattr(attachment, model_class.get_file_fieldpath()):
             file_field = getattr(attachment, model_class.get_file_fieldpath())
-            if file_field.storage.exists(file_field.name):
+            # Skip storage exists() if FileField empty: backend may reject empty key with validation error
+            if file_field and file_field.name and file_field.storage.exists(file_field.name):
                 return HttpResponseRedirect(file_field.url)
 
         raise Http404("Invalid request")
