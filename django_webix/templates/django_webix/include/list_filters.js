@@ -124,8 +124,13 @@ function {{ view_prefix }}apply_filters() {
         advanced_filter_count = '';
     }
     $('#{{ view_prefix }}django_webix_filter_counter').text(advanced_filter_count + extra);
-    $$('{{ view_prefix }}filter').setValue('1');
-    $$('{{ view_prefix }}datatable').filterByAll();
+    var filter_view = $$('{{ view_prefix }}filter');
+    var datatable_view = $$('{{ view_prefix }}datatable');
+    if (filter_view === undefined || datatable_view === undefined) {
+        return;
+    }
+    filter_view.setValue('1');
+    datatable_view.filterByAll();
 }
 
 function {{ view_prefix }}remove_filters() {
