@@ -11,7 +11,7 @@ authors = [
 ]
 license = {text = "GNU GPLv3 License"}
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.10"
 classifiers = [
     "Environment :: Web Environment",
     "Framework :: Django",
@@ -20,6 +20,7 @@ classifiers = [
     "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
+    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.12",
     "Topic :: Internet :: WWW/HTTP",
     "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
@@ -53,6 +54,16 @@ dependencies = [
 # Develop dependencies (optional)
 [project.optional-dependencies]
 dev = [
+    "pytest>=8.0",
+    "pytest-django>=4.10",
+    "pytest-cov>=5.0",
+    "coverage[toml]>=7.0",
+    "model-bakery>=1.20",
+    "pytest-mock>=3.14",
+    "feincms",
+    "django-dal",
+    "django-filtersmerger",
+    "openpyxl>=3.1",  # test validator (xlsx parse)
 ]
 
 [project.urls]
@@ -102,12 +113,12 @@ max-line-length = 119
 exclude = [".git", "__pycache__"]
 # max-complexity = 15
 
-# [tool.pytest.ini_options]
-# DJANGO_SETTINGS_MODULE = "prjcore.settings"
-# python_files = ["test_*.py", "*_test.py", "testing/python/*.py"]
-# filterwarnings = [
-#     "error",
-#     "ignore::DeprecationWarning:",
-#     "ignore::django.utils.deprecation.RemovedInDjango60Warning",
-#     "ignore::cryptography.utils.CryptographyDeprecationWarning",
-# ]
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+python_files = ["test_*.py", "*_test.py"]
+pythonpath = ["."]
+xfail_strict = true
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+]

@@ -1,6 +1,31 @@
 stages:
+  - test
   - deploy-docs
   - security
+
+.test_template: &test_template
+  stage: test
+  before_script:
+    - python -m pip install --upgrade pip setuptools wheel
+    - pip install -e ".[dev]"
+    - pip install "django>=5.2,<5.3"
+  script:
+    - pytest tests/ -v --tb=short --cov=django_webix --cov-report=term-missing --cov-report=xml --cov-fail-under=67
+  coverage: '/^TOTAL\s+\d+\s+\d+\s+\d+\s+\d+\s+(\d+\.?\d*)%/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+    expire_in: 1 week
+
+test:python3.10-django5.2:
+  <<: *test_template
+  image: python:3.10
+
+test:python3.12-django5.2:
+  <<: *test_template
+  image: python:3.12
 
 build-sphinx:
   image: ubuntu:24.04

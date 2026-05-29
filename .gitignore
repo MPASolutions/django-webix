@@ -44,6 +44,13 @@ pip-log.txt
 .tox
 nosetests.xml
 htmlcov
+coverage.xml
+.pytest_cache
+
+# Local test artifacts
+db.sqlite3
+tests/media/
+media/
 
 # Mr Developer
 .mr.developer.cfg

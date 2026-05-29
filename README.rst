@@ -120,13 +120,33 @@ Include ``webix static files`` folder in your django staticfiles folder as ``web
 Running Tests
 -------------
 
-Does the code actually work?
+Test suite pytest interna al pacchetto. ~1177 test su API pubblica
+(forms, views generic, contrib admin/sender/validator/filter/extra_fields).
+Coverage tipica >= 65%.
+
+Esecuzione locale:
 
 .. code-block:: bash
 
-    $ source <YOURVIRTUALENV>/bin/activate
-    $ (myenv) $ pip install tox
-    $ (myenv) $ tox
+    $ python -m venv .venv
+    $ source .venv/bin/activate
+    $ pip install -e ".[dev]"
+    $ pytest tests/ -v
+
+Coverage:
+
+.. code-block:: bash
+
+    $ coverage run --source=django_webix -m pytest tests/
+    $ coverage report --include="django_webix/*"
+    $ coverage html  # report HTML in htmlcov/
+
+Matrice tox (Python 3.10 + 3.12, Django 5.2):
+
+.. code-block:: bash
+
+    $ pip install tox
+    $ tox
 
 
 Sponsors
