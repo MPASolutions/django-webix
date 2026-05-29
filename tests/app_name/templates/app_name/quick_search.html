@@ -1,0 +1,6 @@
+<h1>Ricerca rapida libri</h1>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Cerca</button>
+</form>

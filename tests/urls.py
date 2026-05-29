@@ -1,3 +1,4 @@
+from django.contrib import admin
 from django.urls import include, path
 from django_webix.contrib.admin import site
 from tests.app_name.views import (
@@ -7,6 +8,7 @@ from tests.app_name.views import (
     MyModelCreateView,
     MyModelDeleteBaseView,
     MyModelDeleteView,
+    MyModelDetailBaseView,
     MyModelListBaseView,
     MyModelListView,
     MyModelUpdateBaseView,
@@ -27,14 +29,18 @@ from tests.app_name.views_urls import (
 )
 
 urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("books/", include("tests.app_name.urls_book")),
     path("django-webix/", include("django_webix.urls")),
-    path("main/", site.urls),
+    path("dwadmin/", site.urls),  # Webix admin (mirror POC namespace)
     path("django_webix/auth/", include("django_webix.contrib.auth.urls")),
+    path("dwsender/", include("django_webix.contrib.sender.urls")),
     path("mylogin", MyLoginView.as_view(), name="mylogin"),
     path("mymodel/base/create", MyModelCreateBaseView.as_view(), name="app_name.mymodel.base.create"),
     path("mymodel/base/update/<int:pk>", MyModelUpdateBaseView.as_view(), name="app_name.mymodel.base.update"),
     path("mymodel/base/delete/<int:pk>", MyModelDeleteBaseView.as_view(), name="app_name.mymodel.base.delete"),
     path("mymodel/base/list", MyModelListBaseView.as_view(), name="app_name.mymodel.base.list"),
+    path("mymodel/base/detail/<int:pk>", MyModelDetailBaseView.as_view(), name="app_name.mymodel.base.detail"),
     path("mymodel/list", MyModelListView.as_view(), name="app_name.mymodel.list"),
     path("mymodel/create", MyModelCreateView.as_view(), name="app_name.mymodel.create"),
     path("mymodel/create_error", MyModelCreateErrorView.as_view(), name="app_name.mymodel.create_error"),

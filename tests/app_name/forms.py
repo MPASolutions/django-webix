@@ -4,7 +4,7 @@ from django import forms
 from django_webix.forms import WebixForm, WebixModelForm, WebixStackedInlineFormSet, WebixTabularInlineFormSet
 from django_webix.forms.formsets import BaseWebixInlineFormSet
 
-from .models import InlineEmptyModel, InlineModel, InlineStackedModel, MyModel
+from .models import Book, Chapter, InlineEmptyModel, InlineModel, InlineStackedModel, MyModel, Review
 
 
 class MyLoginForm(WebixForm):
@@ -68,3 +68,27 @@ class MyModelForm(WebixModelForm):
     class Meta:
         model = MyModel
         fields = "__all__"
+
+
+class BookForm(WebixModelForm):
+    """Form per Book usato dalle BookCreateView/BookUpdateView nei test portati.
+    Mirror minimal di dj/testapp/forms.py:16-19.
+    """
+
+    class Meta:
+        model = Book
+        fields = ["title", "author", "isbn", "published_year", "cover", "genres"]
+
+
+class ChapterInline(WebixTabularInlineFormSet):
+    """Inline tabular per Book.chapters. Mirror POC."""
+
+    model = Chapter
+    fields = "__all__"
+
+
+class ReviewInline(WebixStackedInlineFormSet):
+    """Inline stacked per Book.reviews. Mirror POC."""
+
+    model = Review
+    fields = "__all__"
