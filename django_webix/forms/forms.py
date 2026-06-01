@@ -3,7 +3,7 @@ import datetime
 import os
 from collections import OrderedDict, defaultdict
 from json import dumps, loads
-from random import randint
+from uuid import uuid4
 
 import django
 import six
@@ -650,7 +650,7 @@ class BaseWebixMixin:
                     if get_thumbnail is not None:
                         img_small = get_thumbnail(initial, "150x100", quality=85)
                         img_big = get_thumbnail(initial, "500x400", quality=85)
-                        key = randint(1, 100000)
+                        key = uuid4().hex
                         _template_file = "<img src=\"{}\"  onclick=\"image_modal('{}',{},{},'{}')\">".format(
                             img_small.url, img_big.url, 500, 400, str(key)
                         )
