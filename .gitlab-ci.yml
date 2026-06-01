@@ -6,6 +6,7 @@ stages:
 .test_template: &test_template
   stage: test
   before_script:
+    - apt-get update && apt-get install -y --no-install-recommends binutils libproj-dev gdal-bin libgdal-dev libgeos-dev
     - python -m pip install --upgrade pip setuptools wheel
     - pip install -e ".[dev]"
     - pip install "django>=5.2,<5.3"
