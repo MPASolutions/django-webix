@@ -19,6 +19,8 @@ stages:
     - pytest tests/ -v --tb=short --cov=django_webix --cov-report=term-missing --cov-report=xml --cov-fail-under=67
   coverage: '/^TOTAL\s+\d+\s+\d+\s+\d+\s+\d+\s+(\d+\.?\d*)%/'
   artifacts:
+    paths:
+      - coverage.xml  # kept as a plain artifact so the sonar job can read it
     reports:
       coverage_report:
         coverage_format: cobertura
