@@ -25,10 +25,6 @@ stages:
         path: coverage.xml
     expire_in: 1 week
 
-test:python3.10-django5.2:
-  <<: *test_template
-  image: python:3.10
-
 test:python3.12-django5.2:
   <<: *test_template
   image: python:3.12

@@ -11,7 +11,7 @@ authors = [
 ]
 license = {text = "GNU GPLv3 License"}
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 classifiers = [
     "Environment :: Web Environment",
     "Framework :: Django",
@@ -20,7 +20,6 @@ classifiers = [
     "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.12",
     "Topic :: Internet :: WWW/HTTP",
     "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
@@ -64,6 +63,7 @@ dev = [
     "django-dal",
     "django-filtersmerger",
     "openpyxl>=3.1",  # test validator (xlsx parse)
+    "psycopg2-binary>=2.9",  # django.contrib.postgres imported by contrib.filter
 ]
 
 [project.urls]
