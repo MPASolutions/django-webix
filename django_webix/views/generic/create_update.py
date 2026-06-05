@@ -213,6 +213,16 @@ class WebixCreateUpdateMixin:
     def inlines_save(self, inlines):
         for formset in inlines:
             for inline in formset:
+                # Skip rows that formset.save() would delete or that failed
+                # validation: calling inline.save() on them raises ValueError
+                # ("data didn't validate") and breaks the whole request.
+                # A row can be invalid yet keep the formset valid when it is
+                # flagged for deletion (Django excludes deleted rows from
+                # formset validity).
+                if formset.can_delete and formset._should_delete_form(inline):
+                    continue
+                if inline.errors:
+                    continue
                 obj = inline.instance
                 if obj is not None:
                     for field in obj._meta.fields:
