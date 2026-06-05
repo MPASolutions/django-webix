@@ -2,10 +2,17 @@
 
 function {{ view_prefix }}get_filters_qsets() {
     var qsets = [];
-    var columns = $$('{{ view_prefix }}datatable').getColumns(true);
+    var datatable = $$('{{ view_prefix }}datatable');
+    if (datatable === undefined) {
+        return {'operator': 'AND', 'qsets': qsets};
+    }
+    var columns = datatable.getColumns(true);
     $.each(columns, function (index, el) {
         el = columns[index];
-        ds_filter = $$('{{ view_prefix }}datatable').getFilter(el.id);
+        if (el === undefined || el.id === undefined) {
+            return true;  // continue $.each
+        }
+        ds_filter = datatable.getFilter(el.id);
         if ((ds_filter != null) && (ds_filter != undefined)) {
             if (ds_filter.getValue != undefined) {
                 value = ds_filter.getValue();
