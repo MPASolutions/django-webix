@@ -99,6 +99,10 @@ def check_state_history(same_sender_name: bool = True) -> dict[str, str | int]:
                 if same_sender_name is True and communication["sender"] != CONFIG_SKEBBY["sender_string"]:
                     continue
 
+                # some times there is no order_id
+                if communication.get("order_id") is None:
+                    continue
+
                 # Estraggo la comunicazione con lo stesso order_id
                 message_recipient = MessageRecipient.objects.filter(
                     message_sent__send_method="skebby.django_webix.contrib.sender.send_methods.skebby.send",
