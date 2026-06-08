@@ -84,3 +84,28 @@ function custom_button_rm(obj, common, value) {
 function custom_button_detail(obj, common, value) {
     return '<div title="{{_("Detail")|escapejs}}"><i style="cursor:pointer" class="webix_icon fas fa-external-link-square-alt"></i></div>'
 }
+
+// Runs callback(map) once the WebGIS widget is mounted and its layers are loaded.
+// Polls every 500ms up to 5s; beyond that, shows a message instead of throwing.
+// Prevents "Cannot read properties of undefined (reading 'goToWebgisPk')" when
+// "go to map" is clicked before leaflet finishes init (setTimeout 300ms + layer AJAX).
+function whenWebgisReady(callback) {
+    var attempts = 0;
+    var maxAttempts = 10;   // 10 x 500ms = 5s
+    (function poll() {
+        var map = $$("map");
+        if (map && map.jontext !== undefined) {
+            callback(map);
+            return;
+        }
+        if (++attempts >= maxAttempts) {
+            webix.message({
+                type: "debug",
+                expire: 5000,
+                text: "{{_("Oops... the WebGIS is not ready. Wait for it to load and try again.")|escapejs}}"
+            });
+            return;
+        }
+        setTimeout(poll, 500);
+    })();
+}

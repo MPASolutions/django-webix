@@ -236,9 +236,13 @@ function {{ view_prefix }}actions_execute(action, ids, all) {
     {% block action_execute %}
     {% for layer in layers_actions %}
     if (action=='gotowebgis_{{ layer.codename }}') {
-        $$("map").goToWebgisPks('{{layer.qxsname}}', '{{ pk_field_name }}', ids, 'selectMode');
+        whenWebgisReady(function (map) {
+            map.goToWebgisPks('{{layer.qxsname}}', '{{ pk_field_name }}', ids, 'selectMode');
+        });
     } else if (action=='filtertowebgis_{{ layer.codename }}') {
-        $$("map").goToWebgisPks('{{layer.qxsname}}', '{{ pk_field_name }}', ids, 'filterMode');
+        whenWebgisReady(function (map) {
+            map.goToWebgisPks('{{layer.qxsname}}', '{{ pk_field_name }}', ids, 'filterMode');
+        });
     }
     {% endfor %}
     {% for action_key, action in actions.items %} if (action=='{{ action_key }}') {

@@ -1316,7 +1316,7 @@ class BaseWebixMixin:
                             "value": _("Edit"),
                             "width": 70,
                             "on": {
-                                "onItemClick": "(function (id, e) {{ $$('map').goToWebgisPk($$('{layer_selector}').getValue(),'{pk_field_name}', {object_pk}, '{mode}', '{field_name}') }})".format(  # noqa: E501
+                                "onItemClick": "(function (id, e) {{ whenWebgisReady(function (map) {{ map.goToWebgisPk($$('{layer_selector}').getValue(),'{pk_field_name}', {object_pk}, '{mode}', '{field_name}') }}) }})".format(  # noqa: E501
                                     layer_selector=self[name].auto_id + "_layer",
                                     pk_field_name=model._meta.pk.name,
                                     object_pk="'{}'".format(object_pk) if object_pk is not None else "undefined",

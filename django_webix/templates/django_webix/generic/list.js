@@ -522,7 +522,9 @@ if (
                     {% for layer in layers_columns %}
                     if ((id.column == 'cmd_gotomap_{{layer.codename}}')) {
                         if (String(el.{{ layer.geofieldname }}_available).toLowerCase() == "true") {
-                            $$("map").goToWebgisPk('{{layer.qxsname}}', '{{ pk_field_name }}', el.{{column_id}});
+                            whenWebgisReady(function (map) {
+                                map.goToWebgisPk('{{layer.qxsname}}', '{{ pk_field_name }}', el.{{column_id}});
+                            });
                         }
                     } else
                     {% endfor %}
