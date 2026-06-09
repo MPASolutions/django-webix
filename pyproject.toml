@@ -37,7 +37,7 @@ dependencies = [
     "django-hijack==3.7.4",
     "django-mptt==0.18.0",
     "celery==5.5.3",
-    "requests==2.32.5",
+    "requests==2.34.2",
     "amqp==5.3.1",
     "billiard==4.2.2",
     "kombu==5.5.4",
