@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-15 10:28+0200\n"
+"POT-Creation-Date: 2026-06-09 16:19+0200\n"
 "PO-Revision-Date: 2023-09-07 15:14+0200\n"
 "Last-Translator: Stefano Menegon <dallago@mpasol.it>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -175,26 +175,26 @@ msgstr "%s modifié."
 msgid "MultipleChoiceField is available only with PRO webix license"
 msgstr "Le champs ChoixMultiple n'est disponible qu'avec la licence Webix PRO"
 
-#: forms/forms.py:958 forms/forms.py:992 forms/forms.py:1064
-#: forms/forms.py:1131 forms/forms.py:1225
+#: forms/forms.py:967 forms/forms.py:1001 forms/forms.py:1073
+#: forms/forms.py:1140 forms/forms.py:1234
 msgid "Write and select"
 msgstr ""
 
-#: forms/forms.py:1106 forms/forms.py:1156
+#: forms/forms.py:1115 forms/forms.py:1165
 #, fuzzy
 #| msgid "Click to select"
 msgid "Click and select"
 msgstr "Cliquer pour sélectionner"
 
-#: forms/forms.py:1277
+#: forms/forms.py:1286
 msgid "Initial value {} for geo field {} is not supported"
 msgstr "La valeur initiale {} pour le champ geo {} n'est pas valide"
 
-#: forms/forms.py:1316
+#: forms/forms.py:1325
 msgid "Edit"
 msgstr "Modifier"
 
-#: forms/forms.py:1476
+#: forms/forms.py:1485
 msgid "Type of field {} not supported"
 msgstr "Type de champ {} non supporté"
 
@@ -241,52 +241,52 @@ msgid "Advanced filter"
 msgstr "Filtre avancé"
 
 #: templates/django_webix/generic/list.js:173
-#: templates/django_webix/generic/list.js:244
+#: templates/django_webix/generic/list.js:258
 #: templates/django_webix/include/toolbar_navigation.js:49
-#: templates/django_webix/include/toolbar_navigation.js:106
+#: templates/django_webix/include/toolbar_navigation.js:108
 #: views/generic/list.py:926
 msgid "Go to map"
 msgstr "Aller sur la carte"
 
 #: templates/django_webix/generic/list.js:175
 #: templates/django_webix/include/toolbar_navigation.js:45
-#: templates/django_webix/include/toolbar_navigation.js:102
+#: templates/django_webix/include/toolbar_navigation.js:104
 msgid "Geometry does not exist"
 msgstr "La géometrie de l'objet n'exsiste pas"
 
-#: templates/django_webix/generic/list.js:257
+#: templates/django_webix/generic/list.js:271
 msgid "Remove filters"
 msgstr "Supprimer les filtres"
 
-#: templates/django_webix/generic/list.js:258
+#: templates/django_webix/generic/list.js:272
 msgid "Apply filters"
 msgstr "Appliquer des filtres"
 
-#: templates/django_webix/generic/list.js:258
+#: templates/django_webix/generic/list.js:272
 msgid "Filter"
 msgstr "Filtrer"
 
-#: templates/django_webix/generic/list.js:490
+#: templates/django_webix/generic/list.js:598
 msgid "You do not have permission to edit this item"
 msgstr ""
 
-#: templates/django_webix/generic/list.js:492
-#: templates/django_webix/include/utils/ajax.js:69
-#: templates/django_webix/include/utils/ajax.js:129
+#: templates/django_webix/generic/list.js:600
+#: templates/django_webix/include/utils/ajax.js:74
+#: templates/django_webix/include/utils/ajax.js:139
 msgid "Server error"
 msgstr "Erreur du serveur"
 
-#: templates/django_webix/generic/list.js:547
+#: templates/django_webix/generic/list.js:659
 msgid "Continue"
 msgstr ""
 
-#: templates/django_webix/generic/list.js:548
+#: templates/django_webix/generic/list.js:660
 #: templates/django_webix/include/form_warnings.js:52
 #: views/generic/decorators.py:35 views/generic/list.py:131
 msgid "Undo"
 msgstr "Annuler"
 
-#: templates/django_webix/generic/list.js:570
+#: templates/django_webix/generic/list.js:682
 msgid "Double click to edit the element"
 msgstr "Double cliquer pour modifier l'élément"
 
@@ -336,7 +336,7 @@ msgstr "Nouvel élément"
 #: templates/django_webix/include/edit_inline/stacked.js:56
 #: templates/django_webix/include/edit_inline/tabular.js:54
 #: templates/django_webix/include/toolbar_navigation.js:37
-#: templates/django_webix/include/toolbar_navigation.js:94
+#: templates/django_webix/include/toolbar_navigation.js:96
 msgid "Add"
 msgstr "Ajouter"
 
@@ -405,6 +405,7 @@ msgid "Data type"
 msgstr "Type de donnée"
 
 #: templates/django_webix/include/list_pager.js:13
+#: templates/django_webix/include/utils/_page_master_checkbox.js:61
 msgid "Select all"
 msgstr "Tout sélectionner"
 
@@ -412,7 +413,7 @@ msgstr "Tout sélectionner"
 msgid "Cancel selection"
 msgstr "Effacer la sélection"
 
-#: templates/django_webix/include/list_pager.js:89
+#: templates/django_webix/include/list_pager.js:104
 #: views/generic/decorators.py:33 views/generic/list.py:129
 msgid "Go"
 msgstr "Entrer"
@@ -440,7 +441,6 @@ msgstr "de"
 
 #: templates/django_webix/include/toolbar_list.js:43
 #: templates/django_webix/include/toolbar_list.js:52
-#: templates/django_webix/include/utils/webix_extensions.js:30
 msgid "All"
 msgstr "Tous"
 
@@ -458,20 +458,37 @@ msgid "Add new"
 msgstr "Ajouter un nouveau"
 
 #: templates/django_webix/include/toolbar_navigation.js:14
-#: templates/django_webix/include/toolbar_navigation.js:71
+#: templates/django_webix/include/toolbar_navigation.js:73
 msgid "Back"
 msgstr "Retour"
 
 #: templates/django_webix/include/toolbar_navigation.js:25
-#: templates/django_webix/include/toolbar_navigation.js:82
+#: templates/django_webix/include/toolbar_navigation.js:84
 msgid "Back to list"
 msgstr "Retour à la liste"
 
-#: templates/django_webix/include/toolbar_navigation.js:119
+#: templates/django_webix/include/toolbar_navigation.js:123
 msgid "Reload"
 msgstr ""
 
-#: templates/django_webix/include/utils/ajax.js:127
+#: templates/django_webix/include/utils/_page_master_checkbox.js:56
+#, python-format
+msgid ""
+"You selected only the %(page)s elements of this page. Do you want to select "
+"all %(total)s filtered elements?"
+msgstr ""
+
+#: templates/django_webix/include/utils/_page_master_checkbox.js:59
+#, fuzzy
+#| msgid "Cancel selection"
+msgid "Extend selection"
+msgstr "Effacer la sélection"
+
+#: templates/django_webix/include/utils/_page_master_checkbox.js:62
+msgid "Keep current page"
+msgstr ""
+
+#: templates/django_webix/include/utils/ajax.js:137
 #, fuzzy
 #| msgid "Permission denied: {}"
 msgid "Permission denied"
@@ -501,15 +518,19 @@ msgstr "Supprimer l'élément"
 msgid "Detail"
 msgstr "Détail"
 
-#: templates/django_webix/include/utils/webix_extensions.js:64
+#: templates/django_webix/include/utils/templates.js:105
+msgid "Oops... the WebGIS is not ready. Wait for it to load and try again."
+msgstr ""
+
+#: templates/django_webix/include/utils/webix_extensions.js:45
 msgid "Click and change"
 msgstr "Cliquer et changer"
 
-#: templates/django_webix/include/utils/webix_extensions.js:66
+#: templates/django_webix/include/utils/webix_extensions.js:47
 msgid "Locked data"
 msgstr "Données protégées"
 
-#: templates/django_webix/include/utils/webix_extensions.js:108
+#: templates/django_webix/include/utils/webix_extensions.js:89
 msgid "Editable column"
 msgstr ""
 
@@ -578,26 +599,26 @@ msgstr ""
 "Le style du modèle n'est pas configuré correctement. Les seules options sont "
 "'standard' ou 'tabs' (standard par défaut)."
 
-#: views/generic/create_update.py:466 views/generic/create_update.py:567
+#: views/generic/create_update.py:476 views/generic/create_update.py:577
 #: views/generic/delete.py:54 views/generic/detail.py:20
 #: views/generic/list.py:1228
 msgid "View permission is not allowed"
 msgstr "La visualisation de la licence n'est pas autorisée"
 
-#: views/generic/create_update.py:469
+#: views/generic/create_update.py:479
 msgid "Add permission is not allowed"
 msgstr "Ajouter une licence n'est pas autorisé"
 
-#: views/generic/create_update.py:570
+#: views/generic/create_update.py:580
 msgid "Change permission is not allowed"
 msgstr "La modification de licence n'est pas autorisée"
 
-#: views/generic/create_update.py:629
+#: views/generic/create_update.py:639
 #, python-format
 msgid "Changed %s."
 msgstr "%s modifié."
 
-#: views/generic/create_update.py:629
+#: views/generic/create_update.py:639
 msgid "and"
 msgstr "et"
 
