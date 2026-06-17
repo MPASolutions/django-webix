@@ -17,12 +17,13 @@ window.__dw_define_page_master_checkbox = function () {
                 var column = master.getColumnConfig(config.columnId);
                 var checked = config.checked ? column.checkValue : column.uncheckValue;
 
-                var page = typeof master.getPage === "function" ? master.getPage() : 0;
                 var pager_id = master.config.pager;
+                var has_pager = !!(pager_id && $$(pager_id));
+                var page = has_pager ? master.getPage() : 0;
                 var size;
                 if (master.config.datafetch) {
                     size = master.config.datafetch;
-                } else if (pager_id && $$(pager_id)) {
+                } else if (has_pager) {
                     size = $$(pager_id).config.size;
                 } else {
                     size = master.count();
