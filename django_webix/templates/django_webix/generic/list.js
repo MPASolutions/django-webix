@@ -465,12 +465,13 @@ if (
                                     $$('{{ view_prefix }}select_all_checkbox').setValue(0);
                                 }
                             } else if (state == 1 && header_content && header_content.isChecked && header_content.isChecked() == false) {
-                                var page = typeof self.getPage === "function" ? self.getPage() : 0;
                                 var pager_id = self.config.pager;
+                                var has_pager = !!(pager_id && $$(pager_id));
+                                var page = has_pager ? self.getPage() : 0;
                                 var size;
                                 if (self.config.datafetch) {
                                     size = self.config.datafetch;
-                                } else if (pager_id && $$(pager_id)) {
+                                } else if (has_pager) {
                                     size = $$(pager_id).config.size;
                                 } else {
                                     size = self.count();
