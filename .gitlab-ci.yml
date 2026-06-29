@@ -1,7 +1,37 @@
 stages:
   - build
+  - test
+  - deploy-docs
   - security
   - deploy
+
+.test_template: &test_template
+  stage: test
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends binutils libproj-dev gdal-bin libgdal-dev libgeos-dev
+    - python -m pip install --upgrade pip setuptools wheel
+    # Internal mpasol packages: install from GitLab BEFORE the editable install so pip
+    # does not pull the unrelated abandoned PyPI packages of the same name (django-dal/
+    # django-filtersmerger 1.0.0, which use the removed ugettext and break on Django 5.2).
+    - pip install "django-dal @ git+https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.mpasol.it/devel/django-dal.git@main"
+    - pip install "django-filtersmerger @ git+https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.mpasol.it/devel/django-filtersmerger.git@main"
+    - pip install -e ".[dev]"
+    - pip install "django>=5.2,<5.3"
+  script:
+    - pytest tests/ -v --tb=short --cov=django_webix --cov-report=term-missing --cov-report=xml --cov-fail-under=67
+  coverage: '/^TOTAL\s+\d+\s+\d+\s+\d+\s+\d+\s+(\d+\.?\d*)%/'
+  artifacts:
+    paths:
+      - coverage.xml  # kept as a plain artifact so the sonar job can read it
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+    expire_in: 1 week
+
+test:python3.12-django5.2:
+  <<: *test_template
+  image: python:3.12
 
 build-sphinx:
   image: ubuntu:24.04

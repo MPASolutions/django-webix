@@ -3,7 +3,7 @@ import datetime
 import os
 from collections import OrderedDict, defaultdict
 from json import dumps, loads
-from random import randint
+from uuid import uuid4
 
 import django
 import six
@@ -526,8 +526,13 @@ class BaseWebixMixin:
                     if callable(initial):
                         # noinspection PyCallingNonCallable
                         initial = initial()
-                    if not is_naive(initial):
-                        initial = make_naive(initial)
+                    # Skip aware/naive conversion when the model default was a
+                    # raw string that no DATETIME_INPUT_FORMAT could parse:
+                    # is_naive() on str raises AttributeError. Mirror the
+                    # defensive branch already present in DateField above.
+                    if not isinstance(initial, six.string_types):
+                        if not is_naive(initial):
+                            initial = make_naive(initial)
                     if isinstance(initial, six.string_types):
                         el.update({"value": "{}".format(initial)})
                     else:
@@ -645,7 +650,7 @@ class BaseWebixMixin:
                     if get_thumbnail is not None:
                         img_small = get_thumbnail(initial, "150x100", quality=85)
                         img_big = get_thumbnail(initial, "500x400", quality=85)
-                        key = randint(1, 100000)
+                        key = uuid4().hex
                         _template_file = "<img src=\"{}\"  onclick=\"image_modal('{}',{},{},'{}')\">".format(
                             img_small.url, img_big.url, 500, 400, str(key)
                         )
@@ -701,7 +706,7 @@ class BaseWebixMixin:
                                                     "type": "icon",
                                                     "icon": "fas fa-download",
                                                     "tooltip": "{}".format(
-                                                        os.path.basename(initial.name) if initial else ""
+                                                        os.path.basename(initial if isinstance(initial, str) else initial.name) if initial else ""
                                                     ),
                                                     "width": 75,
                                                     "height": 50,
@@ -732,7 +737,7 @@ class BaseWebixMixin:
                                                     "offLabel": "",
                                                     "onLabel": _("Deleted"),
                                                     "tooltip": "{}".format(
-                                                        os.path.basename(initial.name) if initial else ""
+                                                        os.path.basename(initial if isinstance(initial, str) else initial.name) if initial else ""
                                                     ),
                                                     "width": 75,
                                                     "height": 50,
@@ -836,7 +841,15 @@ class BaseWebixMixin:
                                     "id": "block_name_" + self[name].auto_id,
                                     "borderless": True,
                                     "view": "template",
-                                    "template": "{}".format(os.path.basename(initial.name) if initial else ""),
+                                    # initial may be a FieldFile (has .name) or a str (model
+                                    # field with default="some/path"). Handle both.
+                                    "template": "{}".format(
+                                        os.path.basename(
+                                            initial if isinstance(initial, str) else initial.name
+                                        )
+                                        if initial
+                                        else ""
+                                    ),
                                     "height": 40,
                                     # attention labelAlign here not works because input is not a template
                                     "css": {
@@ -862,7 +875,7 @@ class BaseWebixMixin:
                                             "view": "button",
                                             "type": "icon",
                                             "icon": "fas fa-download",
-                                            "tooltip": "{}".format(os.path.basename(initial.name) if initial else ""),
+                                            "tooltip": "{}".format(os.path.basename(initial if isinstance(initial, str) else initial.name) if initial else ""),
                                             "css": "webix_primary",
                                             "hidden": delete_hidden,
                                             "width": 75,
@@ -888,7 +901,7 @@ class BaseWebixMixin:
                                             "onIcon": "fas fa-trash-alt",
                                             "offLabel": "",
                                             "onLabel": _("Deleted"),
-                                            "tooltip": "{}".format(os.path.basename(initial.name) if initial else ""),
+                                            "tooltip": "{}".format(os.path.basename(initial if isinstance(initial, str) else initial.name) if initial else ""),
                                             "width": 75,
                                             "height": 40,
                                             "css": "webix_danger",

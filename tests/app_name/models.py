@@ -98,3 +98,106 @@ class SubInlineStackedModel(models.Model):
 
 class UrlsModel(models.Model):
     field = models.CharField(max_length=255)
+
+
+# Modelli "domain-like" mirror minimal di dj/testapp/models.py per supportare port
+# dei test che usano Book/Author/Genre. Non aggiungere logica di dominio qui:
+# servono solo da supporto a test del contratto pubblico django_webix.
+class Genre(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+
+    def __str__(self):
+        return self.name
+
+
+class Author(models.Model):
+    name = models.CharField(max_length=200)
+    birth_year = models.IntegerField(null=True, blank=True)
+    bio = models.TextField(blank=True, default="")
+    photo = models.ImageField(upload_to="authors/", blank=True, null=True)
+
+    def __str__(self):
+        return self.name
+
+    @staticmethod
+    def autocomplete_search_fields():
+        return ("name__icontains",)
+
+
+class Book(models.Model):
+    title = models.CharField(max_length=300)
+    author = models.ForeignKey(Author, on_delete=models.CASCADE, related_name="books")
+    isbn = models.CharField(max_length=13, unique=True, blank=True)
+    published_year = models.IntegerField(null=True, blank=True)
+    cover = models.FileField(upload_to="covers/", blank=True, null=True)
+    genres = models.ManyToManyField(Genre, blank=True, related_name="books")
+    slug = models.SlugField(max_length=320, blank=True, default="")
+    is_reading = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.title
+
+    @staticmethod
+    def autocomplete_search_fields():
+        return ("title__icontains", "isbn__icontains")
+
+
+class Chapter(models.Model):
+    """Inline tabular target: child of Book. Mirror minimal POC."""
+
+    book = models.ForeignKey(Book, on_delete=models.CASCADE, related_name="chapters")
+    number = models.PositiveIntegerField()
+    title = models.CharField(max_length=200)
+
+    class Meta:
+        ordering = ["number"]
+        unique_together = ("book", "number")
+
+    def __str__(self):
+        return f"Ch. {self.number}: {self.title}"
+
+
+class Review(models.Model):
+    """Inline stacked target: child of Book. Mirror minimal POC."""
+
+    book = models.ForeignKey(Book, on_delete=models.CASCADE, related_name="reviews")
+    reviewer = models.CharField(max_length=200)
+    rating = models.PositiveSmallIntegerField()
+    comment = models.TextField(blank=True, default="")
+
+    def __str__(self):
+        return f"{self.reviewer} ({self.rating}/5)"
+
+
+class ComplexModel(models.Model):
+    """Stress WebixModelForm rendering across field types. Mirror POC."""
+
+    name = models.CharField(max_length=200)
+    description = models.TextField(blank=True, default="")
+    metadata = models.JSONField(blank=True, null=True)
+    decimal_value = models.DecimalField(max_digits=10, decimal_places=4, default=0)
+    integer_value = models.IntegerField(null=True, blank=True)
+    float_value = models.FloatField(null=True, blank=True)
+    email_value = models.EmailField(blank=True, default="")
+    url_value = models.URLField(blank=True, default="")
+    slug_value = models.SlugField(blank=True, default="")
+    uuid_value = models.UUIDField(null=True, blank=True)
+    boolean_value = models.BooleanField(default=False)
+    nullable_bool = models.BooleanField(null=True, blank=True)
+    choice_value = models.CharField(
+        max_length=20,
+        choices=[("a", "Alpha"), ("b", "Bravo"), ("c", "Charlie")],
+        default="a",
+    )
+    file_value = models.FileField(upload_to="complex/", blank=True, null=True)
+    image_value = models.ImageField(upload_to="complex/", blank=True, null=True)
+    duration = models.DurationField(null=True, blank=True)
+    date_value = models.DateField(null=True, blank=True)
+    datetime_value = models.DateTimeField(null=True, blank=True)
+    time_value = models.TimeField(null=True, blank=True)
+    big_int_value = models.BigIntegerField(null=True, blank=True)
+    small_int_value = models.SmallIntegerField(null=True, blank=True)
+    positive_int_value = models.PositiveIntegerField(null=True, blank=True)
+
+    def __str__(self):
+        return self.name

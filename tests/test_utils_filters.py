@@ -1,0 +1,223 @@
+"""Coverage push for django_webix.utils.filters."""
+
+import datetime
+
+import pytest
+from django.db.models import Q
+
+from django_webix.utils.filters import (
+    combo_with_icontains_filter,
+    decode_text_filters,
+    from_dict_to_qset,
+)
+from tests.app_name.models import Book
+
+
+class TestDecodeTextFilters:
+    def test_none_returns_none(self):
+        assert decode_text_filters(None) is None
+
+    def test_dict_passthrough(self):
+        d = {"a": "1"}
+        assert decode_text_filters(d) == d
+
+    def test_valid_json_string(self):
+        assert decode_text_filters('{"a": "1"}') == {"a": "1"}
+
+    def test_invalid_json_returns_none(self):
+        assert decode_text_filters("{not json") is None
+
+    def test_unexpected_type_returns_none(self):
+        assert decode_text_filters(123) is None
+        assert decode_text_filters([1, 2]) is None
+
+
+class TestComboWithIcontainsFilter:
+    def test_options_branch(self):
+        widget = {"options": [{"id": 1, "value": "x"}]}
+        out = combo_with_icontains_filter(widget)
+        assert out["view"] == "combo"
+        assert out["options"]["filter"] == "filter_icontains"
+        assert out["options"]["body"]["data"] == [{"id": 1, "value": "x"}]
+
+    def test_suggest_branch(self):
+        widget = {"suggest": {"body": {}}}
+        out = combo_with_icontains_filter(widget)
+        assert out["suggest"]["filter"] == "filter_icontains"
+
+    def test_no_options_no_suggest_passthrough(self):
+        widget = {"foo": "bar"}
+        assert combo_with_icontains_filter(widget) == {"foo": "bar"}
+
+
+@pytest.mark.django_db
+class TestFromDictToQset:
+    def test_empty_dict_returns_empty_q(self):
+        q = from_dict_to_qset({}, Book)
+        assert q == Q()
+
+    def test_simple_path_val(self):
+        q = from_dict_to_qset({"path": "title", "val": "X"}, Book)
+        assert q == Q(title="X")
+
+    def test_exact_in_to_in(self):
+        q = from_dict_to_qset({"path": "id__exact_in", "val": "1,2,3"}, Book)
+        assert q == Q(id__in=["1", "2", "3"])
+
+    def test_isnull_boolean_cast(self):
+        data = {
+            "operator": "AND",
+            "qsets": [{"path": "author__isnull", "val": "true"}],
+        }
+        q = from_dict_to_qset(data, Book)
+        assert q == Q(author__isnull=True)
+
+    def test_isnull_false_cast(self):
+        data = {
+            "operator": "AND",
+            "qsets": [{"path": "author__isnull", "val": "false"}],
+        }
+        q = from_dict_to_qset(data, Book)
+        assert q == Q(author__isnull=False)
+
+    def test_boolean_field_cast_via_traversal(self):
+        # Path with __ triggers field traversal so BooleanField cast runs.
+        data = {
+            "operator": "AND",
+            "qsets": [{"path": "is_reading__exact", "val": "true"}],
+        }
+        q = from_dict_to_qset(data, Book)
+        assert q == Q(is_reading__exact=True)
+
+    def test_and_combination(self):
+        data = {
+            "operator": "AND",
+            "qsets": [
+                {"path": "title", "val": "X"},
+                {"path": "isbn", "val": "Y"},
+            ],
+        }
+        q = from_dict_to_qset(data, Book)
+        assert q == Q(title="X") & Q(isbn="Y")
+
+    def test_or_combination(self):
+        data = {
+            "operator": "OR",
+            "qsets": [
+                {"path": "title", "val": "X"},
+                {"path": "isbn", "val": "Y"},
+            ],
+        }
+        q = from_dict_to_qset(data, Book)
+        assert q == Q(title="X") | Q(isbn="Y")
+
+    def test_negate(self):
+        data = {
+            "operator": "AND",
+            "negate": True,
+            "qsets": [{"path": "title", "val": "X"}],
+        }
+        q = from_dict_to_qset(data, Book)
+        assert q == ~Q(Q(title="X"))
+
+    def test_empty_qsets_bypass(self):
+        data = {"operator": "AND", "qsets": []}
+        q = from_dict_to_qset(data, Book)
+        assert q == Q()
+
+    def test_nested_qsets(self):
+        data = {
+            "operator": "AND",
+            "qsets": [
+                {"path": "title", "val": "X"},
+                {
+                    "operator": "OR",
+                    "qsets": [
+                        {"path": "isbn", "val": "A"},
+                        {"path": "isbn", "val": "B"},
+                    ],
+                },
+            ],
+        }
+        q = from_dict_to_qset(data, Book)
+        assert q == Q(title="X") & (Q(isbn="A") | Q(isbn="B"))
+
+    def test_range_dict_start_only(self):
+        data = {
+            "operator": "AND",
+            "qsets": [
+                {"path": "published_year__range", "val": {"start": "2000", "end": None}},
+            ],
+        }
+        q = from_dict_to_qset(data, Book)
+        # parse('2000') -> datetime(2000, ...)
+        assert "published_year__gte" in str(q)
+
+    def test_range_dict_end_only(self):
+        data = {
+            "operator": "AND",
+            "qsets": [
+                {"path": "published_year__range", "val": {"start": None, "end": "2020-01-15"}},
+            ],
+        }
+        q = from_dict_to_qset(data, Book)
+        assert "published_year__lte" in str(q)
+
+    def test_range_dict_both(self):
+        data = {
+            "operator": "AND",
+            "qsets": [
+                {"path": "published_year__range", "val": {"start": "2000-01-01", "end": "2020-12-31"}},
+            ],
+        }
+        q = from_dict_to_qset(data, Book)
+        s = str(q)
+        assert "published_year__gte" in s and "published_year__lte" in s
+
+    def test_exact_in_inside_qsets(self):
+        data = {
+            "operator": "AND",
+            "qsets": [{"path": "id__exact_in", "val": "10,20"}],
+        }
+        q = from_dict_to_qset(data, Book)
+        assert q == Q(id__in=["10", "20"])
+
+    def test_exact_in_list_passthrough(self):
+        data = {
+            "operator": "AND",
+            "qsets": [{"path": "id__exact_in", "val": [1, 2, 3]}],
+        }
+        q = from_dict_to_qset(data, Book)
+        assert q == Q(id__in=[1, 2, 3])
+
+    def test_fk_path_traversal(self):
+        data = {
+            "operator": "AND",
+            "qsets": [{"path": "author__name", "val": "Italo"}],
+        }
+        q = from_dict_to_qset(data, Book)
+        assert q == Q(author__name="Italo")
+
+    def test_m2m_path_traversal(self):
+        data = {
+            "operator": "AND",
+            "qsets": [{"path": "genres__name", "val": "Fiction"}],
+        }
+        q = from_dict_to_qset(data, Book)
+        assert q == Q(genres__name="Fiction")
+
+    def test_reverse_fk_path(self):
+        data = {
+            "operator": "AND",
+            "qsets": [{"path": "chapters__number", "val": 1}],
+        }
+        q = from_dict_to_qset(data, Book)
+        assert q == Q(chapters__number=1)
+
+    def test_field_not_exist_path(self):
+        data = {
+            "operator": "AND",
+            "qsets": [{"path": "nope__zzz", "val": "x"}],
+        }
+        q = from_dict_to_qset(data, Book)
+        assert q == Q(nope__zzz="x")
