@@ -54,9 +54,23 @@
                             page: {{ view_prefix }}initial_page,
                             on: {
                                 onBeforePageChange: function (new_page, old_page) {
-                                    if ($$('{{ view_prefix }}datatable').getHeaderContent("id_{{ view_prefix }}master_checkbox") != undefined && $$('{{ view_prefix }}datatable').getHeaderContent("id_{{ view_prefix }}master_checkbox").isChecked() == true) {
-                                        $$('{{ view_prefix }}datatable').getHeaderContent("id_{{ view_prefix }}master_checkbox").check();
-                                        {{ view_prefix }}update_counter();
+                                    {% comment %}
+                                    On page change clear only the visual state of the master checkbox.
+                                    Calling the built-in header.uncheck() would also untick every record loaded
+                                    in memory (including rows from previously visited pages), wiping selection
+                                    the user expects to keep. Also reset the shift+click anchor.
+                                    {% endcomment %}
+                                    var dt = $$('{{ view_prefix }}datatable');
+                                    var master_content_id = "id_{{ view_prefix }}master_checkbox";
+                                    var header = dt && dt.getHeaderContent(master_content_id);
+                                    if (header != undefined && header.isChecked && header.isChecked() == true) {
+                                        var dfilter = webix.ui.datafilter.pageMasterCheckbox;
+                                        if (dfilter && typeof dfilter.pageMasterVisual === "function") {
+                                            dfilter.pageMasterVisual(dt, master_content_id, false);
+                                        }
+                                    }
+                                    if (typeof {{ view_prefix }}_last_checked_row !== "undefined") {
+                                        {{ view_prefix }}_last_checked_row = null;
                                     }
                                 }
                             }

@@ -930,6 +930,15 @@ class BaseWebixMixin:
                 if settings.WEBIX_LICENSE != "PRO":
                     raise ImproperlyConfigured(_("MultipleChoiceField is available only with PRO webix license"))
                 if initial is not None:
+                    # SEND_INITIAL_DATA passes M2M values as a raw query-string value
+                    # (e.g. "[1,2]" json or "1,2"): normalize to a list of ids, otherwise
+                    # the join below would iterate over the characters of the string.
+                    if isinstance(initial, str):
+                        try:
+                            parsed = loads(initial)
+                            initial = parsed if isinstance(parsed, (list, tuple)) else [parsed]
+                        except (ValueError, TypeError):
+                            initial = [v for v in initial.split(",") if v != ""]
                     el.update(
                         {
                             "value": ",".join(
@@ -1329,7 +1338,7 @@ class BaseWebixMixin:
                             "value": _("Edit"),
                             "width": 70,
                             "on": {
-                                "onItemClick": "(function (id, e) {{ $$('map').goToWebgisPk($$('{layer_selector}').getValue(),'{pk_field_name}', {object_pk}, '{mode}', '{field_name}') }})".format(  # noqa: E501
+                                "onItemClick": "(function (id, e) {{ whenWebgisReady(function (map) {{ map.goToWebgisPk($$('{layer_selector}').getValue(),'{pk_field_name}', {object_pk}, '{mode}', '{field_name}') }}) }})".format(  # noqa: E501
                                     layer_selector=self[name].auto_id + "_layer",
                                     pk_field_name=model._meta.pk.name,
                                     object_pk="'{}'".format(object_pk) if object_pk is not None else "undefined",

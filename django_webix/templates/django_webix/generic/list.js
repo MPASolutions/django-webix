@@ -194,6 +194,19 @@ if (
         var {{ view_prefix }}_first_load = true;
         {% endif %}
 
+        {% comment %}
+        State for shift+click range selection on the checkbox column:
+        - last_checked_row: the row the user last checked, used as the anchor
+          when a later click is shift-clicked;
+        - shift_pressed_on_checkbox: whether the user is holding shift on the
+          current click. Set in onBeforeClick (which receives the real browser
+          event) and read in onCheck (which does not).
+        {% endcomment %}
+        var {{ view_prefix }}_last_checked_row = null;
+        var {{ view_prefix }}_shift_pressed_on_checkbox = false;
+
+        {% include "django_webix/include/utils/_page_master_checkbox.js" %}
+
         $$("{{ webix_container_id }}").addView({
             id: '{{ view_prefix }}datatable',
             view: "datatable",
@@ -221,7 +234,7 @@ if (
                     id: "checkbox_action",
                     header: [
                         {content: "headerMenu"},
-                        {content:"masterCheckbox" , contentId:"id_{{ view_prefix }}master_checkbox"},
+                        {content:"pageMasterCheckbox" , contentId:"id_{{ view_prefix }}master_checkbox"},
                     ],
                     template: "{common.checkbox()}",
                     tooltip: false,
@@ -382,20 +395,113 @@ if (
             onMouseMove:{},
             on: {
                 {% block datatable_on %}
-                onMouseMoving:function(ev){
-                   var id = this.locate(ev);
-                   if (id != this.last_used_id)
-                     this.removeRowCss(this.last_used_id, "hover");
-                   this.addRowCss(id, "hover");
-                   this.last_used_id = id;
+                onMouseMoving: function (ev) {
+                    {# Apply the hover CSS at most once per animation frame (~60Hz). Without this the mousemove event fires far more often and the constant DOM writes can drop user clicks. #}
+                    var id = this.locate(ev);
+                    if (id === this.last_used_id) return;
+                    var self = this;
+                    var prev_id = this.last_used_id;
+                    this.last_used_id = id;
+                    if (this._hover_raf) return;
+                    this._hover_raf = (window.requestAnimationFrame || function (cb) { return setTimeout(cb, 16); })(function () {
+                        self._hover_raf = null;
+                        if (prev_id !== self.last_used_id) {
+                            self.removeRowCss(prev_id, "hover");
+                        }
+                        self.addRowCss(self.last_used_id, "hover");
+                    });
+                },
+                onBeforeClick: function (id, e) {
+                    {# Save shiftKey now: the onCheck event below does not receive the original browser event, so we remember the modifier here. #}
+                    if (id.column == 'checkbox_action') {
+                        {{ view_prefix }}_shift_pressed_on_checkbox = e && e.shiftKey === true;
+                    }
+                    return true;
+                },
+                onBeforeSelect: function (data, preserve) {
+                    {# A click on the checkbox cell must only toggle the check. Returning false here stops Webix from also selecting the row (which could navigate to the update form). #}
+                    if (data && data.column == 'checkbox_action') return false;
+                    return true;
                 },
                 onCheck: function (row, column, state) {
+                    if (column == 'checkbox_action') {
+                        if ({{ view_prefix }}_shift_pressed_on_checkbox && {{ view_prefix }}_last_checked_row != null && {{ view_prefix }}_last_checked_row != row) {
+                            var ids_order = [];
+                            this.data.each(function (obj) { if (obj) ids_order.push(obj.id); });
+                            var i_anchor = ids_order.indexOf({{ view_prefix }}_last_checked_row);
+                            var i_target = ids_order.indexOf(row);
+                            if (i_anchor >= 0 && i_target >= 0) {
+                                var from = Math.min(i_anchor, i_target);
+                                var to = Math.max(i_anchor, i_target);
+                                for (var i = from; i <= to; i++) {
+                                    var rid = ids_order[i];
+                                    if (rid == row) continue;
+                                    var item = this.getItem(rid);
+                                    if (item && item.checkbox_action != state) {
+                                        item.checkbox_action = state;
+                                        if (state) this.addRowCss(rid, "selected");
+                                        else this.removeRowCss(rid, "selected");
+                                    }
+                                }
+                                this.refresh();
+                            }
+                        }
+                        {{ view_prefix }}_last_checked_row = row;
+                        {{ view_prefix }}_shift_pressed_on_checkbox = false;
+
+                        {# Run the master-checkbox sync and the counter update on the next tick. They both repaint parts of the table, and doing it now would block the next user click when the user is checking rows quickly. #}
+                        var self = this;
+                        var master_content_id = "id_{{ view_prefix }}master_checkbox";
+                        webix.delay(function () {
+                            var dfilter = webix.ui.datafilter.pageMasterCheckbox;
+                            var header_content = self.getHeaderContent(master_content_id);
+                            if (state == 0) {
+                                if (header_content && header_content.isChecked && header_content.isChecked() == true) {
+                                    if (dfilter && typeof dfilter.pageMasterVisual === "function") {
+                                        dfilter.pageMasterVisual(self, master_content_id, false);
+                                    }
+                                }
+                                if ($$('{{ view_prefix }}select_all_checkbox') != undefined) {
+                                    $$('{{ view_prefix }}select_all_checkbox').setValue(0);
+                                }
+                            } else if (state == 1 && header_content && header_content.isChecked && header_content.isChecked() == false) {
+                                var pager_id = self.config.pager;
+                                var has_pager = !!(pager_id && $$(pager_id));
+                                var page = has_pager ? self.getPage() : 0;
+                                var size;
+                                if (self.config.datafetch) {
+                                    size = self.config.datafetch;
+                                } else if (has_pager) {
+                                    size = $$(pager_id).config.size;
+                                } else {
+                                    size = self.count();
+                                }
+                                var page_from = page * size;
+                                var page_to = page_from + size;
+                                var page_total = 0;
+                                var page_checked = 0;
+                                var idx = 0;
+                                self.data.each(function (obj) {
+                                    if (obj && idx >= page_from && idx < page_to) {
+                                        page_total += 1;
+                                        if (obj.checkbox_action) page_checked += 1;
+                                    }
+                                    idx += 1;
+                                });
+                                if (page_total > 0 && page_checked === page_total) {
+                                    if (dfilter && typeof dfilter.pageMasterVisual === "function") {
+                                        dfilter.pageMasterVisual(self, master_content_id, true);
+                                    }
+                                }
+                            }
+                        }, null, [], 0);
+                    }
                     if (state==1){
                        this.addRowCss(row, "selected");
                     } else {
                        this.removeRowCss(row, "selected");
                     }
-                    {{ view_prefix }}update_counter();
+                    webix.delay({{ view_prefix }}update_counter, null, [], 0);
                 },
                 {% if is_json_loading %}
                 onBeforeFilter: function (id) {
@@ -456,6 +562,8 @@ if (
 
                 },
                 onItemDblClick: function (id, e, trg) {
+                    {# Ignore double clicks on the checkbox column, otherwise the user clicking the checkbox twice quickly would open the update form. #}
+                    if (id.column == 'checkbox_action') return;
                     var el = $$('{{ view_prefix }}datatable').getSelectedItem();
                     {% block datatable_onitemdoubleclick %}
                     {% if is_enable_row_click and type_row_click == 'double' %}
@@ -501,6 +609,8 @@ if (
                     {% endif %}
                     },
                 onItemClick: function (id, e, trg) {
+                    {# Clicks on the checkbox column are already toggled by the mousedown handler at the end of this template. Skip the rest of onItemClick (edit cell, navigation, etc) to avoid interfering. #}
+                    if (id.column == 'checkbox_action') return;
                     var el = $$('{{ view_prefix }}datatable').getSelectedItem();
 
                     {% block datatable_onitemclick %}
@@ -522,7 +632,9 @@ if (
                     {% for layer in layers_columns %}
                     if ((id.column == 'cmd_gotomap_{{layer.codename}}')) {
                         if (String(el.{{ layer.geofieldname }}_available).toLowerCase() == "true") {
-                            $$("map").goToWebgisPk('{{layer.qxsname}}', '{{ pk_field_name }}', el.{{column_id}});
+                            whenWebgisReady(function (map) {
+                                map.goToWebgisPk('{{layer.qxsname}}', '{{ pk_field_name }}', el.{{column_id}});
+                            });
                         }
                     } else
                     {% endfor %}
@@ -580,6 +692,37 @@ if (
             },
             {% block extra_datatable_options %}{% endblock %}
         }, 1);
+
+        {# Toggle the row check on mousedown of the checkbox cell, bypassing the default Webix click handling. Webix waits a few hundred ms after each click to detect a double click, selects the row on mousedown, and redraws the row on every check: under fast consecutive clicks this chain dropped events. Acting on mousedown and calling preventDefault is immediate and reliable. #}
+        (function () {
+            var dt = $$('{{ view_prefix }}datatable');
+            if (!dt || !dt.$view) return;
+            webix.event(dt.$view, "mousedown", function (e) {
+                var loc = dt.locate(e);
+                if (!loc || loc.column !== "checkbox_action") return;
+                var item = dt.getItem(loc.row);
+                if (!item) return;
+                var new_state = !item.checkbox_action;
+                {# Do as little as possible here. Any heavy Webix call (updateItem, refresh, fire-now onCheck) would block the next mousedown if the user is clicking quickly. The full update is scheduled below via webix.delay. #}
+                item.checkbox_action = new_state;
+                var input_node = (e.target && e.target.tagName === "INPUT") ? e.target : null;
+                if (!input_node && e.target && e.target.closest) {
+                    var cell_node = e.target.closest(".webix_cell");
+                    if (cell_node) {
+                        input_node = cell_node.querySelector("input[type='checkbox']");
+                    }
+                }
+                if (input_node) input_node.checked = new_state;
+                if (new_state) dt.addRowCss(loc.row, "selected");
+                else dt.removeRowCss(loc.row, "selected");
+                webix.delay(function () {
+                    dt.callEvent("onCheck", [loc.row, "checkbox_action", new_state ? 1 : 0]);
+                }, null, [], 0);
+                if (e.preventDefault) e.preventDefault();
+                if (e.stopPropagation) e.stopPropagation();
+                return false;
+            }, {capture: true});
+        })();
 
         {% block footer %}
             {% if is_enable_footer %}

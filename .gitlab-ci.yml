@@ -1,7 +1,9 @@
 stages:
+  - build
   - test
   - deploy-docs
   - security
+  - deploy
 
 .test_template: &test_template
   stage: test
@@ -33,7 +35,7 @@ test:python3.12-django5.2:
 
 build-sphinx:
   image: ubuntu:24.04
-  stage: deploy-docs
+  stage: build
   script:
     - apt update
     - export DEBIAN_FRONTEND=noninteractive
@@ -55,7 +57,13 @@ sonarqube-check:
   stage: security
   image:
     name: sonarsource/sonar-scanner-cli:11
-    entrypoint: [ "" ]
+    entrypoint: [""]
+  cache:
+    policy: pull-push
+    key: "sonar-cache-$CI_COMMIT_REF_SLUG"
+    paths:
+      - "${SONAR_USER_HOME}/cache"
+      - sonar-scanner/
   variables:
     SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
     GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task

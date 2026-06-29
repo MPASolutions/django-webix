@@ -1,8 +1,10 @@
+import re
 from typing import TYPE_CHECKING
 
 import six
 from django.conf import settings
-from django.core.mail import EmailMessage, get_connection
+from django.core.mail import EmailMultiAlternatives, get_connection
+from django.utils.html import strip_tags
 
 if TYPE_CHECKING:
     from django.http import HttpRequest
@@ -58,14 +60,15 @@ def send(
     # For each recipient instance, loop through
     for recipient, recipient_address in recipients["valids"]:
 
-        email = EmailMessage(
+        email = EmailMultiAlternatives(
             connection=mail_connection,
             subject=subject,
-            body=body,
+            body=strip_tags(body),
             from_email=config_email["from_email"],
             to=[recipient_address],
         )
-        email.content_subtype = "html"
+        if bool(re.search(r"<[a-zA-Z][^>]*>|</[a-zA-Z]+>", body)):
+            email.attach_alternative(body, "text/html")
 
         try:
             email.send()

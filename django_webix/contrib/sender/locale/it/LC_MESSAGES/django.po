@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-15 10:28+0200\n"
+"POT-Creation-Date: 2026-06-09 16:19+0200\n"
 "PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: Stefano Menegon <dallago@mpasol.it>\n"
 "Language-Team: \n"
@@ -379,7 +379,7 @@ msgstr "Costo"
 
 #: contrib/sender/models.py:471
 #: contrib/sender/templates/django_webix/sender/invoices.js:86
-#: contrib/sender/views.py:1047
+#: contrib/sender/views.py:1048
 msgid "Invoiced"
 msgstr "Fatturato"
 
@@ -456,7 +456,7 @@ msgstr "Persistenza Telegram"
 msgid "Telegram Persistences"
 msgstr "Persistenze Telegram"
 
-#: contrib/sender/send_methods/skebby/send_utils.py:333
+#: contrib/sender/send_methods/skebby/send_utils.py:337
 msgid "Invalid characters"
 msgstr "Caratteri invalidi"
 
@@ -654,18 +654,18 @@ msgstr "selezionati di"
 msgid "Unable to load sender class"
 msgstr "Impossibile caricare la classe sender"
 
-#: contrib/sender/templates/django_webix/sender/list_messages.js:54
-#: contrib/sender/templates/django_webix/sender/list_messages.js:62
+#: contrib/sender/templates/django_webix/sender/list_messages.js:55
+#: contrib/sender/templates/django_webix/sender/list_messages.js:63
 msgid "File mancante"
 msgstr "File mancante"
 
-#: contrib/sender/templates/django_webix/sender/list_messages.js:55
-#: contrib/sender/templates/django_webix/sender/list_messages.js:63
+#: contrib/sender/templates/django_webix/sender/list_messages.js:56
+#: contrib/sender/templates/django_webix/sender/list_messages.js:64
 msgid "Ok"
 msgstr "Ok"
 
-#: contrib/sender/templates/django_webix/sender/list_messages.js:56
-#: contrib/sender/templates/django_webix/sender/list_messages.js:64
+#: contrib/sender/templates/django_webix/sender/list_messages.js:57
+#: contrib/sender/templates/django_webix/sender/list_messages.js:65
 msgid "File ancora non presente."
 msgstr "File ancora presente."
 
@@ -721,7 +721,7 @@ msgstr "Non ci sono destinatari per questa comunicazione"
 msgid "Related is not subclass of `DjangoWebixSender`"
 msgstr "Oggetto collegato non è una sottoclasse di `DjangoWebixSender`"
 
-#: contrib/sender/utils.py:173 contrib/sender/views.py:1024
+#: contrib/sender/utils.py:173 contrib/sender/views.py:1025
 msgid "Invalid send method"
 msgstr "Metodo di invio non valido"
 
@@ -757,111 +757,111 @@ msgstr "Interessato"
 msgid "Status"
 msgstr "Stato"
 
-#: contrib/sender/views.py:867
+#: contrib/sender/views.py:868
 msgid "Jan"
 msgstr "Gen"
 
-#: contrib/sender/views.py:868
+#: contrib/sender/views.py:869
 msgid "Feb"
 msgstr "Feb"
 
-#: contrib/sender/views.py:869
+#: contrib/sender/views.py:870
 msgid "Mar"
 msgstr "Mar"
 
-#: contrib/sender/views.py:870
+#: contrib/sender/views.py:871
 msgid "Apr"
 msgstr "Apr"
 
-#: contrib/sender/views.py:871
+#: contrib/sender/views.py:872
 msgid "May"
 msgstr "Mag"
 
-#: contrib/sender/views.py:872
+#: contrib/sender/views.py:873
 msgid "Jun"
 msgstr "giu"
 
-#: contrib/sender/views.py:873
+#: contrib/sender/views.py:874
 msgid "Jul"
 msgstr "lug"
 
-#: contrib/sender/views.py:874
+#: contrib/sender/views.py:875
 msgid "Aug"
 msgstr "ago"
 
-#: contrib/sender/views.py:875
+#: contrib/sender/views.py:876
 msgid "Sep"
 msgstr "set"
 
-#: contrib/sender/views.py:876
+#: contrib/sender/views.py:877
 msgid "Oct"
 msgstr "ott"
 
-#: contrib/sender/views.py:877
+#: contrib/sender/views.py:878
 msgid "Nov"
 msgstr "nov"
 
-#: contrib/sender/views.py:878
+#: contrib/sender/views.py:879
 msgid "Dec"
 msgstr "dic"
 
-#: contrib/sender/views.py:880
+#: contrib/sender/views.py:881
 msgid "Jan - Feb"
 msgstr "gen - feb"
 
-#: contrib/sender/views.py:880
+#: contrib/sender/views.py:881
 msgid "Mar - Apr"
 msgstr "mar - apr"
 
-#: contrib/sender/views.py:880
+#: contrib/sender/views.py:881
 msgid "May - Jun"
 msgstr "mag - giu"
 
-#: contrib/sender/views.py:880
+#: contrib/sender/views.py:881
 msgid "Jul - Aug"
 msgstr "lug - ago"
 
-#: contrib/sender/views.py:880
+#: contrib/sender/views.py:881
 msgid "Sep - Oct"
 msgstr "set - ott"
 
-#: contrib/sender/views.py:880
+#: contrib/sender/views.py:881
 msgid "Nov - Dec"
 msgstr "nov - dic"
 
-#: contrib/sender/views.py:881
+#: contrib/sender/views.py:882
 msgid "First quarter"
 msgstr "Primo quarto"
 
-#: contrib/sender/views.py:881
+#: contrib/sender/views.py:882
 msgid "Second quarter"
 msgstr "Secondo quarto"
 
-#: contrib/sender/views.py:881
+#: contrib/sender/views.py:882
 msgid "Third quarter"
 msgstr "Terzo quarto"
 
-#: contrib/sender/views.py:881
+#: contrib/sender/views.py:882
 msgid "Fourth quarter"
 msgstr "Quarto quarto"
 
-#: contrib/sender/views.py:882
+#: contrib/sender/views.py:883
 msgid "First semester"
 msgstr "Primo semestre"
 
-#: contrib/sender/views.py:882
+#: contrib/sender/views.py:883
 msgid "Second semester"
 msgstr "Secondo semestre"
 
-#: contrib/sender/views.py:883
+#: contrib/sender/views.py:884
 msgid "Year"
 msgstr "Anno"
 
-#: contrib/sender/views.py:924 contrib/sender/views.py:1025
+#: contrib/sender/views.py:925 contrib/sender/views.py:1026
 msgid "Sender not specified"
 msgstr "Destinatario non specificato"
 
-#: contrib/sender/views.py:1022
+#: contrib/sender/views.py:1023
 msgid "Invalid period"
 msgstr "Periodo non valido"
 

@@ -49,7 +49,9 @@ $$("{{ webix_container_id }}").addView({
                     label: '<div title="{{_("Go to map")|escapejs}} ({{layer.layername}})"><i style="cursor:pointer" class="webix_icon far fa-map"></i></div>',
                     autowidth: true,
                     click: function () {
-                        $$("map").goToWebgisPk('{{layer.qxsname}}', '{{ pk_field_name }}', {{ object.pk }});
+                        whenWebgisReady(function (map) {
+                            map.goToWebgisPk('{{layer.qxsname}}', '{{ pk_field_name }}', {{ object.pk }});
+                        });
                     }
                 },
             {% endfor %}
@@ -106,7 +108,9 @@ $$("{{ webix_container_id }}").addView({
                     label: "{{_("Go to map")|escapejs}} ({{layer.layername}})",
                     autowidth: true,
                     click: function () {
-                        $$("map").goToWebgisPk('{{layer.qxsname}}', '{{ pk_field_name }}', {{ object.pk }});
+                        whenWebgisReady(function (map) {
+                            map.goToWebgisPk('{{layer.qxsname}}', '{{ pk_field_name }}', {{ object.pk }});
+                        });
                     }
                 },
             {% endfor %}

@@ -10,26 +10,7 @@ webix.protoUI({
     }
 }, webix.ui.button)
 
-webix.ui.datafilter.dataListCheckbox = webix.extend({
-    refresh: function (master, node, config) {
-        node.onclick = function () { // NOTA uncheck lo fa su tutto invece di solo quello che vede filtrato
-            this.getElementsByTagName("input")[0].checked = config.checked = !config.checked;
-            var column = master.getColumnConfig(config.columnId);
-            var checked = config.checked ? column.checkValue : column.uncheckValue;
-
-            var range = master.data.getIndexRange(master.data.$min, master.data.$max);
-            for (var i = 0; i < range.length; i++) {
-                var obj = range[i];
-                obj[config.columnId] = checked;
-                master.callEvent("onCheck", [obj.id, config.columnId, checked]);
-            }
-            master.refresh();
-        };
-    },
-    render: function (master, config) {
-        return "<input type='checkbox' " + (config.checked ? "checked='1'" : "") + "> {{_("All")|escapejs}}";
-    }
-}, webix.ui.datafilter.masterCheckbox);
+{% include "django_webix/include/utils/_page_master_checkbox.js" %}
 
 webix.ui.datafilter.rowsCount = webix.extend({
     refresh: function (master, node, value) {
