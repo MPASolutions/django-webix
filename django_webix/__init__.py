@@ -1,3 +1,3 @@
-__version__ = "26.6.2"
+__version__ = "26.6.3"
 
 default_app_config = "django_webix.apps.DjangoWebixConfig"
