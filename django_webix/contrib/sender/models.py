@@ -457,10 +457,15 @@ class MessageSent(Model):
         choices=(
             ("sent", _("Sent")),
             ("received", _("Received")),
+            ("scheduled", _("Scheduled")),
         ),
         default="sent",
     )
     extra = JSONField(blank=True, null=True, verbose_name=_("Extra"))
+
+    # Scheduling (deferred send)
+    scheduled_at = models.DateTimeField(blank=True, null=True, verbose_name=_("Scheduled at"))
+    scheduled_data = JSONField(blank=True, null=True, verbose_name=_("Scheduled data"))
     attachments = models.ManyToManyField(
         CONF["attachments"]["model"], blank=True, db_constraint=False, verbose_name=_("Attachments")
     )

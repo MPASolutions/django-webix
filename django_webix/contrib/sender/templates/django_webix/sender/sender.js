@@ -173,6 +173,19 @@ function DjangoWebixSender() {
                 hidden: initialSendMethods.filter(function(e) {return e.startsWith('skebby.') || e.startsWith('email.') || e.startsWith('storage.') || e.startsWith('telegram.')}).length === 0
             });
         {% endif %}
+        {% if scheduling_enabled %}
+            elements.push({
+                view: "datepicker",
+                id: 'django-webix-sender-form-scheduled_at',
+                name: 'scheduled_at',
+                label: '{{ _("Schedule send (optional)")|escapejs }}',
+                labelWidth: 140,
+                labelAlign: 'right',
+                timepicker: true,
+                stringResult: true,
+                format: "%Y-%m-%d %H:%i"
+            });
+        {% endif %}
         elements.push({
             view: 'button',
             label: '{{ _("Send")|escapejs }}',
@@ -202,6 +215,13 @@ function DjangoWebixSender() {
                         });
                     {% endif %}
                     data.append('recipients', JSON.stringify(recipients));
+                    var scheduledAt = "";
+                    {% if scheduling_enabled %}
+                        scheduledAt = $$('django-webix-sender-form-scheduled_at').getValue();
+                        if (scheduledAt) {
+                            data.append('scheduled_at', scheduledAt);
+                        }
+                    {% endif %}
 
                     $.ajax({
                         type: "POST",
@@ -221,7 +241,11 @@ function DjangoWebixSender() {
                                 var duplicates = "{{ _("Duplicate recipients: ")|escapejs }}" + element['result']['duplicates'];
                                 text += "<b>" + send_method + "</b>" + "<br />" + valids + "<br />" + invalids + "<br />" + duplicates + "<br /><br />";
                             });
-                            text += "{{ _("Are you sure to send this message?")|escapejs }}";
+                            if (scheduledAt) {
+                                text += "{{ _("Are you sure to schedule this message for")|escapejs }} " + scheduledAt + "?";
+                            } else {
+                                text += "{{ _("Are you sure to send this message?")|escapejs }}";
+                            }
 
                             webix.confirm({
                                 title: "{{ _('Confirmation')|escapejs }}",
@@ -273,8 +297,12 @@ function DjangoWebixSender() {
                             var text = "";
                             if (xhr.responseJSON !== undefined) {
                                 xhr.responseJSON.forEach(function (element) {
-                                    if (element["status"] === 400) {
-                                        text += "<b>" + element['result']['status'] + "</b>: " + element['result']['data'] + "<br />";
+                                    if (element["status"] === 400 || element["status"] === 501) {
+                                        text += "<b>" + element['result']['status'] + "</b>";
+                                        if (element['result']['data'] !== undefined) {
+                                            text += ": " + element['result']['data'];
+                                        }
+                                        text += "<br />";
                                     }
                                 });
                             }

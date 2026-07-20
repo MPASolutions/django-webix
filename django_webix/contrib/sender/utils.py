@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 from django.apps import apps
 from django.conf import settings
 from django.contrib.auth.models import Group
+from django.db import transaction
 from django.db.models import Q, Value
 from django.utils.module_loading import import_string
 from django.utils.text import capfirst, format_lazy
@@ -93,45 +94,49 @@ def get_messages_read_required(request: "HttpRequest", queryset: "QuerySet | Non
     return queryset.distinct().order_by("-creation_date")
 
 
-def get_config_from_settings(method: str, request: "HttpRequest | None" = None) -> dict | None:
+def get_extra_context(request: "HttpRequest | None") -> dict | None:
+    """
+    Build the extra context to persist on the message, as configured in `WEBIX_SENDER["extra"]`:
+    - "session": list of session keys copied as `{key: request.session.get(key)}`
+    - "function": dotted path of a callable `(request) -> dict`, merged over the session keys
+    Both are optional and combinable. Returns None without a request.
+    """
+    if request is None:
+        return None
+    extra_conf = CONF.get("extra", {})
+    context = None
+    if "session" in extra_conf:
+        context = {}
+        for key in extra_conf["session"]:
+            context[key] = request.session.get(key)
+    if "function" in extra_conf:
+        if context is None:
+            context = {}
+        context.update(import_string(extra_conf["function"])(request) or {})
+    return context
+
+
+def get_config_from_settings(
+    method: str, user: "AbstractBaseUser | None" = None, context: dict | None = None
+) -> dict | None:
+    """
+    Resolve the config of a send method. A callable config (dotted path) receives the user and
+    the extra context persisted on the message (`MessageSent.extra`), so it can be resolved both
+    with and without a request (celery tasks, management commands).
+    """
     config = next((item for item in settings.WEBIX_SENDER["send_methods"] if item["method"] == method), {}).get(
         "config"
     )
 
-    # TODO: mettere il user come parametro
     if isinstance(config, str):
-        config = import_string(config)(request)
+        config = import_string(config)(user=user, context=context)
     return config
 
 
-def send_mixin(
-    send_method: str,
-    typology: int | None,
-    subject: str,
-    body: str,
-    recipients: dict[str, list[int]],
-    presend: str | None,
-    request: "HttpRequest | None" = None,
-    **kwargs,
-) -> tuple[dict, int]:
-    """
-    Function to send the message
-
-    :param send_method: <skebby|email|telegram|storage>.<function>
-    (eg. "skebby.django_webix.contrib.sender.send_methods.email.send_utils")
-    :param typology: MessageTypology ID
-    :param subject: Subject of message
-    :param body: Body of message (email, skebby, telegram or storage)
-    :param recipients: Dict {'<app_label>.<model>': [<id>, <id>]}
-    :param presend: None: verify before the send; Otherwise: send the message
-    :param request:
-    :param kwargs: `user` and `files` (default: user=None, files={})
-    :return: Tuple[Dict, Code]
-    """
-
-    user = kwargs.get("user")
-    files = kwargs.get("files", {})
-
+def _resolve_recipients_instances(recipients: dict[str, list[int]]) -> list:
+    """Resolve the recipient instances (and their related contacts) from a
+    `{'<app_label>.<model>': [<id>, ...]}` dict. No request needed, so it can run
+    inside a celery task for a deferred (scheduled) send."""
     # 1.a Recupero la lista delle istanze a cui inviare il messaggio (modello, lista destinatari)
     _recipients_instance = []
     for key, value in recipients.items():
@@ -159,20 +164,23 @@ def send_mixin(
                 if not issubclass(related.__class__, DjangoWebixSender):
                     raise Exception(_("Related is not subclass of `DjangoWebixSender`"))
                 _recipients_instance.append(related)
-    _recipients_instance = list(set(_recipients_instance))
+    return list(set(_recipients_instance))
 
-    # 2. Recupero la funzione per inviare
+
+def _get_send_method_conf(send_method: str) -> tuple[str, str, dict | None]:
+    """Split `send_method` into (method, function) and return the matching configuration
+    from `WEBIX_SENDER["send_methods"]` (or None if not found)."""
     method, function = send_method.split(".", 1)
-
-    # Recupero le impostazioni per questo metodo
     send_method_conf = None
     for _send_method in CONF["send_methods"]:
         if _send_method["method"] == method and _send_method["function"] == function:
             send_method_conf = _send_method
-    if send_method_conf is None:
-        return {"status": _("Invalid send method")}, 400
+    return method, function, send_method_conf
 
-    # 3. Creo dizionario dei destinatari
+
+def _clean_recipients(_recipients_instance: list, send_method_conf: dict, request: "HttpRequest | None") -> dict:
+    """Build the {valids, duplicates, invalids} dict of (recipient, address) tuples for a
+    send method, running its `recipients_clean` callable."""
     _recipients = {
         "valids": {"recipients": [], "address": []},
         "duplicates": {"recipients": [], "address": []},
@@ -187,8 +195,109 @@ def send_mixin(
         zip(_recipients["duplicates"]["recipients"], _recipients["duplicates"]["address"])
     )
     _recipients["invalids"] = list(zip(_recipients["invalids"]["recipients"], _recipients["invalids"]["address"]))
+    return _recipients
 
-    # 4 Verifica prima dell'invio (opzionale)
+
+def _perform_send(
+    method: str,
+    function: str,
+    _recipients: dict,
+    message_sent: "MessageSent",
+    request: "HttpRequest | None",
+    session_extra: dict | None = None,
+) -> tuple[dict, int]:
+    """Run the send method function on an already-persisted MessageSent, persisting any
+    extra params and flipping a scheduled message to 'sent'."""
+    send_function = import_string(function)
+    result = send_function(_recipients, message_sent.subject, message_sent.body, message_sent, request)
+    status = format_lazy("{method} sent", method=capfirst(method.strip()))
+
+    changed = False
+    # Add optional extra params
+    if session_extra is not None and isinstance(session_extra, dict):
+        if result.extra is None:
+            result.extra = {}
+        result.extra.update(session_extra)
+        changed = True
+    if result.status == "scheduled":
+        result.status = "sent"
+        changed = True
+    if changed:
+        result.save()
+
+    return {"status": status, "extra": result.extra}, 200
+
+
+def deliver_message(
+    message_sent: "MessageSent",
+    recipients: dict[str, list[int]],
+    typology: int | None = None,
+    session_extra: dict | None = None,
+    request: "HttpRequest | None" = None,
+) -> tuple[dict, int]:
+    """
+    Deliver an already-created MessageSent. Used for the deferred (scheduled) send: the
+    recipients are resolved and cleaned at delivery time (so addresses/contacts are fresh)
+    and the message is sent reusing the configured send method function.
+
+    :param message_sent: the MessageSent to deliver (subject/body/send_method already set)
+    :param recipients: Dict {'<app_label>.<model>': [<id>, <id>]}
+    :param typology: MessageTypology ID (already stored on message_sent, kept for symmetry)
+    :param session_extra: optional extra params to merge into message_sent.extra
+    :param request: optional request (None when run from a celery task)
+    :return: Tuple[Dict, Code]
+    """
+    method, function, send_method_conf = _get_send_method_conf(message_sent.send_method)
+    if send_method_conf is None:
+        return {"status": _("Invalid send method")}, 400
+
+    _recipients_instance = _resolve_recipients_instances(recipients)
+    _recipients = _clean_recipients(_recipients_instance, send_method_conf, request)
+    return _perform_send(method, function, _recipients, message_sent, request, session_extra=session_extra)
+
+
+def send_mixin(
+    send_method: str,
+    typology: int | None,
+    subject: str,
+    body: str,
+    recipients: dict[str, list[int]],
+    presend: str | None,
+    request: "HttpRequest | None" = None,
+    scheduled_at=None,
+    **kwargs,
+) -> tuple[dict, int]:
+    """
+    Function to send the message
+
+    :param send_method: <skebby|email|telegram|storage>.<function>
+    (eg. "skebby.django_webix.contrib.sender.send_methods.email.send_utils")
+    :param typology: MessageTypology ID
+    :param subject: Subject of message
+    :param body: Body of message (email, skebby, telegram or storage)
+    :param recipients: Dict {'<app_label>.<model>': [<id>, <id>]}
+    :param presend: None: verify before the send; Otherwise: send the message
+    :param request:
+    :param scheduled_at: optional datetime; if set the message is scheduled instead of sent now
+    :param kwargs: `user` and `files` (default: user=None, files={})
+    :return: Tuple[Dict, Code]
+    """
+
+    user = kwargs.get("user")
+    files = kwargs.get("files", {})
+
+    # 1. Recupero le istanze dei destinatari (modello, lista destinatari) e i contatti collegati
+    _recipients_instance = _resolve_recipients_instances(recipients)
+
+    # 2. Recupero la funzione per inviare e le sue impostazioni
+    method, function, send_method_conf = _get_send_method_conf(send_method)
+    if send_method_conf is None:
+        return {"status": _("Invalid send method")}, 400
+
+    # 3. Creo dizionario dei destinatari
+    _recipients = _clean_recipients(_recipients_instance, send_method_conf, request)
+
+    # 4 Verifica prima dell'invio (opzionale) -> non crea MessageSent, lo scheduling non interferisce
     if presend is None:
         presend_check = import_string(send_method_conf["presend_check"])
         result = presend_check(subject, body)
@@ -216,32 +325,42 @@ def send_mixin(
     # Costo del messaggio
     _cost = 0
     if hasattr(user, "get_cost"):
-        _cost = user.get_cost(send_method)
+        _cost = user.get_cost(send_method, context=kwargs.get("extra"))
 
     # Mittente del messaggio
     _sender = None
     if hasattr(user, "get_sender"):
         _sender = user.get_sender()
 
+    # Il contesto extra viene persistito subito: serve a risolvere la config (subaccount)
+    # anche senza request (invio schedulato, task di controllo stato)
     message_sent = MessageSent(
-        send_method=send_method, subject=subject, body=body, cost=_cost, user=user, sender=_sender
+        send_method=send_method, subject=subject, body=body, cost=_cost, user=user, sender=_sender,
+        extra=kwargs.get("extra"),
     )
     # if CONF['typology_model']['enabled']:
     message_sent.typology_id = typology
 
+    # 8a. Invio programmato: persisto il messaggio e creo il task periodico (one-off) dopo il commit
+    if scheduled_at is not None:
+        from django_webix.contrib.sender.tasks import schedule_message
+
+        message_sent.status = "scheduled"
+        message_sent.scheduled_at = scheduled_at
+        message_sent.scheduled_data = {
+            "recipients": recipients,
+            "typology": typology,
+            "session_extra": kwargs.get("extra"),
+        }
+        message_sent.save()
+        message_sent.attachments.add(*attachments)
+        transaction.on_commit(lambda: schedule_message(message_sent))
+        return {
+            "status": format_lazy(_("Scheduled for {dt}"), dt=str(scheduled_at)),
+            "scheduled_at": str(scheduled_at),
+        }, 200
+
+    # 8b. Invio immediato
     message_sent.save()
     message_sent.attachments.add(*attachments)
-
-    # 8. Send messages
-    send_function = import_string(function)
-    result = send_function(_recipients, subject, body, message_sent, request)
-    status = format_lazy("{method} sent", method=capfirst(method.strip()))
-
-    # Add optional extra params
-    if kwargs.get("extra") is not None and isinstance(kwargs.get("extra"), dict):
-        if result.extra is None:
-            result.extra = {}
-        result.extra.update(kwargs.get("extra"))
-        result.save()
-
-    return {"status": status, "extra": result.extra}, 200
+    return _perform_send(method, function, _recipients, message_sent, request, session_extra=kwargs.get("extra"))
