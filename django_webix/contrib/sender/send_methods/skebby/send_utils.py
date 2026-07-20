@@ -213,7 +213,7 @@ def send(
     sent_per_recipient = 0
 
     try:
-        config_skebby = get_config_from_settings("skebby", request)
+        config_skebby = get_config_from_settings("skebby", user=message_sent.user, context=message_sent.extra)
         check_config_skebby(config_skebby)
 
         # Connection
@@ -287,16 +287,20 @@ def send(
         )
         message_recipient.save()
 
-    message_sent.extra = result
+    # Merge (non sovrascrivere): extra contiene già il contesto persistito alla creazione
+    message_sent.extra = {**(message_sent.extra or {}), **result}
     message_sent.save()
 
     return message_sent
 
 
 def recipients_clean(recipients_instance: list, recipients: dict, request: "HttpRequest | None" = None):
-    from django_webix.contrib.sender.utils import get_config_from_settings
+    from django_webix.contrib.sender.utils import get_config_from_settings, get_extra_context
 
-    config_skebby = get_config_from_settings("skebby", request)
+    # TODO: negli invii schedulati (request None) la region resta quella della config di default
+    config_skebby = get_config_from_settings(
+        "skebby", user=getattr(request, "user", None), context=get_extra_context(request)
+    )
     check_config_skebby(config_skebby)
 
     for recipient in recipients_instance:

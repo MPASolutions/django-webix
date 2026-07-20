@@ -35,6 +35,7 @@ from django.http import (
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone, translation
+from django.utils.dateparse import parse_datetime
 from django.utils.decorators import method_decorator
 from django.utils.html import escapejs
 from django.utils.module_loading import import_string
@@ -50,7 +51,7 @@ from django_webix.contrib.sender.models import (
     MessageTypology,
     MessageUserRead,
 )
-from django_webix.contrib.sender.utils import get_messages_limit_user, send_mixin, user_can_send
+from django_webix.contrib.sender.utils import get_extra_context, get_messages_limit_user, send_mixin, user_can_send
 from django_webix.views import WebixListView, WebixTemplateView
 
 if apps.is_installed("django_webix.contrib.filter"):
@@ -240,11 +241,32 @@ class SenderSendView(SenderPermissionMixin, View):
             return HttpResponseBadRequest("Invalid JSON in recipients")
         presend = request.POST.get("presend", None)
 
-        extra = None
-        if "session" in CONF.get("extra", {}):
-            extra = {}
-            for key in CONF.get("extra", {})["session"]:
-                extra[key] = request.session.get(key)
+        # Optional scheduled send: parse/validate the requested datetime (on both the
+        # presend preview and the real send; the actual scheduling happens in send_mixin).
+        scheduled_at = None
+        scheduled_at_raw = request.POST.get("scheduled_at", None)
+        if scheduled_at_raw:
+            scheduled_at = parse_datetime(scheduled_at_raw)
+            if scheduled_at is None:
+                return HttpResponseBadRequest("Invalid datetime in scheduled_at")
+            if settings.USE_TZ and timezone.is_naive(scheduled_at):
+                scheduled_at = timezone.make_aware(scheduled_at)
+            if scheduled_at <= timezone.now():
+                return JsonResponse(
+                    [{"result": {"status": str(_("Scheduled date must be in the future"))}, "status": 400}],
+                    safe=False,
+                    status=400,
+                )
+            from django_webix.contrib.sender.tasks import beat_available
+
+            if not beat_available():
+                return JsonResponse(
+                    [{"result": {"status": str(_("Scheduling not available: django_celery_beat is required"))}, "status": 501}],
+                    safe=False,
+                    status=501,
+                )
+
+        extra = get_extra_context(request)
 
         results = []
         for send_method in send_methods.split(","):
@@ -256,6 +278,7 @@ class SenderSendView(SenderPermissionMixin, View):
                 recipients,
                 presend,
                 request=request,
+                scheduled_at=scheduled_at,
                 user=request.user,
                 files=request.FILES,
                 extra=extra,
@@ -281,10 +304,13 @@ class SenderWindowView(SenderPermissionMixin, WebixTemplateView):
         app_label_attachment, model_attachment = CONF["attachments"]["model"].lower().split(".")
         model_class_attachment = apps.get_model(app_label=app_label_attachment, model_name=model_attachment)
 
+        from django_webix.contrib.sender.tasks import beat_available
+
         context["send_methods"] = send_methods
         context["typology_model"] = CONF["typology_model"]
         context["send_method_types"] = [i["method"] for i in send_methods]
         context["initial_send_methods"] = CONF.get("initial_send_methods", [])
+        context["scheduling_enabled"] = beat_available()
         context["lenght_attachment_url"] = 0
         if hasattr(model_class_attachment, "get_lenght_short_url"):
             context["lenght_attachment_url"] = model_class_attachment.get_lenght_short_url()

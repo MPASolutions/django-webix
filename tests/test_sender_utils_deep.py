@@ -7,7 +7,7 @@ not such a subclass, so send_mixin happy paths are out of reach without
 adding a custom recipient model. We exercise the early-exit branches that
 are reachable."""
 
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 from django.contrib.auth.models import AnonymousUser, Group, User
@@ -77,19 +77,18 @@ class TestGetConfigFromSettings:
                 {
                     "method": "custom",
                     "function": "f",
-                    "config": "django_webix.contrib.sender.utils.user_can_send",
+                    "config": "builtins.dict",
                     "show_in_list": True,
                     "show_in_chat": False,
                 }
             ],
         }
         settings.WEBIX_SENDER = new_config
-        # import_string + call(request) → user_can_send(MagicMock()) returns True/False
-        request = MagicMock()
-        request.user = AnonymousUser()
-        result = get_config_from_settings("custom", request=request)
-        # user_can_send(AnonymousUser) → False
-        assert result is False
+        # import_string + call(user=..., context=...) → dict(user=..., context=...)
+        user = AnonymousUser()
+        context = {"cantina_id": 1}
+        result = get_config_from_settings("custom", user=user, context=context)
+        assert result == {"user": user, "context": context}
 
 
 @pytest.mark.django_db

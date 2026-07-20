@@ -49,7 +49,7 @@ def send(
     if not isinstance(message_sent, MessageSent):
         raise Exception("`message_sent` must be MessageSent instance")
 
-    config_email = get_config_from_settings("email", request)
+    config_email = get_config_from_settings("email", user=message_sent.user, context=message_sent.extra)
 
     mail_connection = get_connection(
         backend=config_email.get("backend"),

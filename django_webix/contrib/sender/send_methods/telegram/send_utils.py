@@ -52,7 +52,7 @@ def send(
     if not isinstance(message_sent, MessageSent):
         raise Exception("`message_sent` must be MessageSent instance")
 
-    config_telegram = get_config_from_settings("telegram", request)
+    config_telegram = get_config_from_settings("telegram", user=message_sent.user, context=message_sent.extra)
 
     CONF = getattr(settings, "WEBIX_SENDER", None)
 
