@@ -96,7 +96,8 @@ $$("{{ webix_container_id }}").addView({
             width: 180,
             icon: "far fa-filter",
             click: function (id, event) { // (lnk, hide, area, method, data)
-                load_js('{% url 'dwfilter.webixfilter.list_model' app_label=app_label model_name=module_name %}?_popup', undefined, undefined, undefined, undefined, undefined, undefined, abortAllPending = true);
+                {# last argument is enableHistory: the popup must not become the dashboard state, otherwise a page reload restores the popup instead of the list #}
+                load_js('{% url 'dwfilter.webixfilter.list_model' app_label=app_label model_name=module_name %}?_popup', undefined, undefined, undefined, undefined, undefined, undefined, abortAllPending = true, undefined, undefined, undefined, undefined, false);
             }
         },
         {% endif %}
