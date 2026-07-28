@@ -1098,18 +1098,25 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         else:
             return []
 
-    def get_request_action(self) -> Callable:
+    def get_request_action(self) -> Callable | None:
         """
         Retrieves the action function associated with the current request.
 
         This method checks the request parameters for an `action` key and returns the
         corresponding action function from the list of available actions.
 
+        `get_actions()` is filtered per user, so an action missing from it is either
+        unknown or not available to the caller: in both cases `None` is returned and
+        the caller denies the request.
+
         Returns:
-            function: The action function to execute.
+            function: The action function to execute, or None if it is not available.
         """
         action_name = self.request.POST.get("action", self.request.GET.get("action", None))
-        return self.get_actions().get(action_name)["func"]
+        action = self.get_actions().get(action_name)
+        if action is None:
+            return None
+        return action["func"]
 
     def post(self, request, *args, **kwargs) -> HttpResponse:  # all post works like get
         return self.get(request, *args, **kwargs)
@@ -1213,17 +1220,23 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
             HttpResponse: The response from the action function.
 
         Raises:
-            Http404: If the action is not registered or permissions are denied.
+            PermissionDenied: If the action is not available to the user or a required
+                permission is denied.
+            Http404: If a declared permission does not exist on this class.
         """
         action_function = self.get_request_action()
         if action_function is None:
-            raise Http404(_("This action is not registered"))
+            # `get_actions()` is filtered per user: an unknown action and one the user
+            # cannot run are indistinguishable here, and both must be denied. Before,
+            # `get_request_action` subscripted None and the denial surfaced as a
+            # TypeError, that is a 500 instead of a 403.
+            raise PermissionDenied(_("This action is not available"))
         else:
             # check permissions
             for key in getattr(action_function, "allowed_permissions", []):
                 if hasattr(self, "has_{}_permission".format(key)):
                     if getattr(self, "has_{}_permission".format(key))(request) is not True:
-                        raise Http404(_("Permission denied: {}".format(key)))
+                        raise PermissionDenied(_("Permission denied: {}".format(key)))
                 else:
                     raise Http404(_("This permission is not registered on this class"))
             # execution
