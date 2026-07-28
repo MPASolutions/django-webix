@@ -1,59 +1,25 @@
 {% load django_webix_utils static i18n filtersmerger_utils %}
 
+{# reads columns and values off the datatable, then delegates the translation to webixQsetsFromColumns (include/utils/filters.js) so that callers without a datatable can build the same payload #}
 function {{ view_prefix }}get_filters_qsets() {
-    var qsets = [];
     var datatable = $$('{{ view_prefix }}datatable');
     if (datatable === undefined) {
-        return {'operator': 'AND', 'qsets': qsets};
+        return {'operator': 'AND', 'qsets': []};
     }
     var columns = datatable.getColumns(true);
+    var values = {};
     $.each(columns, function (index, el) {
-        el = columns[index];
         if (el === undefined || el.id === undefined) {
             return true;  // continue $.each
         }
-        ds_filter = datatable.getFilter(el.id);
+        var ds_filter = datatable.getFilter(el.id);
         if ((ds_filter != null) && (ds_filter != undefined)) {
-            if (ds_filter.getValue != undefined) {
-                value = ds_filter.getValue();
-            } else {
-                value = ds_filter.value;
-            }
-            if ((value != '') && (value != undefined)) {
-                if (el.serverFilterType == 'numbercompare') {
-                    var val = value;
-                    val = val.split(' ').join('');
-                    val = val.split(';')
-                    $.each(val, function (index, filter_txt) {
-                        filter_txt = filter_txt.replace(',','.')
-                        if (isNumberCheck(filter_txt)) {
-                            qsets.push({'path': el.id, 'val': filter_txt});
-                        } else if ((filter_txt.substring(0, 2) == '>=') && (isNumberCheck(filter_txt.substring(2)))) {
-                            qsets.push({'path': el.id + '__gte', 'val': filter_txt.substring(2)});
-                        } else if ((filter_txt.substring(0, 2) == '<=') && (isNumberCheck(filter_txt.substring(2)))) {
-                            qsets.push({'path': el.id + '__lte', 'val': filter_txt.substring(2)});
-                        } else if ((filter_txt.substring(0, 1) == '>') && (isNumberCheck(filter_txt.substring(1)))) {
-                            qsets.push({'path': el.id + '__gt', 'val': filter_txt.substring(1)});
-                        } else if ((filter_txt.substring(0, 1) == '<') && (isNumberCheck(filter_txt.substring(1)))) {
-                            qsets.push({'path': el.id + '__lt', 'val': filter_txt.substring(1)});
-                        }
-                    })
-                } else {
-                    if ((el.serverFilterType=='') || (el.serverFilterType==undefined)){
-                        qsets.push({'path': el.id, 'val': value});
-                    } else {
-                        qsets.push({'path': el.id + '__' + el.serverFilterType, 'val': value});
-                    }
-                }
-            }
+            values[el.id] = (ds_filter.getValue != undefined) ? ds_filter.getValue() : ds_filter.value;
         }
     });
-
-    return {
-        'operator': 'AND',
-        'qsets': qsets
-    }
+    return webixQsetsFromColumns(columns, values);
 }
+
 
 function {{ view_prefix }}is_active_otf_filter() {
     var key = '{{ model_name }}';

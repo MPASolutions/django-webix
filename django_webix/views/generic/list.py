@@ -1,3 +1,4 @@
+import re
 from collections import OrderedDict
 from collections.abc import Callable
 from copy import deepcopy
@@ -342,6 +343,33 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
 
     def get_adjust_row_height(self, request: HttpRequest) -> bool:
         return self.adjust_row_height
+
+    def get_column_filter_types(self) -> dict[str, str]:
+        """
+        Maps every field name to the `serverFilterType` declared for its column.
+
+        The filter type is written inside `datalist_column`, which is the javascript
+        definition sent to the browser, so it is only reachable from the client once the
+        datatable exists. Exposing it as plain data lets a page build the same filter payload
+        before the list is rendered, for instance to feed a chart from filters restored from
+        local storage (see `webixQsetsFromColumns` in include/utils/filters.js).
+
+        Fields whose column declares no filter type map to an empty string, which means an
+        exact lookup, the same default the client applies.
+
+        Returns:
+            dict: field name to server filter type.
+        """
+        # the filter type is embedded in the javascript string built for datalist_column
+        server_filter_type_re = re.compile(r'serverFilterType\s*:\s*"([^"]+)"')
+        filter_types = {}
+        for field in self.get_fields() or []:
+            field_name = field.get("field_name")
+            if not field_name:
+                continue
+            match = server_filter_type_re.search(str(field.get("datalist_column") or ""))
+            filter_types[field_name] = match.group(1) if match else ""
+        return filter_types
 
     def get_fields(self, fields: list[dict] | None = None) -> list[dict] | None:
         """
