@@ -8,7 +8,6 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-09 16:19+0200\n"
 "PO-Revision-Date: 2025-04-24 14:39+0200\n"
 "Last-Translator: Stefano Menegon <dallago@mpasol.it>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -111,92 +110,92 @@ msgstr ""
 msgid "This field is required."
 msgstr "Esta acción no está registrada"
 
-#: forms/forms.py:558 templates/django_webix/include/utils/templates.js:33
+#: forms/forms.py:563 templates/django_webix/include/utils/templates.js:33
 #: templates/django_webix/include/utils/templates.js:40
-#: views/generic/list.py:548
+#: views/generic/list.py:576
 msgid "Yes"
 msgstr "Sí"
 
-#: forms/forms.py:559 templates/django_webix/include/utils/templates.js:35
+#: forms/forms.py:564 templates/django_webix/include/utils/templates.js:35
 #: templates/django_webix/include/utils/templates.js:42
-#: views/generic/list.py:549
+#: views/generic/list.py:577
 msgid "No"
 msgstr "No"
 
-#: forms/forms.py:562
+#: forms/forms.py:567
 msgid "Unknown"
 msgstr ""
 
-#: forms/forms.py:622
+#: forms/forms.py:627
 msgid "Upload new image"
 msgstr "Subir nueva imagen"
 
-#: forms/forms.py:622
+#: forms/forms.py:627
 #, fuzzy
 #| msgid "Upload new image"
 msgid "Change image"
 msgstr "Subir nueva imagen"
 
-#: forms/forms.py:733 forms/forms.py:890
+#: forms/forms.py:738 forms/forms.py:903
 msgid "Deleted"
 msgstr "Eliminado"
 
-#: forms/forms.py:767
+#: forms/forms.py:772
 msgid "Upload file"
 msgstr "Subir archivo"
 
-#: forms/forms.py:767
+#: forms/forms.py:772
 #, fuzzy
 #| msgid "Changed %s."
 msgid "Change file"
 msgstr "Cambiar %s."
 
-#: forms/forms.py:803
+#: forms/forms.py:808
 msgid "Upload folder"
 msgstr "Subir carpeta"
 
-#: forms/forms.py:803
+#: forms/forms.py:808
 #, fuzzy
 #| msgid "Upload folder"
 msgid "Change folder"
 msgstr "Subir carpeta"
 
-#: forms/forms.py:805
+#: forms/forms.py:810
 msgid "Upload files"
 msgstr "Subir archivos"
 
-#: forms/forms.py:805
+#: forms/forms.py:810
 #, fuzzy
 #| msgid "Changed %s."
 msgid "Change files"
 msgstr "Cambiar %s."
 
-#: forms/forms.py:918
+#: forms/forms.py:931
 msgid "MultipleChoiceField is available only with PRO webix license"
 msgstr ""
 "La elección de múltiples campos solo está permitida con la licencia webix "
 "PRO "
 
-#: forms/forms.py:967 forms/forms.py:1001 forms/forms.py:1073
-#: forms/forms.py:1140 forms/forms.py:1234
+#: forms/forms.py:980 forms/forms.py:1014 forms/forms.py:1086
+#: forms/forms.py:1153 forms/forms.py:1247
 msgid "Write and select"
 msgstr ""
 
-#: forms/forms.py:1115 forms/forms.py:1165
+#: forms/forms.py:1128 forms/forms.py:1178
 #, fuzzy
 #| msgid "Click to select"
 msgid "Click and select"
 msgstr "Clic para seleccionar"
 
-#: forms/forms.py:1286
+#: forms/forms.py:1299
 msgid "Initial value {} for geo field {} is not supported"
 msgstr "El valor inicial {} para el campo geográfico {} no es compatible"
 
-#: forms/forms.py:1325
+#: forms/forms.py:1338
 msgid "Edit"
 msgstr "Editar"
 
-#: forms/forms.py:1485
+#: forms/forms.py:1498
 msgid "Type of field {} not supported"
 msgstr "El tipo de campo {} no compatible"
 
@@ -242,53 +241,53 @@ msgstr "Eliminar filtro Geográfico"
 msgid "Advanced filter"
 msgstr "Filtro avanzado"
 
-#: templates/django_webix/generic/list.js:173
-#: templates/django_webix/generic/list.js:258
+#: templates/django_webix/generic/list.js:174
+#: templates/django_webix/generic/list.js:259
 #: templates/django_webix/include/toolbar_navigation.js:49
 #: templates/django_webix/include/toolbar_navigation.js:108
-#: views/generic/list.py:926
+#: views/generic/list.py:954
 msgid "Go to map"
 msgstr "Mostrar en el mapa"
 
-#: templates/django_webix/generic/list.js:175
+#: templates/django_webix/generic/list.js:176
 #: templates/django_webix/include/toolbar_navigation.js:45
 #: templates/django_webix/include/toolbar_navigation.js:104
 msgid "Geometry does not exist"
 msgstr "La geometría no existe"
 
-#: templates/django_webix/generic/list.js:271
+#: templates/django_webix/generic/list.js:272
 msgid "Remove filters"
 msgstr "Quitar filtros"
 
-#: templates/django_webix/generic/list.js:272
+#: templates/django_webix/generic/list.js:273
 msgid "Apply filters"
 msgstr "Aplica los filtros aplicados"
 
-#: templates/django_webix/generic/list.js:272
+#: templates/django_webix/generic/list.js:273
 msgid "Filter"
 msgstr "Filtrar"
 
-#: templates/django_webix/generic/list.js:598
+#: templates/django_webix/generic/list.js:600
 msgid "You do not have permission to edit this item"
 msgstr ""
 
-#: templates/django_webix/generic/list.js:600
+#: templates/django_webix/generic/list.js:602
 #: templates/django_webix/include/utils/ajax.js:74
 #: templates/django_webix/include/utils/ajax.js:139
 msgid "Server error"
 msgstr "Error del servidor"
 
-#: templates/django_webix/generic/list.js:659
+#: templates/django_webix/generic/list.js:661
 msgid "Continue"
 msgstr ""
 
-#: templates/django_webix/generic/list.js:660
+#: templates/django_webix/generic/list.js:662
 #: templates/django_webix/include/form_warnings.js:52
-#: views/generic/decorators.py:35 views/generic/list.py:131
+#: views/generic/decorators.py:35 views/generic/list.py:132
 msgid "Undo"
 msgstr "Deshacer"
 
-#: templates/django_webix/generic/list.js:682
+#: templates/django_webix/generic/list.js:684
 msgid "Double click to edit the element"
 msgstr "Doble clic para editar el elemento"
 
@@ -407,7 +406,7 @@ msgid "Data type"
 msgstr "Tipo de datos"
 
 #: templates/django_webix/include/list_pager.js:13
-#: templates/django_webix/include/utils/_page_master_checkbox.js:61
+#: templates/django_webix/include/utils/_page_master_checkbox.js:62
 msgid "Select all"
 msgstr "Seleccionar todo"
 
@@ -416,7 +415,7 @@ msgid "Cancel selection"
 msgstr "Cancelar selección"
 
 #: templates/django_webix/include/list_pager.js:104
-#: views/generic/decorators.py:33 views/generic/list.py:129
+#: views/generic/decorators.py:33 views/generic/list.py:130
 msgid "Go"
 msgstr "Ir"
 
@@ -473,20 +472,20 @@ msgstr "Volver a la lista"
 msgid "Reload"
 msgstr ""
 
-#: templates/django_webix/include/utils/_page_master_checkbox.js:56
+#: templates/django_webix/include/utils/_page_master_checkbox.js:57
 #, python-format
 msgid ""
 "You selected only the %(page)s elements of this page. Do you want to select "
 "all %(total)s filtered elements?"
 msgstr ""
 
-#: templates/django_webix/include/utils/_page_master_checkbox.js:59
+#: templates/django_webix/include/utils/_page_master_checkbox.js:60
 #, fuzzy
 #| msgid "Cancel selection"
 msgid "Extend selection"
 msgstr "Cancelar selección"
 
-#: templates/django_webix/include/utils/_page_master_checkbox.js:62
+#: templates/django_webix/include/utils/_page_master_checkbox.js:63
 msgid "Keep current page"
 msgstr ""
 
@@ -603,7 +602,7 @@ msgstr ""
 
 #: views/generic/create_update.py:476 views/generic/create_update.py:577
 #: views/generic/delete.py:54 views/generic/detail.py:20
-#: views/generic/list.py:1228
+#: views/generic/list.py:1269
 msgid "View permission is not allowed"
 msgstr "Ver permiso no está permitido"
 
@@ -624,15 +623,15 @@ msgstr "Cambiar %s."
 msgid "and"
 msgstr "y"
 
-#: views/generic/decorators.py:31 views/generic/list.py:127
+#: views/generic/decorators.py:31 views/generic/list.py:128
 msgid "Fill in the form"
 msgstr "Rellenar el formulario"
 
-#: views/generic/decorators.py:32 views/generic/list.py:128
+#: views/generic/decorators.py:32 views/generic/list.py:129
 msgid "Are you sure you want to proceed with this action?"
 msgstr "¿Estás seguro que quieres seguir con esta acción?"
 
-#: views/generic/decorators.py:34 views/generic/list.py:130
+#: views/generic/decorators.py:34 views/generic/list.py:131
 msgid "Proceed"
 msgstr "Continua"
 
@@ -668,19 +667,19 @@ msgstr ""
 "No hay URL a la que redirigir. Proporcione una url o defina un método \"\n"
 "\"get_absolute_url en el Modelo."
 
-#: views/generic/list.py:724
+#: views/generic/list.py:752
 msgid "Paginate count is not integer"
 msgstr "El recuento del paginado no es entero"
 
-#: views/generic/list.py:746
+#: views/generic/list.py:774
 msgid "Paginate start is not integer"
 msgstr "El inicio del paginado no es entero"
 
-#: views/generic/list.py:927
+#: views/generic/list.py:955
 msgid "Filter in map"
 msgstr "Filtrar en el mapa"
 
-#: views/generic/list.py:1157
+#: views/generic/list.py:1192
 msgid ""
 "Json response is available only if get_queryset() return a queryset and not "
 "a list"
@@ -688,19 +687,21 @@ msgstr ""
 "La respuesta de Json solo está disponible si get_queryset () devuelve un "
 "conjunto de consultas y no una lista"
 
-#: views/generic/list.py:1192
-msgid "This action is not registered"
+#: views/generic/list.py:1233
+#, fuzzy
+#| msgid "This action is not registered"
+msgid "This action is not available"
 msgstr "Esta acción no está registrada"
 
-#: views/generic/list.py:1198
+#: views/generic/list.py:1239
 msgid "Permission denied: {}"
 msgstr "Permiso denegado:{}"
 
-#: views/generic/list.py:1200
+#: views/generic/list.py:1241
 msgid "This permission is not registered on this class"
 msgstr "Este permiso no está registrado en esta clase"
 
-#: views/generic/list.py:1309
+#: views/generic/list.py:1350
 msgid "Generic TemplateListView needs to define data for datatable"
 msgstr ""
 "TemplateListView genérico necesita definir datos para la tabla de datos"
