@@ -10,13 +10,11 @@ import json
 
 import pytest
 from django.contrib.auth.models import AnonymousUser, User
-from django.core.exceptions import ImproperlyConfigured
-from django.http import Http404, JsonResponse
+from django.core.exceptions import ImproperlyConfigured, PermissionDenied
+from django_webix.views.generic.list import WebixTemplateListView
 from model_bakery import baker
-
-from django_webix.views.generic.list import WebixListView, WebixTemplateListView
-from tests.app_name.models import Author, Book
-from tests.app_name.views import BookListView, BookJSONListView
+from tests.app_name.models import Book
+from tests.app_name.views import BookListView
 
 
 @pytest.fixture
@@ -145,7 +143,7 @@ class TestFilterIds:
     def test_filters_by_ids(self, rf, author):
         b1 = baker.make("app_name.Book", author=author, isbn="x1")
         b2 = baker.make("app_name.Book", author=author, isbn="x2")
-        b3 = baker.make("app_name.Book", author=author, isbn="x3")
+        baker.make("app_name.Book", author=author, isbn="x3")  # terzo libro: deve restare fuori dal filtro
         v = _view(BookListView, rf.post("/", {"ids": f"{b1.pk},{b2.pk}"}))
         qs = v.filters_objects_datatable(Book.objects.all())
         assert qs.count() == 2
@@ -235,9 +233,7 @@ class TestTitleAndChoices:
 
     def test_get_choices_filters_boolean(self, rf):
         v = _view(BookListView, rf.get("/"))
-        v.fields = [
-            {"field_name": "is_reading", "datalist_column": "Reading", "field_type": "boolean"}
-        ]
+        v.fields = [{"field_name": "is_reading", "datalist_column": "Reading", "field_type": "boolean"}]
         choices = v.get_choices_filters()
         assert "is_reading" in choices
         ids = [c["id"] for c in choices["is_reading"]]
@@ -332,11 +328,11 @@ class TestJsonResponse:
 
 @pytest.mark.django_db
 class TestActionResponse:
-    def test_action_response_unknown_raises_http404(self, rf):
+    def test_action_response_unknown_raises_permission_denied(self, rf):
         v = _view(BookListView, rf.post("/", {"action": "nonexistent"}))
         v.request.user = AnonymousUser()
         v.actions = [BookListView.action_mark_as_reading]
-        with pytest.raises((Http404, TypeError)):
+        with pytest.raises(PermissionDenied):
             v.action_response(v.request)
 
     def test_action_response_dispatch_via_get(self, rf, author):

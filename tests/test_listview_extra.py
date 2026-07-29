@@ -9,7 +9,7 @@ Targets:
 - get_initial_queryset with explicit queryset
 - get_initial_queryset raises ImproperlyConfigured when neither
 - json_response only_choices_filters
-- action_response with permission denied → 404
+- action_response with an action not available to the user → 403
 - action_response with allowed_permissions including unregistered → 404
 - get_title None when model is None
 - get_total_count EmptyResultSet branch
@@ -19,13 +19,12 @@ Targets:
 import json
 
 import pytest
-from django.contrib.auth.models import AnonymousUser, User
-from django.core.exceptions import ImproperlyConfigured
+from django.contrib.auth.models import AnonymousUser
+from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 from django.db.models import QuerySet
 from django.http import Http404
-from model_bakery import baker
-
 from django_webix.views.generic.list import WebixListView
+from model_bakery import baker
 from tests.app_name.models import Book, ComplexModel
 from tests.app_name.views import BookListView
 
@@ -95,7 +94,7 @@ class TestOptimizeSelectRelated:
 
     def test_with_m2m_field_no_select_related(self, rf, author):
         # M2M raises FieldDoesNotExist → break out of inner loop
-        b = baker.make("app_name.Book", author=author, isbn="osr-m2m")
+        baker.make("app_name.Book", author=author, isbn="osr-m2m")
         v = _view(BookListView, rf.get("/"))
         v.fields = [{"field_name": "genres__name", "datalist_column": "Genres"}]
         qs = v._optimize_select_related(Book.objects.all())
@@ -204,12 +203,13 @@ class TestJsonResponseOnlyChoices:
 
 @pytest.mark.django_db
 class TestActionResponsePermissions:
-    def test_unregistered_action_raises_404(self, rf, author):
+    def test_unavailable_action_raises_permission_denied(self, rf, author):
         v = _view(BookListView, rf.post("/", {"action": "nonexistent_xyz"}))
         v.request.user = AnonymousUser()
         v.actions = [BookListView.action_unmark_reading]
-        # get_request_action does `.get(name)["func"]` which raises TypeError on None
-        with pytest.raises((Http404, TypeError)):
+        # get_actions() is filtered per user: an action missing from it is denied, and
+        # the denial must be a 403, not the TypeError raised by subscripting None
+        with pytest.raises(PermissionDenied):
             v.action_response(v.request)
 
     def test_action_with_unregistered_permission_raises_404(self, rf, author):
