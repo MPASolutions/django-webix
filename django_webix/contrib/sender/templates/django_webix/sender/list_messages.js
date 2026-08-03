@@ -1,9 +1,7 @@
 {% extends "django_webix/generic/list.js" %}
-{% load static i18n %}
+{% load i18n %}
 
 {% block webix_content %}
-    {% get_media_prefix as media_prefix %}
-
     function download_attachment(pk, pdf_view) {
       webix.ajax().get("{% url 'dwsender.attachment_check' %}" + '?pk_attachment=' + pk, {
         success: function (text, data, XmlHttpRequest) {
