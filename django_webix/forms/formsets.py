@@ -40,6 +40,15 @@ class BaseWebixInlineFormSet(BaseInlineFormSet):
         self.has_change_permission = kwargs.pop("has_change_permission", None)
         self.has_delete_permission = kwargs.pop("has_delete_permission", None)
         self.name = kwargs.pop("name", None)
+        # BaseInlineFormSet.__init__ appends the parent FK name to form._meta.fields. When
+        # Meta.fields is declared as a list, that list object is shared with the declaring
+        # form class (or with the inline "fields" attribute), so the append outlives the
+        # request: another thread rebuilding the same form class can read the list after the
+        # append but before the field is collected from the model, which raises
+        # "Unknown field(s) (<fk>) specified for <Model>". Rebind to a private copy so the
+        # append stays local to this formset.
+        if isinstance(self.form._meta.fields, list):
+            self.form._meta.fields = list(self.form._meta.fields)
         super().__init__(**kwargs)
 
     def get_form_kwargs(self, index: int) -> dict:
