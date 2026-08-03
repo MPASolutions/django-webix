@@ -563,7 +563,10 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
                     _fields_choices[field_name] = [
                         {"id": "null", "value": "---"},
                     ]  # default add null/'' option
-                    if not empty:
+                    # fields flagged with `queryset_exclude` are not part of the queryset
+                    # (client side templates, action buttons, ...): keep the default choice
+                    # but never query the database on a name the ORM cannot resolve
+                    if not empty and field.get("queryset_exclude") is not True:
                         if self.model is not None:
                             try:
                                 _modelfield = self.model._meta.get_field(field_name)
