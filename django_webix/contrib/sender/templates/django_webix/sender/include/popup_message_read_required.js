@@ -1,9 +1,9 @@
-{% load static i18n humanize send_methods_utils %}
+{% load i18n humanize send_methods_utils %}
 {% if message_unread %}
 var message_attachments = [
     {% for a in message_unread.message_sent.attachments.all %}
         {% if a.file.name and a.file.name != '' %}
-            {'id':'{{ a.pk }}','file':'{{ a.file }}','filename': '{{a.file.name}}', 'read':false},
+            {'id':'{{ a.pk }}','file':'{{ a.get_short_url|default:a.file.url|escapejs }}','filename': '{{ a.file.name|escapejs }}', 'read':false},
         {% endif %}
     {% endfor %}
 ];
@@ -63,7 +63,7 @@ webix.ui({
                         var item = this.getItem(id);
                         item['read']=true;
                         $$("message_attachments").updateItem(id, item);
-                        window.open('{% get_media_prefix %}'+item.file, '_blank');
+                        window.open(item.file, '_blank');
                     }
                 }
             },
