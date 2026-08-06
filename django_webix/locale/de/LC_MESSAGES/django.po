@@ -101,26 +101,24 @@ msgid "Model fields values"
 msgstr "Werte der Modellfelder"
 
 #: forms/forms.py:209
-#, fuzzy
-#| msgid "This action is not registered"
 msgid "This field is required."
-msgstr "Diese Aktion ist nicht registriert"
+msgstr "Dieses Feld ist zwingend erforderlich."
 
 #: forms/forms.py:563 templates/django_webix/include/utils/templates.js:33
 #: templates/django_webix/include/utils/templates.js:40
-#: views/generic/list.py:576
+#: views/generic/list.py:579
 msgid "Yes"
 msgstr "Ja"
 
 #: forms/forms.py:564 templates/django_webix/include/utils/templates.js:35
 #: templates/django_webix/include/utils/templates.js:42
-#: views/generic/list.py:577
+#: views/generic/list.py:580
 msgid "No"
 msgstr "Nein"
 
 #: forms/forms.py:567
 msgid "Unknown"
-msgstr ""
+msgstr "Unbekannt"
 
 #: forms/forms.py:627
 msgid "Upload new image"
@@ -183,7 +181,7 @@ msgstr "Bearbeiten"
 msgid "Type of field {} not supported"
 msgstr "Feldtyp {} nicht unterstutzt "
 
-#: forms/formsets.py:92 forms/formsets_generic.py:72
+#: forms/formsets.py:101 forms/formsets_generic.py:72
 msgid "ManagementForm data is missing or has been tampered with"
 msgstr "ManagementForm-Daten fehlen oder wurden geändert"
 
@@ -229,7 +227,7 @@ msgstr "Erweiterter Filter"
 #: templates/django_webix/generic/list.js:259
 #: templates/django_webix/include/toolbar_navigation.js:49
 #: templates/django_webix/include/toolbar_navigation.js:108
-#: views/generic/list.py:954
+#: views/generic/list.py:957
 msgid "Go to map"
 msgstr "Zur Karte gehen"
 
@@ -454,7 +452,7 @@ msgstr "Zurück zur Liste"
 
 #: templates/django_webix/include/toolbar_navigation.js:123
 msgid "Reload"
-msgstr ""
+msgstr "Neu laden"
 
 #: templates/django_webix/include/utils/_page_master_checkbox.js:57
 #, python-format
@@ -462,16 +460,16 @@ msgid ""
 "You selected only the %(page)s elements of this page. Do you want to select "
 "all %(total)s filtered elements?"
 msgstr ""
+"Sie haben nur die %(page)s Elemente dieser Seite ausgewählt. Möchten Sie "
+"alle %(total)s gefilterten Elemente auswählen?"
 
 #: templates/django_webix/include/utils/_page_master_checkbox.js:60
-#, fuzzy
-#| msgid "Cancel selection"
 msgid "Extend selection"
-msgstr "Auswahl aufheben"
+msgstr "Auswahl erweitern"
 
 #: templates/django_webix/include/utils/_page_master_checkbox.js:63
 msgid "Keep current page"
-msgstr ""
+msgstr "Aktuelle Seite beibehalten"
 
 #: templates/django_webix/include/utils/ajax.js:137
 msgid "Permission denied"
@@ -504,6 +502,8 @@ msgstr "Detail"
 #: templates/django_webix/include/utils/templates.js:105
 msgid "Oops... the WebGIS is not ready. Wait for it to load and try again."
 msgstr ""
+"Ups... das WebGIS ist noch nicht bereit. Warten Sie das Laden ab und "
+"versuchen Sie es erneut."
 
 #: templates/django_webix/include/utils/webix_extensions.js:45
 msgid "Click and change"
@@ -584,7 +584,7 @@ msgstr ""
 
 #: views/generic/create_update.py:476 views/generic/create_update.py:577
 #: views/generic/delete.py:54 views/generic/detail.py:20
-#: views/generic/list.py:1269
+#: views/generic/list.py:1272
 msgid "View permission is not allowed"
 msgstr "Ansichtsberechtigung nicht erlaubt"
 
@@ -649,19 +649,19 @@ msgstr ""
 "Keine URL, auf die umgeleitet werden kann. Entweder eine URL angeben oder "
 "eine get_absolute_url-Methode im Modell definieren."
 
-#: views/generic/list.py:752
+#: views/generic/list.py:755
 msgid "Paginate count is not integer"
 msgstr "Seitenzahl ist nicht ganzzahlig"
 
-#: views/generic/list.py:774
+#: views/generic/list.py:777
 msgid "Paginate start is not integer"
 msgstr "Seitenanfang ist nicht ganzzahlig"
 
-#: views/generic/list.py:955
+#: views/generic/list.py:958
 msgid "Filter in map"
 msgstr "In der Karte filtern"
 
-#: views/generic/list.py:1192
+#: views/generic/list.py:1195
 msgid ""
 "Json response is available only if get_queryset() return a queryset and not "
 "a list"
@@ -669,21 +669,19 @@ msgstr ""
 "Json-Antwort ist nur verfügbar, wenn get_queryset() ein Queryset und nicht "
 "eine Liste zurückgibt"
 
-#: views/generic/list.py:1233
-#, fuzzy
-#| msgid "This action is not registered"
+#: views/generic/list.py:1236
 msgid "This action is not available"
-msgstr "Diese Aktion ist nicht registriert"
+msgstr "Diese Aktion ist nicht verfügbar"
 
-#: views/generic/list.py:1239
+#: views/generic/list.py:1242
 msgid "Permission denied: {}"
 msgstr "Berechtigung verweigert: {}"
 
-#: views/generic/list.py:1241
+#: views/generic/list.py:1244
 msgid "This permission is not registered on this class"
 msgstr "Diese Berechtigung ist nicht auf dieser Klasse registriert"
 
-#: views/generic/list.py:1350
+#: views/generic/list.py:1353
 msgid "Generic TemplateListView needs to define data for datatable"
 msgstr "Generic TemplateListView muss Daten für Datentabelle definieren"
 

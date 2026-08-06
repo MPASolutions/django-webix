@@ -112,13 +112,13 @@ msgstr "Esta acción no está registrada"
 
 #: forms/forms.py:563 templates/django_webix/include/utils/templates.js:33
 #: templates/django_webix/include/utils/templates.js:40
-#: views/generic/list.py:576
+#: views/generic/list.py:579
 msgid "Yes"
 msgstr "Sí"
 
 #: forms/forms.py:564 templates/django_webix/include/utils/templates.js:35
 #: templates/django_webix/include/utils/templates.js:42
-#: views/generic/list.py:577
+#: views/generic/list.py:580
 msgid "No"
 msgstr "No"
 
@@ -199,7 +199,7 @@ msgstr "Editar"
 msgid "Type of field {} not supported"
 msgstr "El tipo de campo {} no compatible"
 
-#: forms/formsets.py:92 forms/formsets_generic.py:72
+#: forms/formsets.py:101 forms/formsets_generic.py:72
 msgid "ManagementForm data is missing or has been tampered with"
 msgstr "Faltan datos de ManagementForm o han sido alterados"
 
@@ -245,7 +245,7 @@ msgstr "Filtro avanzado"
 #: templates/django_webix/generic/list.js:259
 #: templates/django_webix/include/toolbar_navigation.js:49
 #: templates/django_webix/include/toolbar_navigation.js:108
-#: views/generic/list.py:954
+#: views/generic/list.py:957
 msgid "Go to map"
 msgstr "Mostrar en el mapa"
 
@@ -602,7 +602,7 @@ msgstr ""
 
 #: views/generic/create_update.py:476 views/generic/create_update.py:577
 #: views/generic/delete.py:54 views/generic/detail.py:20
-#: views/generic/list.py:1269
+#: views/generic/list.py:1272
 msgid "View permission is not allowed"
 msgstr "Ver permiso no está permitido"
 
@@ -667,19 +667,19 @@ msgstr ""
 "No hay URL a la que redirigir. Proporcione una url o defina un método \"\n"
 "\"get_absolute_url en el Modelo."
 
-#: views/generic/list.py:752
+#: views/generic/list.py:755
 msgid "Paginate count is not integer"
 msgstr "El recuento del paginado no es entero"
 
-#: views/generic/list.py:774
+#: views/generic/list.py:777
 msgid "Paginate start is not integer"
 msgstr "El inicio del paginado no es entero"
 
-#: views/generic/list.py:955
+#: views/generic/list.py:958
 msgid "Filter in map"
 msgstr "Filtrar en el mapa"
 
-#: views/generic/list.py:1192
+#: views/generic/list.py:1195
 msgid ""
 "Json response is available only if get_queryset() return a queryset and not "
 "a list"
@@ -687,21 +687,21 @@ msgstr ""
 "La respuesta de Json solo está disponible si get_queryset () devuelve un "
 "conjunto de consultas y no una lista"
 
-#: views/generic/list.py:1233
+#: views/generic/list.py:1236
 #, fuzzy
 #| msgid "This action is not registered"
 msgid "This action is not available"
 msgstr "Esta acción no está registrada"
 
-#: views/generic/list.py:1239
+#: views/generic/list.py:1242
 msgid "Permission denied: {}"
 msgstr "Permiso denegado:{}"
 
-#: views/generic/list.py:1241
+#: views/generic/list.py:1244
 msgid "This permission is not registered on this class"
 msgstr "Este permiso no está registrado en esta clase"
 
-#: views/generic/list.py:1350
+#: views/generic/list.py:1353
 msgid "Generic TemplateListView needs to define data for datatable"
 msgstr ""
 "TemplateListView genérico necesita definir datos para la tabla de datos"
