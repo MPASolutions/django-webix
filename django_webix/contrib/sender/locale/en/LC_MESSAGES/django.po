@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-29 09:33+0200\n"
+"POT-Creation-Date: 2026-08-06 09:27+0200\n"
 "PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -659,18 +659,18 @@ msgstr "selected of"
 msgid "Unable to load sender class"
 msgstr "Unable to load sender class"
 
-#: contrib/sender/templates/django_webix/sender/list_messages.js:55
-#: contrib/sender/templates/django_webix/sender/list_messages.js:63
+#: contrib/sender/templates/django_webix/sender/list_messages.js:53
+#: contrib/sender/templates/django_webix/sender/list_messages.js:61
 msgid "File mancante"
 msgstr "Missing file"
 
-#: contrib/sender/templates/django_webix/sender/list_messages.js:56
-#: contrib/sender/templates/django_webix/sender/list_messages.js:64
+#: contrib/sender/templates/django_webix/sender/list_messages.js:54
+#: contrib/sender/templates/django_webix/sender/list_messages.js:62
 msgid "Ok"
 msgstr "Ok"
 
-#: contrib/sender/templates/django_webix/sender/list_messages.js:57
-#: contrib/sender/templates/django_webix/sender/list_messages.js:65
+#: contrib/sender/templates/django_webix/sender/list_messages.js:55
+#: contrib/sender/templates/django_webix/sender/list_messages.js:63
 msgid "File ancora non presente."
 msgstr "File not yet present."
 
