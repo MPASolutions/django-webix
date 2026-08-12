@@ -60,8 +60,9 @@ dev = [
     "model-bakery>=1.20",
     "pytest-mock>=3.14",
     "feincms",
-    "django-dal",
-    "django-filtersmerger",
+    # URL espliciti: su PyPI ci sono omonimi alla 1.0.0 che usano ugettext (via da Django 4.0)
+    "django-dal @ git+ssh://git@gitlab.mpasol.it:11222/devel/django-dal.git",
+    "django-filtersmerger @ git+ssh://git@gitlab.mpasol.it:11222/devel/django-filtersmerger.git",
     "openpyxl>=3.1",  # test validator (xlsx parse)
     "psycopg[binary]>=3.3",  # django.contrib.postgres imported by contrib.filter
 ]

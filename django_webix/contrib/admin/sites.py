@@ -307,7 +307,13 @@ class AdminWebixSite:
             out = queryset.values_list("pk", flat=True)
         else:
             out = []
-            for el in queryset.filter(enabled=True).filter(Q(active_all=True) | Q(groups__in=user.groups.all())):
+            # select_related("model"): sotto si legge el.model.app_label, che senza join
+            # costerebbe una query per voce di menu.
+            for el in (
+                queryset.filter(enabled=True)
+                .filter(Q(active_all=True) | Q(groups__in=user.groups.all()))
+                .select_related("model")
+            ):
                 if el.model is not None:
                     if user.has_perm(el.model.app_label + ".view_" + el.model.model):
                         out.append(el.id)
@@ -315,33 +321,62 @@ class AdminWebixSite:
                     out.append(el.id)
         return out
 
-    def get_tree(self, items: QuerySet, available_items: list[int], language: str) -> list[dict]:
-        out = []
-        for item in items:
-            if item.id in available_items:
-                menu_item = {
-                    "id": "menu_{}".format(item.id),
-                    "value": "{}".format(item.get_label(language=language)),
-                    "icon": item.icon if item.icon not in ["", None] else "fas fa-archive",
-                }
-                soons = (
-                    self.model_admin_menu()
-                    .objects.filter(parent=item, id__in=available_items)
-                    .order_by("tree_id", "lft")
-                )
-                children = self.get_tree(soons, available_items, language=language)
+    def menu_children_map(self, available_ids: list[int]) -> dict[int | None, list]:
+        """``{parent_id: [voci figlie]}`` per tutte le voci disponibili, con UNA query.
 
-                if children:
+        Alternativa alla query-per-nodo che ``get_tree`` faceva in ricorsione (una per
+        voce, più una per la label tradotta e una per il ContentType: su un menu di 60
+        voci erano ~170 query, per lo più costo Python di Django, non SQL).
+
+        ``select_related("model")`` copre ``node.model``/``get_url``,
+        ``prefetch_related("webixadminmenulanguage_set")`` copre ``get_label`` (che per
+        questo filtra la lingua in Python, vedi WebixAdminMenuAbstract.get_label).
+        L'iterazione in ordine ``(tree_id, lft)`` è ciò che conserva l'ordine MPTT: ogni
+        lista di figli lo eredita dall'ordine di inserimento. Le radici stanno sotto la
+        chiave ``None`` (parent_id nullo == level 0).
+        """
+        children_map: dict[int | None, list] = {}
+        for node in (
+            self.model_admin_menu()
+            .objects.filter(id__in=available_ids)
+            .select_related("model")
+            .prefetch_related("webixadminmenulanguage_set")
+            .order_by("tree_id", "lft")
+        ):
+            children_map.setdefault(node.parent_id, []).append(node)
+        return children_map
+
+    def get_tree(
+        self,
+        nodes: QuerySet | list,
+        available_ids: list[int],
+        language: str,
+        children_map: dict[int | None, list] | None = None,
+    ) -> list[dict]:
+        if children_map is None:
+            children_map = self.menu_children_map(available_ids)
+        out = []
+        for node in nodes:
+            if node.id in available_ids:
+                menu_item = {
+                    "id": "menu_{}".format(node.id),
+                    "value": "{}".format(node.get_label(language=language)),
+                    "icon": node.icon if node.icon not in ["", None] else "fas fa-archive",
+                }
+                child_nodes = children_map.get(node.id, [])
+                child_items = self.get_tree(child_nodes, available_ids, language=language, children_map=children_map)
+
+                if child_items:
                     if self.webix_menu_type == "sidebar":
-                        menu_item["data"] = children  # for sidebar
+                        menu_item["data"] = child_items  # for sidebar
                     elif self.webix_menu_type == "menu":
-                        menu_item["submenu"] = children  # for menu
+                        menu_item["submenu"] = child_items  # for menu
                     enable = True
-                elif item.model is not None or item.url not in ["", None]:
-                    if item.get_url is None:
+                elif node.model is not None or node.url not in ["", None]:
+                    if node.get_url is None:
                         URL = ""
                     else:
-                        URL = item.get_url(urls_namespace=self.urls_namespace)
+                        URL = node.get_url(urls_namespace=self.urls_namespace)
                     menu_item["url"] = URL
                     menu_item["loading_type"] = "js_script"
                     enable = True
@@ -354,12 +389,14 @@ class AdminWebixSite:
     def get_menu_list(self, request: HttpRequest) -> list[dict] | dict:
         if self.model_admin_menu() is None or request.user.is_anonymous:
             return {}
-        available = self.available_menu_items(request.user)
+        available_ids = self.available_menu_items(request.user)
+        children_map = self.menu_children_map(available_ids)
 
         return self.get_tree(
-            self.model_admin_menu().objects.filter(level=0, id__in=available).order_by("tree_id", "lft"),
-            available,
+            children_map.get(None, []),  # radici: parent_id nullo == level 0
+            available_ids,
             language=get_language(),
+            children_map=children_map,
         )
 
     def admin_view(self, view: Callable[..., HttpResponse], cacheable: bool = False) -> Callable[..., HttpResponse]:

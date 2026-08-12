@@ -7,14 +7,16 @@ stages:
 
 .test_template: &test_template
   stage: test
+  image: python:${PYTHON_VERSION}
   before_script:
     - apt-get update && apt-get install -y --no-install-recommends binutils libproj-dev gdal-bin libgdal-dev libgeos-dev
     - python -m pip install --upgrade pip setuptools wheel
-    # Internal mpasol packages: install from GitLab BEFORE the editable install so pip
-    # does not pull the unrelated abandoned PyPI packages of the same name (django-dal/
-    # django-filtersmerger 1.0.0, which use the removed ugettext and break on Django 5.2).
-    - pip install "django-dal @ git+https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.mpasol.it/devel/django-dal.git@main"
-    - pip install "django-filtersmerger @ git+https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.mpasol.it/devel/django-filtersmerger.git@main"
+    # The dev extra pins django-dal/django-filtersmerger to ssh:// URLs (see pyproject.toml:
+    # explicit URLs are needed because PyPI hosts unrelated abandoned packages of the same
+    # name at 1.0.0, which use the removed ugettext and break on Django 5.2). Runners have no
+    # SSH key, so rewrite those URLs to https + CI_JOB_TOKEN for the duration of the job;
+    # developers keep cloning over SSH unchanged.
+    - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.mpasol.it/".insteadOf "ssh://git@gitlab.mpasol.it:11222/"
     - pip install -e ".[dev]"
     - pip install "django>=5.2,<5.3"
   script:
