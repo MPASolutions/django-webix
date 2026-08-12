@@ -44,13 +44,12 @@ class WebixAdminMenuAbstract(DALMPTTModel):
         return ""
 
     def get_label(self, language: str) -> str:
-        if (
-            label_translated := self.webixadminmenulanguage_set.filter(language=language)
-            .values_list("label", flat=True)
-            .first()
-        ):
-            return label_translated
-        elif self.label:
+        # NB: ``.all()`` con il filtro sulla lingua in Python, non ``.filter(language=...)``:
+        # solo così AdminWebixSite.get_menu_list) puó usare prefetch_related.
+        for translation in self.webixadminmenulanguage_set.all():
+            if translation.language == language and translation.label:
+                return translation.label
+        if self.label:
             return self.label
         elif self.model:
             return capfirst(self.model.model_class()._meta.verbose_name_plural.strip())

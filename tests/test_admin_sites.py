@@ -8,6 +8,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ImproperlyConfigured
 from django.test import RequestFactory
 from django.urls import reverse
+from django.utils import translation
 
 from django_webix.contrib.admin import ModelWebixAdmin
 from django_webix.contrib.admin import site as webix_site
@@ -22,6 +23,22 @@ def superuser(db):
 @pytest.fixture
 def regular_user(db):
     return User.objects.create_user(username="sites_reg", password="x", is_active=True)
+
+
+@pytest.fixture
+def menu_tree(db):
+    """Root > (Primo > Foglia, Secondo), con "Primo" tradotto in inglese.
+
+    Le voci hanno ``url`` (non ``model``) così get_url non richiede una rotta registrata.
+    """
+    from django_webix.contrib.admin.models import WebixAdminMenu, WebixAdminMenuLanguage
+
+    root = WebixAdminMenu.objects.create(label="Root")
+    primo = WebixAdminMenu.objects.create(label="Primo", parent=root, url="/primo/")
+    secondo = WebixAdminMenu.objects.create(label="Secondo", parent=root, url="/secondo/")
+    foglia = WebixAdminMenu.objects.create(label="Foglia", parent=primo, url="/foglia/")
+    WebixAdminMenuLanguage.objects.create(menu=primo, language="en", label="First")
+    return {"root": root, "primo": primo, "secondo": secondo, "foglia": foglia}
 
 
 @pytest.fixture
@@ -206,6 +223,34 @@ class TestGetMenuList:
         result = webix_site.get_menu_list(request)
         # default empty if no menu items
         assert isinstance(result, (list, dict))
+
+    def test_tree_structure_and_mptt_order(self, rf, superuser, menu_tree):
+        """Nested tree, children in MPTT order (tree_id, lft) — not by id or label."""
+        request = rf.get("/")
+        request.user = superuser
+        result = webix_site.get_menu_list(request)
+
+        assert [node["value"] for node in result] == ["Root"]
+        # webix_menu_type default is "menu" → children under "submenu"
+        assert [node["value"] for node in result[0]["submenu"]] == ["Primo", "Secondo"]
+        assert [node["value"] for node in result[0]["submenu"][0]["submenu"]] == ["Foglia"]
+
+    def test_translated_label_wins(self, rf, superuser, menu_tree, settings):
+        """The WebixAdminMenuLanguage row for the active language replaces the label."""
+        settings.LANGUAGE_CODE = "en"
+        request = rf.get("/")
+        request.user = superuser
+        with translation.override("en"):
+            result = webix_site.get_menu_list(request)
+        assert [node["value"] for node in result[0]["submenu"]] == ["First", "Secondo"]
+
+    def test_no_query_per_menu_item(self, rf, superuser, menu_tree, django_assert_max_num_queries):
+        """The whole menu is loaded up front: no query per node, per label or per
+        ContentType (it used to be one of each, i.e. ~3 queries per menu item)."""
+        request = rf.get("/")
+        request.user = superuser
+        with django_assert_max_num_queries(5):
+            webix_site.get_menu_list(request)
 
 
 @pytest.mark.django_db

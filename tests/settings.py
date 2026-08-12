@@ -33,6 +33,11 @@ else:
         }
     }
 
+if os.environ.get("GDAL_LIBRARY_PATH"):
+    GDAL_LIBRARY_PATH = os.environ["GDAL_LIBRARY_PATH"]
+if os.environ.get("GEOS_LIBRARY_PATH"):
+    GEOS_LIBRARY_PATH = os.environ["GEOS_LIBRARY_PATH"]
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
