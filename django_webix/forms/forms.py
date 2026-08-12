@@ -1055,7 +1055,16 @@ class BaseWebixMixin:
                         }
                     )
                     # add initial value with text for another purpose
-                    record = field.queryset.get(**{field.to_field_name or "pk": el["value"]})
+                    try:
+                        record = field.queryset.get(**{field.to_field_name or "pk": el["value"]})
+                    except field.queryset.model.DoesNotExist as e:
+                        # Left uncaught, DoesNotExist reaches template rendering, where Django
+                        # silences it (ObjectDoesNotExist.silent_variable_failure) and renders
+                        # the whole element as an empty string. The field then vanishes from the
+                        # page with a 200 response, its value is dropped on submit and the inline
+                        # JS stops on the first missing element, freezing the rest of the form.
+                        # Fail loudly instead, consistently with the other two lookups here.
+                        raise ValueError(str(e))
                     el["initial"] = {
                         "id": "{}".format(getattr(record, field.to_field_name or "pk")),
                         "value": "{}".format(record),
