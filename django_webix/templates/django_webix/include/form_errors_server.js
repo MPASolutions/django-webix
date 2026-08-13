@@ -11,6 +11,10 @@ var errors = [];
 {% endblock %}
 {% block webix_inline_errors %}
     {% for inline in inlines %}
+        {# formset level errors raised by BaseInlineFormSet.clean(): they belong to no single form #}
+        {% for error in inline.non_form_errors %}
+            errors.push({"label":null, "error":"{{ error|safe|escapejs }}"});
+        {% endfor %}
         {% for inline_form in inline %}
             {% with form=inline_form %}
                  {% for error in form.non_field_errors %}
