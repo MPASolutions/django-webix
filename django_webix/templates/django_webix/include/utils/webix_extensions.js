@@ -1,4 +1,4 @@
-{# Custom Webix UI components, datafilters, sort and filter utilities #}
+{# Custom Webix UI components, datafilters, sort and filter utilities, webix API patches #}
 {% load i18n %}
 
 webix.protoUI({
@@ -87,3 +87,16 @@ function geo_change(geo_type, field_name){
      */
 }
 var editheadericon = "<span title='{{_("Editable column")|escapejs}}' style='float:right;margin-top:7px;text-align:right;cursor:help' class='webix_icon fas fa-pencil-alt'></span>";
+
+{# webix.storage.local.clear() dereferences window.localStorage without any guard, #}
+{# unlike put/get/remove. Browsers that hide or forbid local storage (Safari with #}
+{# blocked cookies, privacy extensions, lockdown mode) make it throw and abort the #}
+{# whole calling script: the login page stays blank, the logout request is never sent. #}
+webix.storage.local.clear = function () {
+    try {
+        if (window.localStorage)
+            window.localStorage.clear();
+    } catch (e) {
+        // local storage unavailable or blocked by the browser: nothing to clear
+    }
+};
