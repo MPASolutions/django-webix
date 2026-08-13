@@ -1,7 +1,6 @@
 import pytest
 from django.contrib.auth.models import Permission, User
 from django.urls import reverse
-
 from tests.app_name.models import MyModel
 
 
@@ -27,9 +26,7 @@ def mymodel_instance(db):
 @pytest.mark.django_db
 def test_base_update_view_get(client, updater_user, mymodel_instance):
     client.force_login(updater_user)
-    response = client.get(
-        reverse("app_name.mymodel.base.update", kwargs={"pk": mymodel_instance.pk})
-    )
+    response = client.get(reverse("app_name.mymodel.base.update", kwargs={"pk": mymodel_instance.pk}))
     assert response.status_code == 200
 
 
@@ -53,9 +50,7 @@ def test_base_update_view_post_changes_field(client, updater_user, mymodel_insta
 
 
 @pytest.mark.django_db
-def test_update_view_with_inlines_get(client, updater_user, mymodel_instance):
+def test_update_view_with_inlines_get(client, updater_user, mymodel_instance, inline_default_target):
     client.force_login(updater_user)
-    response = client.get(
-        reverse("app_name.mymodel.update", kwargs={"pk": mymodel_instance.pk})
-    )
+    response = client.get(reverse("app_name.mymodel.update", kwargs={"pk": mymodel_instance.pk}))
     assert response.status_code == 200

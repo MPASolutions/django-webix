@@ -9,6 +9,7 @@ Fixture autouse ``_reset_dal_context_params`` evita context bleed tra test:
 ripulisce a teardown. Vedi commento in dj/testapp/tests/conftest.py:5-19
 del POC che adotta lo stesso pattern.
 """
+
 import pytest
 from django.contrib.auth.models import User
 from model_bakery import baker
@@ -109,3 +110,16 @@ def review(db, book):
         rating=5,
         comment="Capolavoro",
     )
+
+
+@pytest.fixture
+def inline_default_target(db):
+    """InlineModel row the InlineStackedModel field defaults point at.
+
+    ``foreign_default`` defaults to 1 and ``inlinemodels_default`` to [1], so
+    every form built for that model carries an initial resolved against the
+    database by ``BaseWebixMixin.get_elements``. Without the row the lookup
+    raises and the view answers 500. Any view wiring InlineStackedModelInline
+    needs this fixture.
+    """
+    return baker.make("app_name.InlineModel", pk=1, inline_field="default target")

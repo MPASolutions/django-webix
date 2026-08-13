@@ -3,7 +3,6 @@
 import pytest
 from django.contrib.auth.models import Permission, User
 from django.urls import reverse
-
 from tests.app_name.models import MyModel
 
 
@@ -40,7 +39,7 @@ def test_base_create_view_post_persists(client, creator_user):
 
 
 @pytest.mark.django_db
-def test_create_view_with_inlines_get(client, creator_user):
+def test_create_view_with_inlines_get(client, creator_user, inline_default_target):
     """MyModelCreateView documents permissions=False which is a no-op (the real
     attribute is check_permissions). Granting perms drives the path correctly.
     """
