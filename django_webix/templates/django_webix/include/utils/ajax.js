@@ -70,7 +70,8 @@ function load_js(lnk, hide, area, method, data, headers, dataType, abortAllPendi
             if (typeof fail === 'function') {
                 return fail(xhr, textStatus);
             } else {
-                    if (textStatus!='abort') {
+                    {# status 0 means the request was cancelled: page is navigating away or network dropped #}
+                    if (textStatus!='abort' && xhr.status!==0) {
                         webix.alert('{{_("Server error")|escapejs}}')
                     }
             }
@@ -135,7 +136,8 @@ function load_js(lnk, hide, area, method, data, headers, dataType, abortAllPendi
                         $$(area).hideOverlay();
                     if (xhr.status==403){
                         webix.alert('{{_("Permission denied")|escapejs}}')
-                    } else if (textStatus!='abort') {
+                    {# status 0 means the request was cancelled: page is navigating away or network dropped #}
+                    } else if (textStatus!='abort' && xhr.status!==0) {
                         webix.alert('{{_("Server error")|escapejs}}')
                     }
                 }
