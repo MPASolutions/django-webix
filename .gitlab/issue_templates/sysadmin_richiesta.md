@@ -1,4 +1,4 @@
-/label ~"ticket_sysadmins" ~"stato::nuova"
+/label ~"sysadmin::richiesta" ~"stato::nuova"
 
 ## Cosa chiedo:
 <!-- es. Registrare un nuovo DNS pubblico: myproject.test.mpasol.it -> CNAME -> sviluppo24.host.mpasol.it -->
