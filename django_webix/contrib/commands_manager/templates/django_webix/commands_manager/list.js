@@ -11,7 +11,8 @@ function command_execute(id) {
         });
     } else {
         $.ajax({
-                url: '{% url "dwcommands_manager.commandexecution.execute" pk=0 %}'.replaceAll('0', id),
+                {# split/join instead of replaceAll: ES2021, missing on Safari < 13.1 (iOS 12) #}
+                url: '{% url "dwcommands_manager.commandexecution.execute" pk=0 %}'.split('0').join(id),
                 method: 'GET',
                 success: function (risposta) {
                     webix.message({type: "success", text: "{{_("Started")|escapejs}}"});

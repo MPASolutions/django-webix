@@ -49,10 +49,12 @@ function template_carriagereturn(obj, common, value) {
     return '<div style="border:1px solid #000;height:15px;background-color: '+value+'"></div>';
 }
 
+// Handles Windows (\r\n), old MAC (\r) and Linux/UNIX (\n) line endings.
+// String.prototype.replaceAll is ES2021 and missing on Safari < 13.1 (iOS 12):
+// a global regex keeps old iPads working. Empty cells are a legit value.
 function template_replace_newline(obj, common, value) {
-    value = value.replaceAll("\r\n", "<br/>"); // Windows
-    value = value.replaceAll("\r", "<br/>"); // Old MAC
-    return value.replaceAll("\n", "<br/>"); // Linux / UNIX
+    if (value === null || value === undefined) return "";
+    return String(value).replace(/\r\n|\r|\n/g, "<br/>");
 }
 
 function template_colour_rgb(obj, common, value) {
