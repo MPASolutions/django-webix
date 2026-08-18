@@ -66,7 +66,8 @@ function create_form_parameters(json_data) {
                             view:'template',
                             autoheight:true,
                             borderless:true,
-                            template:'<p style="margin:0;font-size: 12px;">'+ field_params['help'].replaceAll('<', '[').replaceAll('>', ']') +'</p>'
+                            {# split/join instead of replaceAll: ES2021, missing on Safari < 13.1 (iOS 12) #}
+                            template:'<p style="margin:0;font-size: 12px;">'+ field_params['help'].split('<').join('[').split('>').join(']') +'</p>'
                         }
                     ]});
                 }
