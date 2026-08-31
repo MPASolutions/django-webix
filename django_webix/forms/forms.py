@@ -104,16 +104,20 @@ class BaseWebixMixin:
                 key = self.add_prefix(name)
                 if key in data and name not in readonly_fields:
                     if isinstance(field, (forms.models.ModelMultipleChoiceField, forms.MultipleChoiceField)):
-                        temp_list = []
-                        # it must be "type" and not "isinstance" because QueryDict is inherited from MultiValueDict
-                        if type(data) is MultiValueDict:
-                            temp_list = data.getlist(key)
-                        elif type(data[key]) is not list:
-                            for val in data[key].split(","):
-                                if val != "":
-                                    temp_list.append(val)
+                        # A multiple field reaches us in two shapes. Webix packs every
+                        # selection into one comma separated value, while a plain multiple
+                        # select, an API client or a mobile form repeat the key instead.
+                        # QueryDict is a MultiValueDict, and reading data[key] on it would
+                        # keep the last repeated value only, dropping the rest in silence.
+                        if isinstance(data, MultiValueDict):
+                            values = data.getlist(key)
+                        elif isinstance(data[key], list):
+                            values = data[key]
                         else:
-                            temp_list = data[key]
+                            values = [data[key]]
+                        if len(values) == 1:
+                            values = str(values[0]).split(",")
+                        temp_list = [val for val in values if val != ""]
                         qdict.setlist(key, temp_list)
                     else:
                         val = data[key]
@@ -706,7 +710,11 @@ class BaseWebixMixin:
                                                     "type": "icon",
                                                     "icon": "fas fa-download",
                                                     "tooltip": "{}".format(
-                                                        os.path.basename(initial if isinstance(initial, str) else initial.name) if initial else ""
+                                                        os.path.basename(
+                                                            initial if isinstance(initial, str) else initial.name
+                                                        )
+                                                        if initial
+                                                        else ""
                                                     ),
                                                     "width": 75,
                                                     "height": 50,
@@ -737,7 +745,11 @@ class BaseWebixMixin:
                                                     "offLabel": "",
                                                     "onLabel": _("Deleted"),
                                                     "tooltip": "{}".format(
-                                                        os.path.basename(initial if isinstance(initial, str) else initial.name) if initial else ""
+                                                        os.path.basename(
+                                                            initial if isinstance(initial, str) else initial.name
+                                                        )
+                                                        if initial
+                                                        else ""
                                                     ),
                                                     "width": 75,
                                                     "height": 50,
@@ -844,9 +856,7 @@ class BaseWebixMixin:
                                     # initial may be a FieldFile (has .name) or a str (model
                                     # field with default="some/path"). Handle both.
                                     "template": "{}".format(
-                                        os.path.basename(
-                                            initial if isinstance(initial, str) else initial.name
-                                        )
+                                        os.path.basename(initial if isinstance(initial, str) else initial.name)
                                         if initial
                                         else ""
                                     ),
@@ -875,7 +885,11 @@ class BaseWebixMixin:
                                             "view": "button",
                                             "type": "icon",
                                             "icon": "fas fa-download",
-                                            "tooltip": "{}".format(os.path.basename(initial if isinstance(initial, str) else initial.name) if initial else ""),
+                                            "tooltip": "{}".format(
+                                                os.path.basename(initial if isinstance(initial, str) else initial.name)
+                                                if initial
+                                                else ""
+                                            ),
                                             "css": "webix_primary",
                                             "hidden": delete_hidden,
                                             "width": 75,
@@ -901,7 +915,11 @@ class BaseWebixMixin:
                                             "onIcon": "fas fa-trash-alt",
                                             "offLabel": "",
                                             "onLabel": _("Deleted"),
-                                            "tooltip": "{}".format(os.path.basename(initial if isinstance(initial, str) else initial.name) if initial else ""),
+                                            "tooltip": "{}".format(
+                                                os.path.basename(initial if isinstance(initial, str) else initial.name)
+                                                if initial
+                                                else ""
+                                            ),
                                             "width": 75,
                                             "height": 40,
                                             "css": "webix_danger",
