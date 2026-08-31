@@ -309,6 +309,38 @@ class BaseWebixMixin:
     def _add_null_choice(self, choices: list[dict]) -> list[dict]:
         return [option for option in choices if option["id"] not in ["", None]]
 
+    def _get_choice_record(self, name: str, field: forms.Field, value: str) -> models.Model | None:
+        """
+        Resolve the record a combo value points to, or None when the value has to be
+        reported as a validation error instead.
+
+        On a submitted form the value comes from ``self.data``, exactly like the initial
+        computed in :meth:`get_elements`: a value outside the queryset is then ordinary
+        user input to reject, so the field error has to reach the user instead of the
+        render breaking on it. Everywhere else the value comes from the database or from
+        the caller, and a missing record means inconsistent data. Left uncaught,
+        DoesNotExist reaches template rendering, where Django silences it
+        (ObjectDoesNotExist.silent_variable_failure) and renders the whole element as an
+        empty string. The field then vanishes from the page with a 200 response, its
+        value is dropped on submit and the inline JS stops on the first missing element,
+        freezing the rest of the form. Fail loudly instead.
+        """
+        try:
+            return field.queryset.get(**{field.to_field_name or "pk": value})
+        except field.queryset.model.DoesNotExist as e:
+            if hasattr(self, "cleaned_data"):
+                return None
+            raise ValueError(
+                "{message} Field '{field_name}' has value {value!r}, outside the queryset of "
+                "{model_label} (lookup on '{lookup}').".format(
+                    message=e,
+                    field_name=name,
+                    value=value,
+                    model_label=field.queryset.model._meta.label,
+                    lookup=field.to_field_name or "pk",
+                )
+            )
+
     def _get_url_suggest(
         self,
         app_label: str,
@@ -706,7 +738,11 @@ class BaseWebixMixin:
                                                     "type": "icon",
                                                     "icon": "fas fa-download",
                                                     "tooltip": "{}".format(
-                                                        os.path.basename(initial if isinstance(initial, str) else initial.name) if initial else ""
+                                                        os.path.basename(
+                                                            initial if isinstance(initial, str) else initial.name
+                                                        )
+                                                        if initial
+                                                        else ""
                                                     ),
                                                     "width": 75,
                                                     "height": 50,
@@ -737,7 +773,11 @@ class BaseWebixMixin:
                                                     "offLabel": "",
                                                     "onLabel": _("Deleted"),
                                                     "tooltip": "{}".format(
-                                                        os.path.basename(initial if isinstance(initial, str) else initial.name) if initial else ""
+                                                        os.path.basename(
+                                                            initial if isinstance(initial, str) else initial.name
+                                                        )
+                                                        if initial
+                                                        else ""
                                                     ),
                                                     "width": 75,
                                                     "height": 50,
@@ -844,9 +884,7 @@ class BaseWebixMixin:
                                     # initial may be a FieldFile (has .name) or a str (model
                                     # field with default="some/path"). Handle both.
                                     "template": "{}".format(
-                                        os.path.basename(
-                                            initial if isinstance(initial, str) else initial.name
-                                        )
+                                        os.path.basename(initial if isinstance(initial, str) else initial.name)
                                         if initial
                                         else ""
                                     ),
@@ -875,7 +913,11 @@ class BaseWebixMixin:
                                             "view": "button",
                                             "type": "icon",
                                             "icon": "fas fa-download",
-                                            "tooltip": "{}".format(os.path.basename(initial if isinstance(initial, str) else initial.name) if initial else ""),
+                                            "tooltip": "{}".format(
+                                                os.path.basename(initial if isinstance(initial, str) else initial.name)
+                                                if initial
+                                                else ""
+                                            ),
                                             "css": "webix_primary",
                                             "hidden": delete_hidden,
                                             "width": 75,
@@ -901,7 +943,11 @@ class BaseWebixMixin:
                                             "onIcon": "fas fa-trash-alt",
                                             "offLabel": "",
                                             "onLabel": _("Deleted"),
-                                            "tooltip": "{}".format(os.path.basename(initial if isinstance(initial, str) else initial.name) if initial else ""),
+                                            "tooltip": "{}".format(
+                                                os.path.basename(initial if isinstance(initial, str) else initial.name)
+                                                if initial
+                                                else ""
+                                            ),
                                             "width": 75,
                                             "height": 40,
                                             "css": "webix_danger",
@@ -995,10 +1041,9 @@ class BaseWebixMixin:
                     if "value" in el:
                         _vals = el["value"].split(",")
                     for _val in [i for i in _vals if i != "".strip()]:
-                        try:
-                            record = field.queryset.get(**{field.to_field_name or "pk": _val})
-                        except field.queryset.model.DoesNotExist as e:
-                            raise ValueError(str(e))
+                        record = self._get_choice_record(name, field, _val)
+                        if record is None:
+                            continue
                         el["suggest"]["body"]["data"].append(
                             {
                                 "id": "{}".format(getattr(record, field.to_field_name or "pk")),
@@ -1055,20 +1100,12 @@ class BaseWebixMixin:
                         }
                     )
                     # add initial value with text for another purpose
-                    try:
-                        record = field.queryset.get(**{field.to_field_name or "pk": el["value"]})
-                    except field.queryset.model.DoesNotExist as e:
-                        # Left uncaught, DoesNotExist reaches template rendering, where Django
-                        # silences it (ObjectDoesNotExist.silent_variable_failure) and renders
-                        # the whole element as an empty string. The field then vanishes from the
-                        # page with a 200 response, its value is dropped on submit and the inline
-                        # JS stops on the first missing element, freezing the rest of the form.
-                        # Fail loudly instead, consistently with the other two lookups here.
-                        raise ValueError(str(e))
-                    el["initial"] = {
-                        "id": "{}".format(getattr(record, field.to_field_name or "pk")),
-                        "value": "{}".format(record),
-                    }
+                    record = self._get_choice_record(name, field, el["value"])
+                    if record is not None:
+                        el["initial"] = {
+                            "id": "{}".format(getattr(record, field.to_field_name or "pk")),
+                            "value": "{}".format(record),
+                        }
 
                 if name not in self.autocomplete_fields and name not in self.autocomplete_fields_exclude:
                     count = field.queryset.only(field.queryset.model._meta.pk.name).count()
@@ -1106,16 +1143,14 @@ class BaseWebixMixin:
                         el["suggest"]["width"] = self.get_suggest_width()
 
                     if "value" in el and el["value"] != "":  # and int(el['value']) > 0:
-                        try:
-                            record = field.queryset.get(**{field.to_field_name or "pk": el["value"]})
-                        except field.queryset.model.DoesNotExist as e:
-                            raise ValueError(str(e))
-                        el["suggest"]["body"]["data"] = [
-                            {
-                                "id": "{}".format(getattr(record, field.to_field_name or "pk")),
-                                "value": "{}".format(record),
-                            }
-                        ]
+                        record = self._get_choice_record(name, field, el["value"])
+                        if record is not None:
+                            el["suggest"]["body"]["data"] = [
+                                {
+                                    "id": "{}".format(getattr(record, field.to_field_name or "pk")),
+                                    "value": "{}".format(record),
+                                }
+                            ]
                 else:
                     if hasattr(field, "choices") and field.choices and len(field.choices) > 0:
                         choices = [{"id": str(_choice[0]), "value": str(_choice[1])} for _choice in field.choices]
