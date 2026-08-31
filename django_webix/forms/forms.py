@@ -177,6 +177,18 @@ class BaseWebixMixin:
                         value = getattr(self.instance, readonly_field) or None
                     else:
                         value = None
+                elif isinstance(_field, models.ManyToManyField):
+                    # A m2m attribute is a manager: its str() is "app.Model.field_name", so the
+                    # generic branch below would display that instead of the related records.
+                    self.fields[readonly_field] = forms.CharField(
+                        label=capfirst(_field.verbose_name.strip()), required=False
+                    )
+                    if hasattr(self, "instance") and self.instance.pk is not None:
+                        value = ", ".join(
+                            "{}".format(record) for record in getattr(self.instance, readonly_field).all()
+                        )
+                    else:
+                        value = ""
                 else:
                     self.fields[readonly_field] = forms.CharField(
                         label=capfirst(_field.verbose_name.strip()), required=False
