@@ -92,33 +92,28 @@ def check_state_history(same_sender_name: bool = True, days: int | None = None) 
             skebby = Skebby()
             skebby.authentication.session_key(username=username, password=password)
 
-            # Recupero tutti i destinatari con stato unknown di questo gruppo di credenziali
-            recipients = (
-                MessageRecipient.objects.filter(
-                    message_sent_id__in=message_sent_ids,
-                    status="unknown",
-                )
-                .values_list("recipient_address", flat=True)
-                .order_by()
-                .distinct()
-            )
+            # Una sola lettura per gruppo di credenziali. Per ogni destinatario servono la data del
+            # messaggio più vecchio e la corrispondenza order_id -> righe da aggiornare: ricavarle
+            # qui evita di interrogare il database dentro il ciclo sulla cronologia, dove costavano
+            # una query per ogni SMS restituito da Skebby (fino a 1000 per destinatario) quasi
+            # sempre senza corrispondenze.
+            da_aggiornare: dict[str, dict] = {}
+            for pk, indirizzo, creazione, order_id in MessageRecipient.objects.filter(
+                message_sent_id__in=message_sent_ids,
+                status="unknown",
+            ).values_list("pk", "recipient_address", "creation_date", "message_sent__extra__order_id"):
+                dati = da_aggiornare.setdefault(indirizzo, {"date_from": creazione, "per_order_id": {}})
+                if creazione < dati["date_from"]:
+                    dati["date_from"] = creazione
+                if order_id is not None:
+                    # order_id è confrontato come stringa perché nel JSON può essere sia numero
+                    # sia testo, mentre Skebby lo restituisce sempre come testo
+                    dati["per_order_id"].setdefault(str(order_id), []).append(pk)
 
             # Ciclo sui singoli destinatari
-            for recipient in recipients:
-                # Recupero il messaggio più vecchio di questo destinatario
-                date_from = (
-                    MessageRecipient.objects.filter(
-                        message_sent_id__in=message_sent_ids,
-                        status="unknown",
-                        recipient_address=recipient,
-                    )
-                    .values_list("creation_date", flat=True)
-                    .order_by("creation_date")
-                    .first()
-                )
-
+            for recipient, dati in da_aggiornare.items():
                 results = skebby.sms_history.get_sent_sms_to_recipient(
-                    recipient=recipient, date_from=date_from.strftime("%Y%m%d000000"), page_size=1000
+                    recipient=recipient, date_from=dati["date_from"].strftime("%Y%m%d000000"), page_size=1000
                 )
 
                 for communication in results["rcpthistory"]:
@@ -129,34 +124,40 @@ def check_state_history(same_sender_name: bool = True, days: int | None = None) 
                     if communication.get("order_id") is None:
                         continue
 
-                    # Estraggo la comunicazione con lo stesso order_id
-                    message_recipient = MessageRecipient.objects.filter(
-                        message_sent_id__in=message_sent_ids,
-                        message_sent__extra__order_id=communication["order_id"],
-                        status="unknown",
-                        recipient_address=recipient,
-                    )
+                    # La cronologia contiene anche gli SMS già chiusi in passato: senza
+                    # corrispondenza non c'è niente da aggiornare
+                    order_id = str(communication["order_id"])
+                    pks = dati["per_order_id"].get(order_id)
+                    if not pks:
+                        continue
 
                     # 2 = In attesa
                     # 4 = OK
                     # 9 = Errore generico
                     # 10 = Messaggio scaduto
                     if communication["status"] == 4:
-                        message_recipient.update(extra=communication, status="success")
+                        nuovo_stato = "success"
                     elif communication["status"] in [9, 10]:
-                        message_recipient.update(extra=communication, status="failed")
+                        nuovo_stato = "failed"
                     elif communication["status"] == 2:
-                        pass
+                        continue
                     else:
                         raise SkebbyException("Status sconosciuto: {}".format(communication))
+
+                    # il vincolo sullo stato resta anche filtrando per chiave primaria: le righe
+                    # sono state lette a inizio ciclo e nel frattempo un altro processo potrebbe
+                    # averle chiuse
+                    MessageRecipient.objects.filter(pk__in=pks, status="unknown").update(
+                        extra=communication, status=nuovo_stato
+                    )
+                    # una volta aggiornate le righe non sono più in stato unknown
+                    del dati["per_order_id"][order_id]
 
         except SkebbyException as e:
             errors.append({"username": username, "status": "{}".format(e)})
 
     result = {
-        "remaining": MessageRecipient.objects.filter(
-            message_sent__send_method=SKEBBY_SEND_METHOD, status="unknown"
-        )
+        "remaining": MessageRecipient.objects.filter(message_sent__send_method=SKEBBY_SEND_METHOD, status="unknown")
         .only(MessageRecipient._meta.pk.name)
         .count()
     }
