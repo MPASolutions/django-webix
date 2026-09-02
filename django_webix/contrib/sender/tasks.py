@@ -14,6 +14,14 @@ except ImportError:  # celery is an optional dependency of the library
         return func
 
 
+# Send method tasks live in their own packages: importing them here registers them in the
+# worker together with the sender ones (autodiscover only loads <app>.tasks).
+try:
+    from django_webix.contrib.sender.send_methods.skebby.tasks import check_state, check_state_history  # noqa: F401
+except ImportError:  # celery is an optional dependency of the library
+    pass
+
+
 logger = logging.getLogger(__name__)
 
 NAME_PREFIX = "webix_sender:scheduled_message:"
