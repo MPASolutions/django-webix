@@ -64,6 +64,10 @@ class WebixCreateUpdateMixin:
     enable_button_save_gotolist = True
     enable_button_reload = True
 
+    # Etichetta del bottone di salvataggio con proseguimento: dove il passo successivo e' noto, dirlo
+    # sul bottone risparmia all'utente di indovinare dove atterra.
+    label_button_save_continue = None
+
     template_style = None
     default_id_tabbar = None
 
@@ -143,6 +147,9 @@ class WebixCreateUpdateMixin:
     def is_enable_button_reload(self, request: HttpRequest) -> bool:
         return self.enable_button_reload
 
+    def get_label_button_save_continue(self, request: HttpRequest) -> str | None:
+        return self.label_button_save_continue
+
     def get_success_url(self, next_step: str | None = None) -> str | None:
         """
         Retrieves the success URL based on the next step.
@@ -188,6 +195,7 @@ class WebixCreateUpdateMixin:
             "has_warning_clean": self.has_warning_clean(request=self.request),
             # buttons for saving
             "is_enable_button_save_continue": self.is_enable_button_save_continue(request=self.request),
+            "label_button_save_continue": self.get_label_button_save_continue(request=self.request),
             "is_enable_button_save_addanother": self.is_enable_button_save_addanother(request=self.request),
             "is_enable_button_save_gotolist": self.is_enable_button_save_gotolist(request=self.request),
             "is_enable_button_reload": self.is_enable_button_reload(request=self.request),

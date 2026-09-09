@@ -206,6 +206,8 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
     enable_button_save_continue_update = None  #: Override for the "Save and Continue" button in update view.
     enable_button_save_addanother_update = None  #: Override for the "Save and Add Another" button in update view.
     enable_button_save_gotolist_update = None  #: Override for the "Save and Go to List" button in update view.
+    label_button_save_continue_create = None  #: Label for the "Save and Continue" button in create view.
+    label_button_save_continue_update = None  #: Label for the "Save and Continue" button in update view.
 
     # DJANGO WEBIX FORM: OPTION 1
     autocomplete_fields = []  #: List of fields to enable autocomplete.
@@ -954,6 +956,7 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
                 if _admin.enable_button_save_gotolist_create is not None
                 else _admin.enable_button_save_gotolist
             )
+            attrs["label_button_save_continue"] = _admin.label_button_save_continue_create
         else:
             attrs["enable_button_save_continue"] = (
                 _admin.enable_button_save_continue_update
@@ -970,6 +973,7 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
                 if _admin.enable_button_save_gotolist_update is not None
                 else _admin.enable_button_save_gotolist
             )
+            attrs["label_button_save_continue"] = _admin.label_button_save_continue_update
 
         # Conditional form hooks
         for method_name in (
