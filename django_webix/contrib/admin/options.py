@@ -293,9 +293,13 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
             from django_webix.contrib.extra_fields.models_mixin import ExtraFieldsModel
 
             if issubclass(self.model, ExtraFieldsModel):
-                from django_webix.contrib.extra_fields.dwadmin_inline_utils import ModelFieldValueInline
+                from django_webix.contrib.extra_fields.dwadmin_inline_utils import (
+                    ModelFieldValueInline,
+                    has_model_fields,
+                )
 
-                _inlines.append(ModelFieldValueInline)
+                if has_model_fields(self.model):
+                    _inlines.append(ModelFieldValueInline)
         return _inlines
 
     def is_enable_button_save_continue(self, view, request: HttpRequest) -> bool:
