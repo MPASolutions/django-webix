@@ -52,13 +52,40 @@ webix.editors.$popup.datetime = {
     },
 }
 
+{# webix moves a lone end date onto the start: the date range filters keep {start: null, end: X} as "until X" #}
+{# dates are parsed here and not with _string_to_date, which webix.min.js renames #}
+function dateRangeFilterDate(date) {
+  if (typeof date == "string") date = webix.i18n.parseFormatDate(date);
+  return (!date || isNaN(date * 1)) ? null : date;
+}
+
+webix.protoUI({
+  name: "dateRangeFilterPicker",
+  $prepareValue: function (value) {
+    var end = value ? dateRangeFilterDate(value.end) : null;
+    if (end && !dateRangeFilterDate(value.start)) {
+      return {start: null, end: end};
+    }
+    return webix.ui.daterangepicker.prototype.$prepareValue.apply(this, arguments);
+  }
+}, webix.ui.daterangepicker);
+
+webix.ui.datafilter.dateRangeFilter = webix.extend({
+  inputtype: "dateRangeFilterPicker",
+  prepare: function (value, config) {
+    if (!value.start && !value.end) return "";
+    return $$(config.richselect).$prepareValue(value);
+  }
+}, webix.ui.datafilter.dateRangeFilter)
+
 webix.ui.datafilter.serverDateRangeFilter = webix.extend({
+  $server: true,
   getValue:function(t){
     var e=this.getInputNode(t);
     e.config.stringResult=true;
     return e.getValue()
   }
-}, webix.ui.datafilter.serverDateRangeFilter)
+}, webix.ui.datafilter.dateRangeFilter)
 
 {% include "django_webix/include/utils/filters.js" %}
 
