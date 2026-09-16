@@ -40,8 +40,9 @@ $$("{{ webix_container_id }}").addView({
                         type: "form",
                         css:"webix_secondary",
                         align: "right",
-                        label: '{% if request.user_agent.is_mobile %}<div title="{{_("Save and continue")|escapejs}}"><i style="cursor:pointer" class="webix_icon fal fa-file-download"></i><i style="cursor:pointer" class="webix_icon fal fa-redo-alt"></i></div>{% else %}{{_("Save and continue")|escapejs}}{% endif %}',
-                        width: {% if request.user_agent.is_mobile %}60{% else %}190{% endif %},
+                        {% firstof label_button_save_continue _("Save and continue") as label_save_continue %}
+                        label: '{% if request.user_agent.is_mobile %}<div title="{{ label_save_continue|escapejs }}"><i style="cursor:pointer" class="webix_icon fal fa-file-download"></i><i style="cursor:pointer" class="webix_icon fal fa-redo-alt"></i></div>{% else %}{{ label_save_continue|escapejs }}{% endif %}',
+                        width: {% if request.user_agent.is_mobile %}60{% else %}{% if label_button_save_continue %}300{% else %}190{% endif %}{% endif %},
                         {% if not object.pk and not has_add_permission %}
                             {% if remove_disabled_buttons %} hidden: true, {% endif %}
                             disabled: true,
