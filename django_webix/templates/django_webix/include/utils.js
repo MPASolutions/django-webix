@@ -52,13 +52,53 @@ webix.editors.$popup.datetime = {
     },
 }
 
+{# webix moves a lone end date onto the start: the date range filters keep {start: null, end: X} as "until X" #}
+{# dates are parsed here and not with _string_to_date, which webix.min.js renames #}
+function dateRangeFilterDate(date) {
+  if (typeof date == "string") date = webix.i18n.parseFormatDate(date);
+  return (!date || isNaN(date * 1)) ? null : date;
+}
+
+webix.protoUI({
+  name: "dateRangeFilterPicker",
+  $prepareValue: function (value) {
+    var end = value ? dateRangeFilterDate(value.end) : null;
+    if (end && !dateRangeFilterDate(value.start)) {
+      return {start: null, end: end};
+    }
+    return webix.ui.daterangepicker.prototype.$prepareValue.apply(this, arguments);
+  },
+  {# webix writes a half range as " - X" or "X", which read as a broken range and as a single day #}
+  $setValue: function (value) {
+    webix.ui.daterangepicker.prototype.$setValue.apply(this, arguments);
+    var start = value ? dateRangeFilterDate(value.start) : null;
+    var end = value ? dateRangeFilterDate(value.end) : null;
+    var input = this.getInputNode();
+    if (!start === !end || !input) return;
+    var text = (end ? "\u2264\u00a0" : "\u2265\u00a0") + webix.Date.dateToStr(this.config.format || webix.i18n.dateFormat)(end || start);
+    this.config.text = text;
+    input.innerHTML = webix.template.escape(text);
+  }
+}, webix.ui.daterangepicker);
+
+webix.ui.datafilter.dateRangeFilter = webix.extend({
+  inputtype: "dateRangeFilterPicker",
+  prepare: function (value, config) {
+    if (!value.start && !value.end) return "";
+    return $$(config.richselect).$prepareValue(value);
+  }
+}, webix.ui.datafilter.dateRangeFilter)
+
+{# the header can be redrawn before its pickers are attached: without a picker there is no value, as in webix #}
 webix.ui.datafilter.serverDateRangeFilter = webix.extend({
+  $server: true,
   getValue:function(t){
     var e=this.getInputNode(t);
+    if (!e) return "";
     e.config.stringResult=true;
     return e.getValue()
   }
-}, webix.ui.datafilter.serverDateRangeFilter)
+}, webix.ui.datafilter.dateRangeFilter)
 
 {% include "django_webix/include/utils/filters.js" %}
 
