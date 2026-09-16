@@ -1,7 +1,16 @@
+from django.contrib.contenttypes.models import ContentType
+from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django_webix.contrib.extra_fields.forms import ModelFieldValueForm
-from django_webix.contrib.extra_fields.models import ModelFieldValue
+from django_webix.contrib.extra_fields.models import ModelField, ModelFieldValue
 from django_webix.forms.formsets_generic import BaseGenericWebixInlineFormSet, WebixGenericTabularInlineFormSet
+
+
+def has_model_fields(model: type[models.Model]) -> bool:
+    """Se per il modello non e' definito nessun campo extra l'inline dei valori resta vuoto per
+    costruzione, e la maschera guadagna una scheda che l'utente non puo' riempire.
+    """
+    return ModelField.objects.filter(content_type=ContentType.objects.get_for_model(model)).exists()
 
 
 class ModelFieldValueFormSet(BaseGenericWebixInlineFormSet):
