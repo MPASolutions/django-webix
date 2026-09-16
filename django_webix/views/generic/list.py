@@ -1021,6 +1021,14 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
     def is_editable(self) -> bool:
         return len(self.get_fields_editable()) > 0
 
+    def get_update_model(self) -> type:
+        """The model the cell edit writes on; by default the one the list shows."""
+        return self.model
+
+    def get_update_queryset(self) -> QuerySet:
+        """The rows the cell edit looks the edited one up in; by default the list ones."""
+        return self.get_queryset()
+
     def get_update_form_class(self) -> type[WebixModelForm]:
         """
         Dynamically generates a form class for updating editable fields in the list view.
@@ -1036,7 +1044,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         class UpdateForm(WebixModelForm):
             class Meta:
                 localized_fields = "__all__"
-                model = _list_view.model
+                model = _list_view.get_update_model()
                 fields = [i.split("__")[0] for i in _list_view.get_fields_editable()]
 
         return UpdateForm
@@ -1069,11 +1077,11 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
             has_delete_permission = _list_view.has_delete_permission
 
             def get_queryset(self) -> QuerySet:
-                return _list_view.get_queryset()  # this use list initial queryset
+                return _list_view.get_update_queryset()
 
             success_url = ""  # for bypass the template exception
             http_method_names = ["post"]  # only update directly without render
-            model = _list_view.model
+            model = _list_view.get_update_model()
 
             def get_form_class(self) -> type:
                 return _list_view.get_update_form_class()
