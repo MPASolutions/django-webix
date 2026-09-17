@@ -116,11 +116,7 @@ class WebixDeleteView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, Dele
         django_webix_view_post_delete.send(sender=self, instance=self.copied_object)
 
     def response_valid(self, success_url: str | None = None, **kwargs) -> HttpResponseRedirect:
-        if success_url is not None:
-            if "?" in success_url:
-                success_url += f"?state={success_url}"
-            else:
-                success_url += ""
+        # No "state" here: this redirect is followed by an XHR, the address bar is handled by load_js
         return HttpResponseRedirect(success_url)
 
     def response_invalid(self, failure_url: str | None = None, **kwargs) -> HttpResponseRedirect:
