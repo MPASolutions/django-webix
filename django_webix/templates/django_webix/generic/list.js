@@ -398,7 +398,9 @@ if (
                 {% block datatable_on %}
                 onMouseMoving: function (ev) {
                     {# Apply the hover CSS at most once per animation frame (~60Hz). Without this the mousemove event fires far more often and the constant DOM writes can drop user clicks. #}
-                    var id = this.locate(ev);
+                    {# Compare row ids, not the cell objects returned by locate(): a new object on every move repainted the table while the button was held, so the click never fired. #}
+                    var cell = this.locate(ev);
+                    var id = cell ? cell.row : null;
                     if (id === this.last_used_id) return;
                     var self = this;
                     var prev_id = this.last_used_id;
@@ -406,10 +408,13 @@ if (
                     if (this._hover_raf) return;
                     this._hover_raf = (window.requestAnimationFrame || function (cb) { return setTimeout(cb, 16); })(function () {
                         self._hover_raf = null;
-                        if (prev_id !== self.last_used_id) {
+                        if (prev_id === self.last_used_id) return;
+                        if (prev_id) {
                             self.removeRowCss(prev_id, "hover");
                         }
-                        self.addRowCss(self.last_used_id, "hover");
+                        if (self.last_used_id) {
+                            self.addRowCss(self.last_used_id, "hover");
+                        }
                     });
                 },
                 onBeforeClick: function (id, e) {
