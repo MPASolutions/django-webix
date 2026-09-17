@@ -88,12 +88,18 @@ function load_js(lnk, hide, area, method, data, headers, dataType, abortAllPendi
             else if ($$(area) !== undefined && $$(area) !== null && $$(area).showOverlay !== undefined)
                 $$(area).showOverlay("<img src='{% static 'django_webix/loading.gif' %}'>");
 
+            var nativeXhr = null;
             $.ajax($.extend({
                 url: lnk,
                 type: method,
                 data: data,
                 headers: headers,
                 dataType: dataType,
+                {# keep the native request: jqXHR does not expose responseURL #}
+                xhr: function () {
+                    nativeXhr = $.ajaxSettings.xhr();
+                    return nativeXhr;
+                },
             }, ajaxExtra)).done(function (msg) {
                 if (typeof done === 'function') {
                     return done(msg);
@@ -114,14 +120,28 @@ function load_js(lnk, hide, area, method, data, headers, dataType, abortAllPendi
                     {% if history_enable %}
                     if (enableHistory == true) {
                         var tabVal = ($$('main_content_right') != undefined) ? $$('main_content_right').getValue() : null;
-                        var extra_url = '?state=' + encodeURIComponent(lnk);
+                        {# a non GET request redirected elsewhere (e.g. delete confirmation): the state becomes the final url and replaces the page that sent it, so reload and back do not reopen it #}
+                        var redirectUrl = null;
+                        if (method.toUpperCase() !== 'GET' && nativeXhr !== null && nativeXhr.responseURL) {
+                            var finalUrl = new URL(nativeXhr.responseURL);
+                            var requestUrl = new URL(lnk, window.location.href);
+                            if (finalUrl.pathname + finalUrl.search !== requestUrl.pathname + requestUrl.search) {
+                                redirectUrl = finalUrl.pathname + finalUrl.search;
+                            }
+                        }
+                        var stateLnk = (redirectUrl !== null) ? redirectUrl : lnk;
+                        var extra_url = '?state=' + encodeURIComponent(stateLnk);
                         if (tabVal != null) {
                             extra_url += '&tab=' + encodeURIComponent(tabVal);
                         }
-                        {# dedup: skip pushState if current state already matches lnk (avoid duplicate entries on double click / reload) #}
-                        var currentState = new URLSearchParams(window.location.search).get('state');
-                        if (currentState !== lnk) {
-                            history.pushState({ lnk: lnk, tab: tabVal }, '', extra_url);
+                        if (redirectUrl !== null) {
+                            history.replaceState({ lnk: redirectUrl, tab: tabVal }, '', extra_url);
+                        } else {
+                            {# dedup: skip pushState if current state already matches lnk (avoid duplicate entries on double click / reload) #}
+                            var currentState = new URLSearchParams(window.location.search).get('state');
+                            if (currentState !== lnk) {
+                                history.pushState({ lnk: lnk, tab: tabVal }, '', extra_url);
+                            }
                         }
                     }
                     {% endif %}
