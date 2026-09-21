@@ -12,14 +12,8 @@ from django.contrib.auth.models import AnonymousUser, User
 from django.core.exceptions import PermissionDenied
 from django.test import RequestFactory
 from django.urls import reverse
+from django_webix.views.views_autocomplete import AutocompleteWebixLookup, RelatedLookup, ajax_response, get_label
 from model_bakery import baker
-
-from django_webix.views.views_autocomplete import (
-    AutocompleteWebixLookup,
-    RelatedLookup,
-    ajax_response,
-    get_label,
-)
 from tests.app_name.models import Author, Book
 
 
@@ -190,9 +184,7 @@ class TestAutocompleteWebixLookup:
 
     def test_view_returns_empty_when_model_not_found(self, auth_client):
         url = reverse("webix_autocomplete_lookup")
-        response = auth_client.get(
-            url, {"filter[value]": "x", "app_label": "nope", "model_name": "nope"}
-        )
+        response = auth_client.get(url, {"filter[value]": "x", "app_label": "nope", "model_name": "nope"})
         assert response.status_code == 200
         assert response.content == b"[]"
 
@@ -232,17 +224,13 @@ class TestAutocompleteWebixLookup:
         baker.make("app_name.Genre", name="GenreOne")
         url = reverse("webix_autocomplete_lookup")
         # Genre model has no autocomplete_search_fields method
-        response = auth_client.get(
-            url, {"filter[value]": "Genre", "app_label": "app_name", "model_name": "genre"}
-        )
+        response = auth_client.get(url, {"filter[value]": "Genre", "app_label": "app_name", "model_name": "genre"})
         assert response.status_code == 200
         assert response.content == b"[]"
 
     def test_view_anonymous_redirected(self, client):
         url = reverse("webix_autocomplete_lookup")
-        response = client.get(
-            url, {"filter[value]": "x", "app_label": "app_name", "model_name": "author"}
-        )
+        response = client.get(url, {"filter[value]": "x", "app_label": "app_name", "model_name": "author"})
         assert response.status_code in (302, 403)
 
 
@@ -277,3 +265,43 @@ class TestAutocompleteTermAdjust:
             assert len(data) == 1
         finally:
             del Author.autocomplete_term_adjust
+
+
+@pytest.mark.django_db
+class TestProtectedFields:
+    @pytest.fixture
+    def user_lookup(self, auth_client, monkeypatch):
+        User.objects.create_user(username="victim", password="secret")
+        monkeypatch.setattr(
+            User, "autocomplete_search_fields", staticmethod(lambda: ("username__icontains",)), raising=False
+        )
+
+        def lookup(**params):
+            url = reverse("webix_autocomplete_lookup")
+            data = {"filter[value]": "victim", "app_label": "auth", "model_name": "user", **params}
+            return json.loads(auth_client.get(url, data).content)
+
+        return lookup
+
+    def test_to_field_username_returned(self, user_lookup):
+        assert user_lookup(to_field="username") == [{"id": "victim", "value": "victim"}]
+
+    def test_to_field_password_refused(self, user_lookup):
+        assert user_lookup(to_field="password") == []
+
+    def test_query_string_on_password_refused(self, user_lookup):
+        assert len(user_lookup(query_string="username=victim")) == 1
+        assert user_lookup(query_string="password__startswith=pbkdf2") == []
+
+    def test_to_field_method_refused(self, auth_client):
+        baker.make("app_name.Author", name="MethodAuthor")
+        url = reverse("webix_autocomplete_lookup")
+        response = auth_client.get(
+            url,
+            {"filter[value]": "MethodAuthor", "app_label": "app_name", "model_name": "author", "to_field": "delete"},
+        )
+        assert json.loads(response.content) == []
+
+    def test_password_refused_through_relation(self):
+        assert RelatedLookup().is_lookup_allowed("user__password__startswith") is False
+        assert RelatedLookup().is_lookup_allowed("user__username") is True
