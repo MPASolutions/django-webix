@@ -9,7 +9,7 @@ from django.apps import apps
 from django.conf import settings
 from django.contrib.admin.utils import prepare_lookup_value
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import FieldDoesNotExist, PermissionDenied
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import connection, models
 from django.db.models import Q, QuerySet
@@ -44,6 +44,11 @@ class RelatedLookup(View):
         if not (self.request.user.is_active and self.request.user.is_authenticated):
             raise PermissionDenied
 
+    def is_lookup_allowed(self, lookup: str) -> bool:
+        """The password hash must never be filtered on or returned, on any model and through any relation"""
+
+        return "password" not in lookup.split(LOOKUP_SEP)
+
     def get_model(self) -> type[models.Model] | None:
         try:
             self.model = apps.get_model(self.GET["app_label"], self.GET["model_name"])
@@ -68,6 +73,8 @@ class RelatedLookup(View):
                         VALUE = False
                     elif "None" in VALUE:
                         VALUE = False
+                    if not self.is_lookup_allowed(k):
+                        return qs.none()
                     if k != "_to_field":
                         filters[smart_str(k)] = prepare_lookup_value(smart_str(k), VALUE)
                 qset |= Q(**filters)
@@ -183,8 +190,21 @@ class AutocompleteWebixLookup(RelatedLookup):
 
         return qs.distinct()
 
+    def is_to_field_allowed(self, to_field: str) -> bool:
+        """Only a concrete field of the model can be returned, never a property or a method"""
+
+        if to_field == "pk":
+            return True
+        try:
+            field = self.model._meta.get_field(to_field)
+        except FieldDoesNotExist:
+            return False
+        return field.concrete and self.is_lookup_allowed(to_field)
+
     def get_data(self) -> list[dict[str, str]]:
         to_field = self.GET.get("to_field", "pk")
+        if not self.is_to_field_allowed(to_field):
+            return []
         if self.GET.get("nolimit", None):
             _AUTOCOMPLETE_LIMIT = 1000
         else:
