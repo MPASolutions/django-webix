@@ -435,6 +435,8 @@ class BaseWebixMixin:
             el = {
                 "view": "text",
                 "label": label,
+                # the tabular inlines empty the label: the validation errors still name the field
+                "field_label": label,
                 "name": self.add_prefix(name),
                 "id": self[name].auto_id,
                 "labelWidth": self.get_label_width(),
