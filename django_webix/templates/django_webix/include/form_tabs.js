@@ -66,7 +66,7 @@
                     errors = [];
                     for (var item in value) {
                         errors.push({
-                            "label": $$('{{ form.webix_id }}').elements[item].config.label,
+                            "label": $$('{{ form.webix_id }}').elements[item].config.label || $$('{{ form.webix_id }}').elements[item].config.field_label,
                             "error": "{{ _("Empty or incorrect value")|escapejs }}"
                         });
                     };
