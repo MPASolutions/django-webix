@@ -197,6 +197,41 @@ class TestReadonlyFields:
         form = ROC(request=request_obj, has_change_permission=True)
         assert isinstance(form.fields["date_value"], django_forms.CharField)
 
+    def test_readonly_field_choices_shows_label(self, request_obj):
+        """A readonly field with choices shows the label, not the stored code."""
+
+        class ROChoice(WebixModelForm):
+            class Meta:
+                model = ComplexModel
+                fields = ["name", "choice_value"]
+
+            def __init__(self, *a, **kw):
+                super().__init__(*a, **kw)
+                self.readonly_fields = ["choice_value"]
+                self.set_readonly_fields()
+
+        obj = ComplexModel.objects.create(name="c", choice_value="b")
+        form = ROChoice(instance=obj, request=request_obj, has_change_permission=True)
+        assert form.fields["choice_value"].initial == "Bravo"
+        assert form.initial["choice_value"] == "Bravo"
+
+    def test_readonly_field_choices_value_outside_choices(self, request_obj):
+        """A stored code that is no longer among the choices is shown as it is."""
+
+        class ROChoice(WebixModelForm):
+            class Meta:
+                model = ComplexModel
+                fields = ["name", "choice_value"]
+
+            def __init__(self, *a, **kw):
+                super().__init__(*a, **kw)
+                self.readonly_fields = ["choice_value"]
+                self.set_readonly_fields()
+
+        obj = ComplexModel.objects.create(name="c", choice_value="z")
+        form = ROChoice(instance=obj, request=request_obj, has_change_permission=True)
+        assert form.fields["choice_value"].initial == "z"
+
 
 @pytest.mark.django_db
 class TestReadonlyWithInstance:

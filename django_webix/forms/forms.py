@@ -203,6 +203,9 @@ class BaseWebixMixin:
                             if getattr(self.instance, readonly_field) is not None
                             else ""
                         )
+                        # A field with choices stores the code: show the label the user picked
+                        if _field.choices and getattr(self.instance, readonly_field) is not None:
+                            value = "{}".format(getattr(self.instance, "get_{}_display".format(readonly_field))())
                     else:
                         value = ""
 
