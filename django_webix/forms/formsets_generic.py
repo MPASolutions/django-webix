@@ -20,6 +20,7 @@ class BaseGenericWebixInlineFormSet(BaseGenericInlineFormSet):
         self.has_delete_permission = kwargs.pop("has_delete_permission", None)
         self.accordion_collapsed = kwargs.pop("accordion_collapsed", False)
         self.name = kwargs.pop("name", None)
+        self.saved_choices_cache = {}
         super().__init__(**kwargs)
 
     def get_form_kwargs(self, index: int) -> dict:
@@ -32,6 +33,8 @@ class BaseGenericWebixInlineFormSet(BaseGenericInlineFormSet):
                 "has_add_permission": self.has_add_permission,
                 "has_change_permission": self.has_change_permission,
                 "has_delete_permission": self.has_delete_permission,
+                # one query per relation for the saved values of all the rows
+                "saved_choices_cache": self.saved_choices_cache,
             }
         )
         return _form_kwargs

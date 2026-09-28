@@ -10,7 +10,7 @@ import six
 from django import forms
 from django.apps import apps
 from django.conf import settings
-from django.core.exceptions import FieldDoesNotExist, ImproperlyConfigured
+from django.core.exceptions import EmptyResultSet, FieldDoesNotExist, ImproperlyConfigured
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import connection, models
 from django.forms.fields import JSONField
@@ -79,6 +79,12 @@ class BaseWebixMixin:
     suggest_width = None  # options : int | None for width as parent
     label_align = "left"
     help_text_template = "&nbsp;<i style='font-size:14px;' class='webix_icon far fa-info-circle'></i>"
+    # Set by the inline that owns this form, never on the form itself: see
+    # WebixInlineFormSet.sortable_field and WebixInlineFormSet.panel_fields.
+    sortable_field: str | None = None
+    panel_fields: list[str] | tuple[str, ...] = ()
+    # Width of the drag handle, matched by the header so the columns stay aligned.
+    handle_width = 24
 
     class Meta:
         localized_fields = "__all__"  # to use comma as separator in i18n
@@ -382,7 +388,7 @@ class BaseWebixMixin:
             if field.queryset is self._saved_choices_querysets.get(name):
                 continue
             lookup = field.to_field_name or "pk"
-            present = set(field.queryset.filter(**{lookup + "__in": values}).values_list(lookup, flat=True))
+            present = self._get_saved_choices_present(name, field, lookup, values)
             missing = [value for value in values if value not in present]
             if missing:
                 queryset = field.queryset.model._base_manager.filter(
@@ -397,6 +403,46 @@ class BaseWebixMixin:
             else:
                 self._saved_choices_added.discard(name)
             self._saved_choices_querysets[name] = field.queryset
+
+    def _get_saved_choices_present(
+        self, name: str, field: forms.models.ModelChoiceField, lookup: str, values: list
+    ) -> set:
+        """
+        The saved values of a relation that its queryset already contains.
+
+        The rows of a formset share ``saved_choices_cache``: the values saved on every row
+        are checked with one query per queryset, not one query per row. A value not checked
+        yet (a form built after the first check) costs a query of its own.
+        """
+        if self._saved_choices_cache is None:
+            return set(field.queryset.filter(**{lookup + "__in": values}).values_list(lookup, flat=True))
+        try:
+            sql, params = field.queryset.query.get_compiler(field.queryset.db).as_sql()
+        except EmptyResultSet:
+            return set()
+        checked, present = self._saved_choices_cache.setdefault(
+            ("present", name, lookup, sql, repr(params)), (set(), set())
+        )
+        unchecked = (self._saved_choices_cache.get(("values", name), set()) | set(values)) - checked
+        if unchecked:
+            present.update(field.queryset.filter(**{lookup + "__in": unchecked}).values_list(lookup, flat=True))
+            checked.update(unchecked)
+        return present & set(values)
+
+    def _model_choice_label(self, name: str, field: forms.models.ModelChoiceField, value: str) -> dict | None:
+        """
+        The ``{"id", "value"}`` label of a ModelChoiceField's current selection, or None
+        when the value has to be reported as a field error instead.
+
+        A last resort: it queries the same table the caller has usually already read.
+        """
+        record = self._get_choice_record(name, field, value)
+        if record is None:
+            return None
+        return {
+            "id": "{}".format(getattr(record, field.to_field_name or "pk")),
+            "value": "{}".format(record),
+        }
 
     def _get_url_suggest(
         self,
@@ -1151,7 +1197,13 @@ class BaseWebixMixin:
                         el.update({"value": "{}".format(_choices[0][0])})
             # ModelChoiceField
             elif isinstance(field, forms.models.ModelChoiceField):
-                if initial not in [None, ""]:
+                has_initial = initial not in [None, ""]
+                # Taken from whatever source already holds it: the instance itself,
+                # or the choices a non-autocomplete field just built. The query is the
+                # last resort, not the default.
+                initial_label = None
+                initial_label_resolved = False
+                if has_initial:
                     el.update(
                         {
                             "value": (
@@ -1161,13 +1213,12 @@ class BaseWebixMixin:
                             )
                         }
                     )
-                    # add initial value with text for another purpose
-                    record = self._get_choice_record(name, field, el["value"])
-                    if record is not None:
-                        el["initial"] = {
-                            "id": "{}".format(getattr(record, field.to_field_name or "pk")),
-                            "value": "{}".format(record),
+                    if isinstance(initial, models.Model):
+                        initial_label = {
+                            "id": "{}".format(getattr(initial, field.to_field_name or "pk")),
+                            "value": "{}".format(initial),
                         }
+                        initial_label_resolved = True
 
                 if name not in self.autocomplete_fields and name not in self.autocomplete_fields_exclude:
                     count = field.queryset.only(field.queryset.model._meta.pk.name).count()
@@ -1205,14 +1256,11 @@ class BaseWebixMixin:
                         el["suggest"]["width"] = self.get_suggest_width()
 
                     if "value" in el and el["value"] != "":  # and int(el['value']) > 0:
-                        record = self._get_choice_record(name, field, el["value"])
-                        if record is not None:
-                            el["suggest"]["body"]["data"] = [
-                                {
-                                    "id": "{}".format(getattr(record, field.to_field_name or "pk")),
-                                    "value": "{}".format(record),
-                                }
-                            ]
+                        if not initial_label_resolved:
+                            initial_label = self._model_choice_label(name, field, el["value"])
+                            initial_label_resolved = True
+                        if initial_label is not None:
+                            el["suggest"]["body"]["data"] = [initial_label]
                 else:
                     if hasattr(field, "choices") and field.choices and len(field.choices) > 0:
                         choices = [{"id": str(_choice[0]), "value": str(_choice[1])} for _choice in field.choices]
@@ -1221,6 +1269,12 @@ class BaseWebixMixin:
                             {"id": "{}".format(getattr(i, field.to_field_name or "pk")), "value": "{}".format(i)}
                             for i in field.queryset
                         ]
+                    if has_initial and not initial_label_resolved:
+                        # The dropdown fetched the whole table above, so the label is
+                        # very likely in there. Absent when a filter excludes that row,
+                        # and the query below is then the only way to read it.
+                        initial_label = next((c for c in choices if c["id"] == el["value"]), None)
+                        initial_label_resolved = initial_label is not None
                     choices = self._add_null_choice(choices)
                     if not field.required:
                         choices.insert(0, {"id": "", "value": "------", "$empty": True})
@@ -1270,6 +1324,14 @@ class BaseWebixMixin:
                         if self.get_suggest_width() is not None and isinstance(self.get_suggest_width(), int):
                             el["suggest"]["fitMaster"] = False
                             el["suggest"]["width"] = self.get_suggest_width()
+
+                if has_initial:
+                    # add initial value with text for another purpose
+                    if not initial_label_resolved:
+                        initial_label = self._model_choice_label(name, field, el["value"])
+                        initial_label_resolved = True
+                    if initial_label is not None:
+                        el["initial"] = initial_label
 
             # TypedChoiceField ChoiceField
             elif isinstance(field, forms.TypedChoiceField) or isinstance(field, forms.ChoiceField):
@@ -1643,10 +1705,139 @@ class BaseWebixMixin:
                     }
                 )
 
+            # A widget gets the last word: the chain above decides by field type, and
+            # a type cannot know that this text is a colour. Deep copied because the
+            # declaration lives on the widget class, shared by every form. Only name
+            # and id are refused, being the two keys Django and Webix identify the
+            # field by; a whitelist would have to follow every widget of every project.
+            webix_element = getattr(field.widget, "webix_element", None)
+            if webix_element:
+                reserved_keys = {"name", "id"} & set(webix_element)
+                if reserved_keys:
+                    raise ImproperlyConfigured(
+                        _(
+                            "webix_element of {widget} cannot override {keys}: they identify "
+                            "the field for Django and Webix and are not for a widget to set."
+                        ).format(widget=type(field.widget).__name__, keys=", ".join(sorted(reserved_keys)))
+                    )
+                el.update(copy.deepcopy(webix_element))
+
             if not _pass:
                 elements.update({self.add_prefix(name): el})
 
+        return self._decorate_row_elements(elements)
+
+    def panel_row_id(self) -> str:
+        """Id of the hidden row that holds the fields moved out of sight."""
+        return "{}-panel".format(self.add_prefix("row"))
+
+    def row_handle_id(self) -> str:
+        """Id of the grip the row is dragged by."""
+        return "{}-handle".format(self.add_prefix("row"))
+
+    def row_panel_toggle_id(self) -> str:
+        """Id of the button that opens the panel of this row."""
+        return "{}-panel-toggle".format(self.add_prefix("row"))
+
+    def _panel_element_names(self, elements: OrderedDict[str, dict]) -> set[str]:
+        """
+        Which keys of ``elements`` the inline asked to move into the panel.
+
+        A file is not there under its own name but as a block, so both shapes of the
+        key are looked for: otherwise it would silently stay in the row.
+        """
+        wanted = set()
+        for name in self.panel_fields or ():
+            html_name = self.add_prefix(name)
+            wanted.update({html_name, "{}_block".format(html_name)})
+        return wanted & set(elements)
+
+    def _decorate_row_elements(self, elements: OrderedDict[str, dict]) -> OrderedDict[str, dict]:
+        """
+        Add what an inline row needs on top of its fields: a handle in front, a button
+        at the end. Declared here and not in the template because the tabular header is
+        built from these very elements, and one added there would shift every heading.
+        """
+        panel_names = self._panel_element_names(elements)
+        for field_name in panel_names:
+            # Read by the template, which renders these apart from the row, and
+            # by the header, which leaves them out. Webix ignores what it does
+            # not know, so the flag is harmless once it reaches the page.
+            elements[field_name]["in_panel"] = True
+
+        if self.sortable_field:
+            ordering_name = self.add_prefix(self.sortable_field)
+            if ordering_name not in elements:
+                # A handle with nothing behind it drags in silence: dw_renumber_rows
+                # looks up this very name client-side and, not finding it, writes the
+                # new position nowhere. Failing here means the mistake shows up the
+                # moment the inline is built, not on the next page reload.
+                raise ImproperlyConfigured(
+                    _(
+                        "sortable_field '{field}' of {form} is not a field of the form: the "
+                        "drag handle would move rows without ever writing where they landed."
+                    ).format(field=self.sortable_field, form=type(self).__name__)
+                )
+            # Dragging is the way to set it, so the number itself is noise. It
+            # keeps travelling with the form: hidden is not absent.
+            elements[ordering_name]["hidden"] = True
+            handle_id = self.row_handle_id()
+            handle = OrderedDict(
+                {
+                    handle_id: {
+                        "view": "template",
+                        "template": "<span class='webix_icon fas fa-grip-vertical'></span>",
+                        "borderless": True,
+                        "width": self.handle_width,
+                        "css": "dw_drag_handle",
+                        "id": handle_id,
+                    }
+                }
+            )
+            handle.update(elements)
+            elements = handle
+
+        if panel_names:
+            toggle_id = self.row_panel_toggle_id()
+            elements.update(
+                {
+                    toggle_id: {
+                        "view": "button",
+                        "type": "icon",
+                        "icon": "fas fa-ellipsis-h",
+                        "align": "center",
+                        "width": 28,
+                        "id": toggle_id,
+                        "click": "dw_toggle_panel('{}')".format(self.panel_row_id()),
+                    }
+                }
+            )
         return elements
+
+    def get_panel_elements(self, elements: OrderedDict[str, dict] | None = None) -> OrderedDict[str, dict]:
+        """
+        The fields the inline moved into the panel, in the order they were declared.
+
+        Elements are taken as an argument because building them costs a query per
+        choice field per row: a caller that already has them must not pay twice.
+        """
+        elements = self.get_elements if elements is None else elements
+        return OrderedDict((name, el) for name, el in elements.items() if el.get("in_panel"))
+
+    def as_webix_panel(self, elements: OrderedDict[str, dict] | None = None) -> str:
+        """Webix js format of the panel fields, rendered apart from the row."""
+        panel = self.get_panel_elements(elements)
+        return dumps(list(panel.values()), cls=DjangoJSONEncoder)[1:-1]
+
+    def as_webix_row_and_panel(self) -> dict[str, str]:
+        """
+        Row and panel rendered from a single ``get_elements`` build.
+
+        Two separate template lookups would rebuild the elements twice per row, and
+        with them every choice query. This builds once and hands both the same.
+        """
+        elements = self.get_elements
+        return {"row": self.as_webix(elements), "panel": self.as_webix_panel(elements)}
 
     @property
     def get_tabular_fields_header(self) -> OrderedDict[str, dict]:
@@ -1658,12 +1849,22 @@ class BaseWebixMixin:
 
             _field_header = None
 
+            # A field moved into the panel is not a column of the row, so it must
+            # not take a heading either: the headings are matched to the cells by
+            # position, and one extra here shifts every one that follows.
+            if f.get("in_panel"):
+                continue
+
             if "hidden" not in f or "hidden" in f and not f["hidden"]:
 
                 _field_header = {}
 
                 if field_name.endswith("-DELETE") or field_name.endswith("-DELETE-icon"):
                     _field_header = {"header": "", "width": 28}
+                elif field_name in (self.row_handle_id(), self.row_panel_toggle_id()):
+                    # Neither is a field, and neither carries a label: without an
+                    # explicit empty heading Webix prints the column id instead.
+                    _field_header = {"header": "", "width": f.get("width", 28)}
                 else:
                     if "width" in f:
                         _field_header.update({"width": f["width"]})
@@ -1706,10 +1907,15 @@ class BaseWebixMixin:
             cls=DjangoJSONEncoder,
         )
 
-    def as_webix(self) -> str:
-        """Webix js format form structure"""
+    def as_webix(self, elements: OrderedDict[str, dict] | None = None) -> str:
+        """
+        Webix js format form structure.
 
-        return dumps(list(self.get_fieldsets()), cls=DjangoJSONEncoder)[1:-1]
+        Accepts already built elements for the same reason as ``get_panel_elements``:
+        a caller building both the row and the panel of one inline row must not
+        pay for ``get_elements`` twice.
+        """
+        return dumps(list(self.get_fieldsets(fs=elements)), cls=DjangoJSONEncoder)[1:-1]
 
     def get_fieldsets(self, **kwargs) -> list[dict]:
         """Returns a dict with all the fields"""
@@ -1747,11 +1953,22 @@ class BaseWebixMixin:
             fs = self.get_elements
 
         if self.style == "tabular":
+            # Built on copies, not on fs itself: fs can be elements the caller is
+            # about to hand to as_webix_panel too, and that call still needs the
+            # real labels this loop clears for the row.
+            row = []
             for field in fs:
-                fs[field]["label"] = ""
-                fs[field]["labelWidth"] = 0
+                el = copy.deepcopy(fs[field])
+                el["label"] = ""
+                el["labelWidth"] = 0
                 if field.endswith("_block"):
-                    _hide_elements(fs[field], self.style)
+                    _hide_elements(el, self.style)
+                # The panel fields are rendered by the template in a row of their
+                # own, inside the same form, so they keep being posted while
+                # staying out of the columns. as_webix_panel is where they come back.
+                if not el.get("in_panel"):
+                    row.append(el)
+            return row
 
         return fs.values()
 
@@ -1952,6 +2169,11 @@ class BaseWebixModelForm(forms.BaseModelForm, BaseWebixMixin):
         self._saved_choices = self._get_saved_choices()
         self._saved_choices_querysets = {}
         self._saved_choices_added = set()
+        # Shared by the rows of a formset, see _get_saved_choices_present
+        self._saved_choices_cache = kwargs.get("saved_choices_cache")
+        if self._saved_choices_cache is not None:
+            for name, values in self._saved_choices.items():
+                self._saved_choices_cache.setdefault(("values", name), set()).update(values)
 
     def _get_saved_choices(self) -> dict[str, list]:
         """

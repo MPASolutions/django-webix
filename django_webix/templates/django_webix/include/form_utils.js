@@ -1,5 +1,7 @@
 {% load django_webix_utils %}
 
+{% include "django_webix/include/utils/inline_rows.js" %}
+
 function get_ids_input_prefix(empty_form, totalForms) {
     var ids = []
     $.each(empty_form.getChildViews(), function (i, el) {

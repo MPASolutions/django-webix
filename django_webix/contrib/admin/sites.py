@@ -519,11 +519,21 @@ class AdminWebixSite:
         return self.get_urls(), self.urls_namespace, self.name
 
     def _get_user_model_list_url(self) -> str | None:
+        """
+        The url name of the user list, when there is one to point at.
+
+        A project may register its users with ``enable_url_list = False``: a name that
+        resolves nowhere would take the whole menu down with a NoReverseMatch.
+        """
         UserModel = get_user_model()
-        if UserModel is not None:
-            return f"{self.urls_namespace}:" + UserModel._meta.app_label + "." + UserModel._meta.model_name + ".list"
-        else:
+        if UserModel is None:
             return None
+        name = f"{self.urls_namespace}:" + UserModel._meta.app_label + "." + UserModel._meta.model_name + ".list"
+        try:
+            reverse(name)
+        except NoReverseMatch:
+            return None
+        return name
 
     def each_context(self, request: HttpRequest, permission_check: bool = True) -> dict:
         """

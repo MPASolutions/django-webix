@@ -36,10 +36,14 @@ class BaseWebixInlineFormSet(BaseInlineFormSet):
         self.container_id = kwargs.pop("container_id", None)
         self.auto_position = kwargs.pop("auto_position", True)
         self.accordion_collapsed = kwargs.pop("accordion_collapsed", False)
+        self.sortable_field = kwargs.pop("sortable_field", None)
+        self.panel_fields = kwargs.pop("panel_fields", ())
+        self.rows_per_page = kwargs.pop("rows_per_page", None)
         self.has_add_permission = kwargs.pop("has_add_permission", None)
         self.has_change_permission = kwargs.pop("has_change_permission", None)
         self.has_delete_permission = kwargs.pop("has_delete_permission", None)
         self.name = kwargs.pop("name", None)
+        self.saved_choices_cache = {}
         # BaseInlineFormSet.__init__ appends the parent FK name to form._meta.fields. When
         # Meta.fields is declared as a list, that list object is shared with the declaring
         # form class (or with the inline "fields" attribute), so the append outlives the
@@ -61,6 +65,8 @@ class BaseWebixInlineFormSet(BaseInlineFormSet):
                 "has_add_permission": self.has_add_permission,
                 "has_change_permission": self.has_change_permission,
                 "has_delete_permission": self.has_delete_permission,
+                # one query per relation for the saved values of all the rows
+                "saved_choices_cache": self.saved_choices_cache,
             }
         )
         return _form_kwargs
@@ -134,6 +140,17 @@ class WebixInlineFormSet(InlineFormSetFactory):
     form_class_name = None
     style = None
 
+    #: Name of the field that keeps the position of a row. When set, the rows can
+    #: be dragged into place, the field itself stops being shown, and the drop
+    #: rewrites it on every row. Only the tabular inline honours it.
+    sortable_field: str | None = None
+    #: Fields to move out of the row and into a panel that opens on a button. They
+    #: stay inside the form, so they keep being posted while out of sight.
+    panel_fields: list[str] | tuple[str, ...] = ()
+    #: How many rows to show at a time. Every row is still built and still posted:
+    #: this only decides how many are on screen together. None shows them all.
+    rows_per_page: int | None = None
+
     def __init__(self, parent_model, request, instance, view_kwargs=None, view=None, initial=None):
         if self.formset_kwargs is None:
             self.formset_kwargs = {}
@@ -153,7 +170,18 @@ class WebixInlineFormSet(InlineFormSetFactory):
         if self.form_class is None:
             self.form_class = WebixModelForm
         form_class = super().get_form_class()
-        form_class = type(self.form_class_name, (form_class,), {"style": self.style})
+        # The handle and the panel button are declared by get_elements, because the
+        # tabular header is built from the same elements: adding them anywhere else
+        # would leave the headings shifted against the cells underneath.
+        form_class = type(
+            self.form_class_name,
+            (form_class,),
+            {
+                "style": self.style,
+                "sortable_field": self.sortable_field,
+                "panel_fields": self.panel_fields,
+            },
+        )
         return form_class
 
     def get_formset_class(self) -> type[BaseWebixInlineFormSet]:
@@ -183,6 +211,9 @@ class WebixInlineFormSet(InlineFormSetFactory):
                 "container_id": getattr(self, "container_id", None),
                 "auto_position": getattr(self, "auto_position", True),
                 "accordion_collapsed": getattr(self, "accordion_collapsed", False),
+                "sortable_field": self.sortable_field,
+                "panel_fields": self.panel_fields,
+                "rows_per_page": self.rows_per_page,
                 "initial": self.initial,
                 "name": getattr(self, "name", None),
             }
