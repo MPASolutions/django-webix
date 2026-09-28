@@ -6,3 +6,34 @@
     background: #d8b91b !important;
     opacity: .5;
 }
+
+/* Rows that can be dragged into place: the handle is the only grab point, so the
+   rest of the row keeps behaving like a form. */
+.dw_drag_handle {
+    cursor: grab;
+    color: #94a1b3;
+    text-align: center;
+}
+
+.dw_drag_handle:active {
+    cursor: grabbing;
+}
+
+.dw_drag_ghost {
+    width: 120px;
+    height: 24px;
+    background: #3498db;
+    opacity: .6;
+    border-radius: 3px;
+}
+
+/* Where the row would land, drawn on the row being flown over. */
+.dw_drop_target {
+    box-shadow: inset 0 2px 0 0 #3498db;
+}
+
+/* The pager sits above the rows and has to read as part of them, not as a toolbar
+   of its own. */
+.dw_inline_pager {
+    background: transparent;
+}

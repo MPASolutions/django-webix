@@ -7,6 +7,31 @@ $$('{{ inline.get_container_id|default_if_none:inline.get_container_id }}').addV
         {% if inline|length > 0 and inline.0.get_tabular_header %}
         {{ inline.0.get_tabular_header|safe }},
         {% endif %}
+        {% if inline.rows_per_page %}
+        {# Every row is still built and still posted: this only decides how many are on screen together. #}
+        {
+            view: "toolbar",
+            id: '{{ inline.prefix|safe }}-pager',
+            css: "dw_inline_pager",
+            height: 34,
+            cols: [
+                {
+                    view: "button", type: "icon", icon: "fas fa-chevron-left", width: 34,
+                    click: function () {
+                        dw_inline_page_step('{{ inline.prefix|safe }}-form', {{ inline.rows_per_page }}, '{{ inline.prefix|safe }}-pager-label', -1);
+                    }
+                },
+                {
+                    view: "button", type: "icon", icon: "fas fa-chevron-right", width: 34,
+                    click: function () {
+                        dw_inline_page_step('{{ inline.prefix|safe }}-form', {{ inline.rows_per_page }}, '{{ inline.prefix|safe }}-pager-label', 1);
+                    }
+                },
+                {view: "label", id: '{{ inline.prefix|safe }}-pager-label', label: ""},
+                {}
+            ]
+        },
+        {% endif %}
         {
             id: '{{ inline.prefix|safe }}-form',
             borderless: true,
@@ -18,13 +43,40 @@ $$('{{ inline.get_container_id|default_if_none:inline.get_container_id }}').addV
                     id: '{{ inline_form.prefix|safe }}-inline',
                     borderless: true,
                     type: 'clean',
+                    {% if inline.panel_fields %}
+                    {# Under body and never under rows at this level: webix consumes a rows array #}
+                    {# and leaves a boolean, so create_inline, which copies this config, would #}
+                    {# duplicate an empty container. as_webix_row_and_panel builds the elements once. #}
+                    {% with row_and_panel=inline_form.as_webix_row_and_panel %}
+                    body: {
+                        borderless: true,
+                        type: 'clean',
+                        rows: [
+                            {
+                                borderless: true,
+                                type: 'clean',
+                                id: '{{ inline_form.prefix|safe }}-inline-body',
+                                cols: [{{ row_and_panel.row|safe }}]
+                            },
+                            {# The panel fields stay inside the form even while hidden, so they keep being posted. #}
+                            {
+                                borderless: true,
+                                type: 'clean',
+                                hidden: true,
+                                id: '{{ inline_form.panel_row_id|safe }}',
+                                cols: [{{ row_and_panel.panel|safe }}]
+                            }
+                        ]
+                    }
+                    {% endwith %}
+                    {% else %}
                     body: {
                         borderless: true,
                         type: 'clean',
                         id: '{{ inline_form.prefix|safe }}-inline-body',
                         cols: [{{ inline_form.as_webix|safe }}]
                     }
-
+                    {% endif %}
                 },
 
                 {% endfor %}
@@ -34,12 +86,36 @@ $$('{{ inline.get_container_id|default_if_none:inline.get_container_id }}').addV
                     id: '{{ inline.prefix|safe }}-empty_form',
                     borderless: true,
                     type: 'clean',
+                    {% if inline.panel_fields %}
+                    {% with row_and_panel=inline.empty_form.as_webix_row_and_panel %}
+                    body: {
+                        borderless: true,
+                        type: 'clean',
+                        rows: [
+                            {
+                                borderless: true,
+                                type: 'clean',
+                                id: '{{ inline.prefix|safe }}-empty_form-body',
+                                cols: [{{ row_and_panel.row|safe }}]
+                            },
+                            {
+                                borderless: true,
+                                type: 'clean',
+                                hidden: true,
+                                id: '{{ inline.empty_form.panel_row_id|safe }}',
+                                cols: [{{ row_and_panel.panel|safe }}]
+                            }
+                        ]
+                    }
+                    {% endwith %}
+                    {% else %}
                     body: {
                         borderless: true,
                         type: 'clean',
                         id: '{{ inline.prefix|safe }}-empty_form-body',
                         cols: [{{ inline.empty_form.as_webix|safe }}]
                     }
+                    {% endif %}
                 }
             ]
         },
@@ -79,6 +155,16 @@ $$('{{ inline.get_container_id|default_if_none:inline.get_container_id }}').addV
                             // Add delete button event
                             var inline_id = '{{ inline.prefix }}-' + parseInt(totalForms.getValue());
                             delete_trigger(inline_id);
+
+                            {% if inline.sortable_field %}
+                            {# A row born after the page was built has to be wired on its own, and takes the last position #}
+                            dw_bind_row_drag('{{ inline.prefix }}-form', inline_id + '-inline', '{{ inline.sortable_field|safe }}', 10);
+                            dw_renumber_rows('{{ inline.prefix }}-form', '{{ inline.sortable_field|safe }}', 10);
+                            {% endif %}
+                            {% if inline.rows_per_page %}
+                            {# Otherwise the row just asked for is born on a page nobody is looking at #}
+                            dw_show_last_page('{{ inline.prefix }}-form', {{ inline.rows_per_page }}, '{{ inline.prefix }}-pager-label');
+                            {% endif %}
 
                             // Increment management form values
                             totalForms.setValue(parseInt(totalForms.getValue()) + 1);
@@ -127,6 +213,21 @@ if (typeof trigger_{{inline.prefix}} === "function") {
 add_rule("{{ field.auto_id }}");
 {% endfor %}
 {% endfor %}
+{% endblock %}
+
+{# Rows that can be dragged, paged, or hide part of themselves behind a button #}
+{% block inline_rows_behaviour %}
+{% if inline.sortable_field %}
+dw_make_sortable('{{ inline.prefix|safe }}-form', '{{ inline.sortable_field|safe }}', 10);
+{% endif %}
+{% if inline.panel_fields or inline.rows_per_page %}
+{# Registered now, searched when a save is refused: while the page is being built #}
+{# nothing has been validated yet, so there is no row to bring into view. #}
+dw_register_inline_rows('{{ inline.prefix|safe }}-form', {{ inline.rows_per_page|default:0 }}, '{{ inline.prefix|safe }}-pager-label');
+{% endif %}
+{% if inline.rows_per_page %}
+dw_paginate_inline('{{ inline.prefix|safe }}-form', {{ inline.rows_per_page }}, '{{ inline.prefix|safe }}-pager-label');
+{% endif %}
 {% endblock %}
 
 {% endblock %}

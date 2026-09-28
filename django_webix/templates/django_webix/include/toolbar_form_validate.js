@@ -16,5 +16,12 @@ function form_validate(webix_id) {
         }
     });
 
+    if (status === false && typeof dw_reveal_invalid_rows === "function") {
+        // Hidden elements are validated too, so an inline row on another page or
+        // inside a closed panel can refuse the save from out of sight. Webix has
+        // just marked what failed: this is the moment to show it to somebody.
+        dw_reveal_invalid_rows();
+    }
+
     return status;
 }

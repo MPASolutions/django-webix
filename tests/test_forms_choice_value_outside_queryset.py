@@ -10,11 +10,14 @@ on, with a message naming field, model and value, anywhere else.
 
 import pytest
 from django.contrib.auth.models import AnonymousUser
+from django.db import connection
 from django.forms import inlineformset_factory
 from django.http import QueryDict
 from django.test import override_settings
+from django.test.utils import CaptureQueriesContext
 from django.utils.datastructures import MultiValueDict
 from django_webix.forms import WebixModelForm
+from django_webix.forms.formsets import BaseWebixInlineFormSet
 from tests.app_name.models import Author, Book, Genre
 
 
@@ -295,3 +298,36 @@ def test_saved_values_outside_queryset_on_inline_rows(request_obj, book, retired
     book.refresh_from_db()
     assert book.title == "Senilità"
     assert set(book.genres.all()) == {memoir, old}
+
+
+@override_settings(WEBIX_LICENSE="PRO")
+def test_saved_values_of_webix_inline_rows_are_checked_once(request_obj, book, retired):
+    """
+    The rows of a webix formset check their saved values with one shared query, and each
+    row still widens its queryset only for the values it saved outside it.
+    """
+    memoir = Genre.objects.create(name="Memoir")
+    old = Genre.objects.create(name="Retired")
+    book.genres.add(memoir, old)
+    other = Book.objects.create(title="Senilità", author=retired, isbn="2")
+    other.genres.add(memoir)
+    BookFormSet = inlineformset_factory(
+        Author,
+        Book,
+        form=BookGenresNarrowedForm,
+        formset=BaseWebixInlineFormSet,
+        fields=["title", "genres"],
+        extra=0,
+    )
+    formset = BookFormSet(instance=retired, prefix="books", request=request_obj, queryset=Book.objects.order_by("pk"))
+    forms = formset.forms
+
+    with CaptureQueriesContext(connection) as captured:
+        for form in forms:
+            form._add_saved_choices()
+
+    assert len(captured.captured_queries) == 1
+    assert forms[0]._saved_choices_added == {"genres"}
+    assert set(forms[0].fields["genres"].queryset) == {memoir, old}
+    assert forms[1]._saved_choices_added == set()
+    assert set(forms[1].fields["genres"].queryset) == {memoir}
