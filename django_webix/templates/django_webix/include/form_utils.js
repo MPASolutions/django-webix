@@ -104,6 +104,41 @@ function delete_trigger(prefix) {
 
 
 /**
+ * Marks the fields rejected by the server, like the client validation does
+ *
+ * Each field error carries the name of its element, inline prefix included. An error with no
+ * field, or on a field that is not in the layout, stays only in the message. The server text
+ * becomes the invalidMessage only when the element keeps room for it (bottomPadding), otherwise
+ * it would cover the input. The mark goes away when the user changes the field or, for a file
+ * or image field, picks a file.
+ *
+ * @param form_id webix id of the form
+ * @param errors server errors, [{label, error, name}]
+ */
+function mark_server_errors(form_id, errors) {
+    var form = $$(form_id);
+    if (form == undefined) {
+        console.warn('Form not found, server errors not marked', form_id);
+        return;
+    }
+    $.each(errors, function (i, item) {
+        var input = item.name ? form.elements[item.name] : undefined;
+        if (input == undefined || input._server_error) {
+            return;
+        }
+        input._server_error = true;
+        form.markInvalid(item.name, input.config.bottomPadding ? item.error : true);
+        var clear_mark = function () {
+            form.markInvalid(item.name, false);
+        };
+        input.attachEvent("onChange", clear_mark);
+        // the uploader of file and image fields sends no onChange when the user picks a file
+        input.attachEvent("onAfterFileAdd", clear_mark);
+    });
+}
+
+
+/**
  * Returns a dict with inline rules
  *
  * @param object

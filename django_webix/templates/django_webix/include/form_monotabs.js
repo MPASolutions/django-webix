@@ -119,6 +119,10 @@
 
 {% endblock %}
 
+{% block webix_form_errors_mark %}
+    mark_server_errors('{{ form.webix_id }}', errors);
+{% endblock %}
+
 {% block webix_inline_functions %}
     {% include "django_webix/include/form_utils.js" %}
 {% endblock %}
