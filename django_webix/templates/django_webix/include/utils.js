@@ -78,6 +78,16 @@ webix.protoUI({
     var text = (end ? "\u2264\u00a0" : "\u2265\u00a0") + webix.Date.dateToStr(this.config.format || webix.i18n.dateFormat)(end || start);
     this.config.text = text;
     input.innerHTML = webix.template.escape(text);
+  },
+  {# webix turns the stored dates into strings on getValue with stringResult: the next setValue saw a change, #}
+  {# its onChange redrew the header and the header set the value again, until the stack overflowed #}
+  getValue: function () {
+    var value = this.config.value;
+    if (!value) return webix.ui.daterangepicker.prototype.getValue.apply(this, arguments);
+    this.config.value = webix.copy(value);
+    var result = webix.ui.daterangepicker.prototype.getValue.apply(this, arguments);
+    this.config.value = value;
+    return result;
   }
 }, webix.ui.daterangepicker);
 
