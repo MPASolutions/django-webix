@@ -41,34 +41,45 @@ function create_inline(empty_form, totalForms, form_id) {
 /**
  * Function to add rules to input fields on change
  *
+ * Filling a field turns on the rules of its inline row. Checking the delete box turns them
+ * off and remembers which rules were there; unchecking it restores only those. A row marked
+ * for deletion never gets rules back: a new row starts without rules, and adding them on
+ * delete made it required and blocked the form submit.
+ *
  * @param field_id field id to add onChange event
  */
 function add_rule(field_id) {
-    if ($$(field_id)==undefined){
-        console.log('Config field error',field_id);
+    if ($$(field_id) == undefined) {
+        console.warn('Config field error', field_id);
+        return;
     }
-    if ($$(field_id)!=undefined) {
-        $$(field_id).attachEvent("onChange", function () {
-            var prefix = /^id_(.*)-\d+-.*$/.exec(this.config.id)[1];
+    $$(field_id).attachEvent("onChange", function () {
+        var prefix = /^id_(.*)-\d+-.*$/.exec(this.config.id)[1];
+        var number = /^.*-(\d+)-.*$/.exec(this.config.id)[1];
+        var form = $$("{{ form.webix_id }}");
+        var delete_field = $$("id_" + prefix + "-" + number + "-DELETE");
+        var deleted = delete_field != undefined && (delete_field.getValue() === "2" || String(delete_field.getValue()).toLowerCase() === "true");
+        var removed_rules = form._removed_inline_rules = form._removed_inline_rules || {};
 
-            // add all rules that start with prefix-__prefix__- and replace __prefix__ with inline number
-            var rules = findValueByPrefix(_prefix_rules, prefix + "-__prefix__-");
-            for (var rule in rules) {
-                var regex = /^.*-(\d+)-.*$/;
-                var match = regex.exec(this.config.id);
-                var new_key = rule.replace('__prefix__', match[1]);
-
-                // this.getValue() === "2" because is already checked
-                if (this.config.id.match("-DELETE$") && (this.getValue() === "2" || this.getValue().toLowerCase() === "true") && new_key in $$("{{ form.webix_id }}").config.rules) {
-                    // Rimuovo le regole
-                    delete $$("{{ form.webix_id }}").config.rules[new_key]
-                } else {
-                    // Aggiungo le regole
-                    $$("{{ form.webix_id }}").config.rules[new_key] = rules[rule];
+        // rules that start with prefix-__prefix__-, with __prefix__ replaced by the inline number
+        var rules = findValueByPrefix(_prefix_rules, prefix + "-__prefix__-");
+        for (var rule in rules) {
+            var new_key = rule.replace('__prefix__', number);
+            if (deleted) {
+                if (new_key in form.config.rules) {
+                    removed_rules[new_key] = form.config.rules[new_key];
+                    delete form.config.rules[new_key];
                 }
+            } else if (this.config.id.match("-DELETE$")) {
+                if (new_key in removed_rules) {
+                    form.config.rules[new_key] = removed_rules[new_key];
+                    delete removed_rules[new_key];
+                }
+            } else {
+                form.config.rules[new_key] = rules[rule];
             }
-        })
-    }
+        }
+    });
 }
 
 
