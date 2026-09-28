@@ -494,7 +494,7 @@ class BaseWebixMixin:
                 el["tooltip"] = {"template": "{}".format(field.help_text)}
                 el["label"] = el["label"] + self.help_text_template
 
-            if name in self.get_readonly_fields():
+            if name in self.get_readonly_fields() or field.disabled:
                 el.update(
                     {
                         "disabled": True,
@@ -843,6 +843,7 @@ class BaseWebixMixin:
                                                     "height": 50,
                                                     "css": "webix_danger",
                                                     "hidden": delete_hidden,
+                                                    "disabled": el.get("disabled", False),
                                                     "click": "delete_attachment('block_{}', '{}_clean')".format(
                                                         self[name].auto_id, self[name].auto_id
                                                     ),
@@ -1012,6 +1013,7 @@ class BaseWebixMixin:
                                             "height": 40,
                                             "css": "webix_danger",
                                             "hidden": delete_hidden,
+                                            "disabled": el.get("disabled", False),
                                             "click": "delete_attachment('block_{}', '{}_clean')".format(
                                                 self[name].auto_id, self[name].auto_id
                                             ),
