@@ -330,16 +330,18 @@ class BaseWebixMixin:
         Resolve the record a combo value points to, or None when the value has to be
         reported as a validation error instead.
 
-        On a submitted form the value comes from ``self.data``, exactly like the initial
+        The record already saved on the instance is always found, because
+        :meth:`_add_saved_choices` puts it back in the queryset before rendering. On a
+        submitted form the value comes from ``self.data``, exactly like the initial
         computed in :meth:`get_elements`: a value outside the queryset is then ordinary
         user input to reject, so the field error has to reach the user instead of the
-        render breaking on it. Everywhere else the value comes from the database or from
-        the caller, and a missing record means inconsistent data. Left uncaught,
-        DoesNotExist reaches template rendering, where Django silences it
-        (ObjectDoesNotExist.silent_variable_failure) and renders the whole element as an
-        empty string. The field then vanishes from the page with a 200 response, its
-        value is dropped on submit and the inline JS stops on the first missing element,
-        freezing the rest of the form. Fail loudly instead.
+        render breaking on it. Everywhere else the value comes from the caller (an
+        initial that is not the saved value) and a missing record means inconsistent
+        data. Left uncaught, DoesNotExist reaches template rendering, where Django
+        silences it (ObjectDoesNotExist.silent_variable_failure) and renders the whole
+        element as an empty string. The field then vanishes from the page with a 200
+        response, its value is dropped on submit and the inline JS stops on the first
+        missing element, freezing the rest of the form. Fail loudly instead.
         """
         try:
             return field.queryset.get(**{field.to_field_name or "pk": value})
@@ -356,6 +358,42 @@ class BaseWebixMixin:
                     lookup=field.to_field_name or "pk",
                 )
             )
+
+    def _add_saved_choices(self) -> None:
+        """
+        Put back in the queryset of each relation the records already saved on the instance.
+
+        A saved record can fall outside the queryset over time (limit_choices_to on a flag
+        switched off, a queryset narrowed to the current tenant or group), yet it is still
+        what the instance points to: the form has to show it and accept it back unchanged.
+        It is read with _base_manager, so a filtering default manager does not hide it, and
+        joined with pk__in, so a queryset with joins on multi valued relations does not
+        repeat it. Called before rendering and before validation, when the queryset is
+        final: subclasses narrow it in their __init__ after BaseWebixModelForm.__init__.
+        """
+        for name, values in getattr(self, "_saved_choices", {}).items():
+            field = self.fields.get(name)
+            if not isinstance(field, forms.models.ModelChoiceField):
+                continue
+            # already done on this queryset: a queryset assigned later is a new object
+            if field.queryset is self._saved_choices_querysets.get(name):
+                continue
+            lookup = field.to_field_name or "pk"
+            present = set(field.queryset.filter(**{lookup + "__in": values}).values_list(lookup, flat=True))
+            missing = [value for value in values if value not in present]
+            if missing:
+                queryset = field.queryset.model._base_manager.filter(
+                    models.Q(pk__in=field.queryset.values("pk")) | models.Q(**{lookup + "__in": missing})
+                )
+                if field.queryset.query.order_by:
+                    queryset = queryset.order_by(*field.queryset.query.order_by)
+                elif not field.queryset.query.default_ordering:
+                    queryset = queryset.order_by()
+                field.queryset = queryset
+                self._saved_choices_added.add(name)
+            else:
+                self._saved_choices_added.discard(name)
+            self._saved_choices_querysets[name] = field.queryset
 
     def _get_url_suggest(
         self,
@@ -426,6 +464,7 @@ class BaseWebixMixin:
     def get_elements(self) -> OrderedDict[str, dict]:
         """Return an OrderedDict with all form fields in Webix format"""
 
+        self._add_saved_choices()
         elements = OrderedDict()
         three_state_required = getattr(self, "_three_state_required_fields", set())
         for name, field in self.fields.items():
@@ -1904,17 +1943,85 @@ class BaseWebixModelForm(forms.BaseModelForm, BaseWebixMixin):
         # Setup three-state booleans (must be after super().__init__ and set_readonly_fields)
         self._setup_three_state_booleans()
 
+        # Relations saved on the instance, put back in the querysets by _add_saved_choices
+        self._saved_choices = self._get_saved_choices()
+        self._saved_choices_querysets = {}
+        self._saved_choices_added = set()
+
+    def _get_saved_choices(self) -> dict[str, list]:
+        """
+        Values of the relations saved on the instance, by field name.
+
+        Read here because validation overwrites the instance with the submitted data
+        (construct_instance), and read without the default managers: a many to many row
+        hidden by a filtering manager is still saved on the instance.
+        """
+        saved_choices = {}
+        # not only pk is None: a new instance can carry a default pk
+        if self.instance._state.adding:
+            return saved_choices
+        for name, field in self.fields.items():
+            if not isinstance(field, forms.models.ModelChoiceField):
+                continue
+            try:
+                model_field = self.instance._meta.get_field(name)
+            except FieldDoesNotExist:
+                continue
+            if isinstance(model_field, models.ForeignKey):
+                value = getattr(self.instance, model_field.attname)
+                if value is not None:
+                    saved_choices[name] = [value]
+            elif isinstance(model_field, models.ManyToManyField):
+                through = model_field.remote_field.through
+                saved_choices[name] = list(
+                    through._base_manager.filter(**{model_field.m2m_field_name(): self.instance}).values_list(
+                        model_field.m2m_reverse_field_name(), flat=True
+                    )
+                )
+        return saved_choices
+
+    def full_clean(self) -> None:
+        """Validate against the final querysets, with the saved records put back."""
+        self._add_saved_choices()
+        super().full_clean()
+
     def clean(self) -> dict:
         cleaned_data = super(BaseWebixModelForm, self).clean()
         cleaned_data = self.webix_extra_clean(cleaned_data)
         return cleaned_data
 
     def _post_clean(self):
-        """Ensure three-state boolean values are Python bool/None before model validation."""
+        """
+        Ensure three-state boolean values are Python bool/None before model validation.
+
+        A saved record put back by _add_saved_choices and left unchanged is excluded from
+        the model field checks only: ForeignKey.validate applies limit_choices_to again and
+        would reject it. Constraints and unique checks still run on it.
+        """
         for name, (has_null, _req, _ch) in getattr(self, "_three_state_fields_info", {}).items():
             if name in self.cleaned_data and isinstance(self.cleaned_data[name], str):
                 self.cleaned_data[name] = self._coerce_three_state_value(self.cleaned_data[name], has_null)
-        super()._post_clean()
+        unchanged = set()
+        for name in self._saved_choices_added:
+            record = self.cleaned_data.get(name)
+            if isinstance(record, models.Model) and (
+                getattr(record, self.fields[name].to_field_name or "pk") in self._saved_choices[name]
+            ):
+                unchanged.add(name)
+        if not unchanged:
+            super()._post_clean()
+            return
+        instance_clean_fields = self.instance.clean_fields
+
+        def clean_fields(exclude: set[str] | None = None) -> None:
+            """Model field checks of the instance, without the unchanged saved records."""
+            instance_clean_fields(exclude=set(exclude or ()) | unchanged)
+
+        self.instance.clean_fields = clean_fields
+        try:
+            super()._post_clean()
+        finally:
+            del self.instance.clean_fields
 
     def get_name(self) -> str:
         model = self.get_model()
