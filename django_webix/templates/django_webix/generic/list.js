@@ -200,8 +200,8 @@ if (
         - last_checked_row: the row the user last checked, used as the anchor
           when a later click is shift-clicked;
         - shift_pressed_on_checkbox: whether the user is holding shift on the
-          current click. Set in onBeforeClick (which receives the real browser
-          event) and read in onCheck (which does not).
+          current click. Set in the mousedown handler (which receives the real
+          browser event) and read in onCheck (which does not).
         {% endcomment %}
         var {{ view_prefix }}_last_checked_row = null;
         var {{ view_prefix }}_shift_pressed_on_checkbox = false;
@@ -416,13 +416,6 @@ if (
                             self.addRowCss(self.last_used_id, "hover");
                         }
                     });
-                },
-                onBeforeClick: function (id, e) {
-                    {# Save shiftKey now: the onCheck event below does not receive the original browser event, so we remember the modifier here. #}
-                    if (id.column == 'checkbox_action') {
-                        {{ view_prefix }}_shift_pressed_on_checkbox = e && e.shiftKey === true;
-                    }
-                    return true;
                 },
                 onBeforeSelect: function (data, preserve) {
                     {# A click on the checkbox cell must only toggle the check. Returning false here stops Webix from also selecting the row (which could navigate to the update form). #}
@@ -708,6 +701,7 @@ if (
                 if (!loc || loc.column !== "checkbox_action") return;
                 var item = dt.getItem(loc.row);
                 if (!item) return;
+                {{ view_prefix }}_shift_pressed_on_checkbox = e.shiftKey === true;
                 var new_state = !item.checkbox_action;
                 {# Do as little as possible here. Any heavy Webix call (updateItem, refresh, fire-now onCheck) would block the next mousedown if the user is clicking quickly. The full update is scheduled below via webix.delay. #}
                 item.checkbox_action = new_state;
@@ -724,6 +718,14 @@ if (
                 webix.delay(function () {
                     dt.callEvent("onCheck", [loc.row, "checkbox_action", new_state ? 1 : 0]);
                 }, null, [], 0);
+                if (e.preventDefault) e.preventDefault();
+                if (e.stopPropagation) e.stopPropagation();
+                return false;
+            }, {capture: true});
+            {# The click that follows the mousedown must not toggle the check again: the browser would flip the input and the Webix checkbox handler would read it back, unchecking the row. #}
+            webix.event(dt.$view, "click", function (e) {
+                var loc = dt.locate(e);
+                if (!loc || loc.column !== "checkbox_action" || !loc.row) return;
                 if (e.preventDefault) e.preventDefault();
                 if (e.stopPropagation) e.stopPropagation();
                 return false;

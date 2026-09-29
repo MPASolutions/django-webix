@@ -29,7 +29,7 @@ function isEmail(field_name, value) {
         throw new Error('ERROR: {field name:'+field_name+' value:'+value+'}');
     }
     $$("id_" + field_name).define("tooltip", '{{_("Invalid email")|escapejs}}');
-    var re = /^([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$/i;
+    var re = /^([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,63}(?:\.[a-z]{2})?)$/i;
     if (value == null || value === '')
         return true;
     return re.test(value);
