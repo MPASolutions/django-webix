@@ -131,7 +131,7 @@ class TestFilterSuggestExact:
         data = json.loads(response.content)
         assert data == {}
 
-    def test_valid_field_returns_suggestions(self, rf, superuser):
+    def test_valid_field_returns_suggestions(self, rf, superuser, filter_config):
         a = Author.objects.create(name="UniqueAuthor")
         request = rf.get("/")
         request.user = superuser
@@ -143,7 +143,7 @@ class TestFilterSuggestExact:
         names = [item.get("value") for item in data]
         assert "UniqueAuthor" in names
 
-    def test_with_filter_value(self, rf, superuser):
+    def test_with_filter_value(self, rf, superuser, filter_config):
         Author.objects.create(name="FilterMatch1")
         Author.objects.create(name="OtherName")
         request = rf.get("/", {"filter[value]": "FilterMatch"})
@@ -154,7 +154,7 @@ class TestFilterSuggestExact:
         data = json.loads(response.content)
         assert any("FilterMatch1" in item.get("value", "") for item in data)
 
-    def test_with_limit(self, rf, superuser):
+    def test_with_limit(self, rf, superuser, filter_config):
         for i in range(5):
             Author.objects.create(name=f"Lim-{i}")
         request = rf.get("/", {"limit": "2"})
@@ -165,7 +165,7 @@ class TestFilterSuggestExact:
         data = json.loads(response.content)
         assert len(data) <= 2
 
-    def test_with_display_field(self, rf, superuser):
+    def test_with_display_field(self, rf, superuser, filter_config):
         Author.objects.create(name="DispA")
         request = rf.get("/", {"display_field": "name"})
         request.user = superuser

@@ -2,7 +2,7 @@ from django.apps import apps
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.postgres.fields import ArrayField
-from django.core.exceptions import FieldDoesNotExist, FieldError
+from django.core.exceptions import FieldDoesNotExist, FieldError, PermissionDenied
 from django.db import models
 from django.db.models import Case, CharField, F, Func, QuerySet, Value, When
 from django.db.models.fields.reverse_related import ForeignObjectRel
@@ -16,7 +16,7 @@ from django.views import View
 from django_webix.contrib.filter.forms import WebixFilterForm
 from django_webix.contrib.filter.models import WebixFilter
 from django_webix.contrib.filter.utils.check import check_config, check_filter, model_is_enabled
-from django_webix.contrib.filter.utils.config import _get_config_new, get_limit_suggest
+from django_webix.contrib.filter.utils.config import _get_config_new, get_limit_suggest, is_path_enabled
 from django_webix.contrib.filter.utils.json_converter import get_JSON_for_DB, get_JSON_for_JQB, get_JSON_from_DB
 from django_webix.views import (
     WebixCreateView as CreateView,
@@ -166,6 +166,9 @@ class FilterConfigView(View):
 
 class FilterSuggestExact(View):
     def get(self, request: HttpRequest, *args, **kwargs) -> JsonResponse:
+        # the values of a field are data: an anonymous request would read them without the filters of the user
+        if not (request.user.is_active and request.user.is_authenticated):
+            raise PermissionDenied
         filed_complete = kwargs.get("field")
         names = filed_complete.split(".")
         limit = self.request.GET.get("limit", None)
@@ -177,6 +180,11 @@ class FilterSuggestExact(View):
                 model_class = apps.get_model(app_label=names[0], model_name=names[1])
                 qs = model_class.objects.all()
                 field_name = names[2]
+                # only the values of the fields the filter builder offers
+                if not is_path_enabled(model_class, field_name) or (
+                    display_field not in [None, ""] and not is_path_enabled(model_class, display_field)
+                ):
+                    return JsonResponse({}, safe=False)
 
                 if isinstance(model_class._meta.get_field(field_name), ArrayField):
                     qs = qs.annotate(dw_filter_unpacked_field=Func(F(field_name), function="unnest"))

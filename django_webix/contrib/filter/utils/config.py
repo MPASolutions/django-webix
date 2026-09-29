@@ -2,10 +2,13 @@ from django.apps import apps
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from django.contrib.postgres.fields import ArrayField
+from django.core.exceptions import FieldDoesNotExist
 from django.db import models
 from django.db.models import Field
+from django.db.models.constants import LOOKUP_SEP
 from django.db.models.fields.reverse_related import ForeignObjectRel
 from django_webix.contrib.filter.utils.operators import counter_operator, matches, operators_override
+from django_webix.utils.lookups import is_password_lookup
 
 
 def _get_config_new(model_class: type[models.Model]) -> dict:
@@ -216,6 +219,31 @@ def get_enable_field(model: type[models.Model] | None) -> list[Field]:
         else:
             result.append(field)
     return result
+
+
+def is_path_enabled(model: type[models.Model], path: str) -> bool:
+    """
+    Whether a path of an advanced filter walks only the fields the filter builder offers (see
+    get_enable_field): the primary key is always allowed, a foreign key also by its attname. The walk
+    ends at the first part that is not a field (the operator) and after a field that is not a relation.
+    """
+
+    if is_password_lookup(path):
+        return False
+    current_model = model
+    for part in path.split(LOOKUP_SEP):
+        if current_model is None:
+            return True
+        try:
+            field = current_model._meta.pk if part == "pk" else current_model._meta.get_field(part)
+        except FieldDoesNotExist:
+            return True
+        # the name of a reverse relation is its related_query_name, the id the filter builder gives it
+        enabled_names = [f.name for f in get_enable_field(current_model)]
+        if not getattr(field, "primary_key", False) and field.name not in enabled_names:
+            return False
+        current_model = field.related_model if field.is_relation else None
+    return True
 
 
 def get_limit_suggest() -> int:

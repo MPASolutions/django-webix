@@ -40,6 +40,13 @@ def author(db):
     return baker.make("app_name.Author", name="A")
 
 
+@pytest.fixture
+def filter_config(settings):
+    """The advanced filters apply only to the models and fields the filter builder offers"""
+    settings.DJANGO_WEBIX_FILTER = {"models": {"app_name.book": {}, "app_name.author": {}}}
+    return settings
+
+
 @pytest.mark.django_db
 class TestDjangoAdvancedOTFWebixFilter:
     def test_no_param_returns_unmodified_queryset(self, author):
@@ -47,7 +54,7 @@ class TestDjangoAdvancedOTFWebixFilter:
         qs = _run_filter(DjangoAdvancedOTFWebixFilter, {}, Book)
         assert qs.count() == Book.objects.all().count()
 
-    def test_with_simple_otf_filter(self, author):
+    def test_with_simple_otf_filter(self, author, filter_config):
         baker.make("app_name.Book", author=author, title="MatchMe", isbn="otf-m")
         baker.make("app_name.Book", author=author, title="Other", isbn="otf-o")
         otf_payload = {
@@ -73,7 +80,7 @@ class TestDjangoAdvancedWebixFilter:
         qs = _run_filter(DjangoAdvancedWebixFilter, {}, Book)
         assert qs.count() == Book.objects.all().count()
 
-    def test_with_saved_filter(self, author):
+    def test_with_saved_filter(self, author, filter_config):
         baker.make("app_name.Book", author=author, title="Saved", isbn="dwf-s")
         baker.make("app_name.Book", author=author, title="NotSaved", isbn="dwf-ns")
         wf = WebixFilter.objects.create(
@@ -93,7 +100,7 @@ class TestDjangoAdvancedWebixFilter:
         )
         assert qs.count() == 1
 
-    def test_multiple_filter_ids_comma_separated(self, author):
+    def test_multiple_filter_ids_comma_separated(self, author, filter_config):
         b1 = baker.make("app_name.Book", author=author, title="C1", isbn="dwf-c1")
         wf1 = WebixFilter.objects.create(
             title="x", model="app_name.book", shared_edit_group=False,
