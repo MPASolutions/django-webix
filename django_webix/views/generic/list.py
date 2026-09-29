@@ -18,6 +18,7 @@ from django.utils.translation import get_language, gettext as _
 from django.views.generic import ListView
 from django_webix.forms import WebixModelForm
 from django_webix.utils.layers import get_model_geo_field_names
+from django_webix.utils.lookups import check_lookups, get_filter_paths, is_lookup_allowed
 from django_webix.views import WebixUpdateView
 from django_webix.views.generic.actions_groups import actions_group_export, actions_group_webgis
 from django_webix.views.generic.base import WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin
@@ -174,6 +175,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         enable_row_click (bool): Whether to enable row click actions.
         type_row_click (str): Type of row click action (`single` or `double`).
         fields_editable (list): List of fields that are editable.
+        lookup_paths (list): Paths the client can filter and sort on besides the columns.
     """
 
     # request vars
@@ -211,6 +213,8 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
     enable_actions = True
 
     fields_editable = []  # es. ['utilizzo__denominazione']
+
+    lookup_paths = []  # es. ['conferente__ragione_sociale'], paths the client can filter and sort on
 
     def is_actions_flexport_enable(self, request: HttpRequest) -> bool:
         """
@@ -515,6 +519,8 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
             if apply_translations:
                 qs = self._model_translations(qs)  # Check model translations
 
+            self.check_lookups_allowed()
+
             if apps.is_installed("django_filtersmerger"):
                 from django_filtersmerger import FilterMerger
 
@@ -534,6 +540,64 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
             return self.apply_ordering(qs)
 
         return None
+
+    def get_lookup_paths(self) -> list[str]:
+        """
+        Paths the client can filter and sort on: the primary key, every column of the list (field name,
+        column id and field_pk) and `lookup_paths`.
+
+        Returns:
+            list: paths as the ORM writes them, without lookups.
+        """
+        paths = ["pk", self.get_pk_field()] + list(self.lookup_paths)
+        # the client filters and sorts by column id, which is written inside datalist_column
+        column_id_re = re.compile(r'\bid\s*:\s*["\']([^"\']+)["\']')
+        for field in self.get_fields() or []:
+            for key in ["field_name", "field_pk"]:
+                if field.get(key) is not None:
+                    paths.append(field[key])
+            match = column_id_re.search(str(field.get("datalist_column") or ""))
+            if match:
+                paths.append(match.group(1))
+        return paths
+
+    def lookup_allowed(self, lookup: str, lookup_paths: list[str]) -> bool:
+        """
+        Whether the client can filter or sort on `lookup`, like `ModelAdmin.lookup_allowed`: it must walk
+        one of the declared paths and never the password. Override it to widen or narrow a single list.
+
+        Args:
+            lookup (str): path sent by the client, with its lookups (es. `conferente__ragione_sociale__icontains`).
+            lookup_paths (list): paths returned by `get_lookup_paths`.
+
+        Returns:
+            bool: `True` if the lookup is allowed.
+        """
+        return is_lookup_allowed(self.model, lookup, lookup_paths)
+
+    def check_lookups_allowed(self) -> None:
+        """
+        Refuses the request, with a 400 and before any query, when a column filter, a locked filter or a
+        sort sent by the client walks a path the list does not declare: otherwise any user of the list
+        could rebuild, character by character, a related field it never shows
+        (es. `user__password__startswith`). The advanced filters are checked by their own filter classes.
+        """
+        lookups = []
+        # the filters first: RequestFilterParams may read the body, which a multipart request no longer
+        # has once POST is parsed
+        if apps.is_installed("django_filtersmerger"):
+            from django_filtersmerger.params import RequestFilterParams
+            from django_webix.filters.defaults import DjangoBaseLockedWebixFilter, DjangoBaseWebixFilter
+            from django_webix.utils.filters import decode_text_filters
+
+            params = RequestFilterParams(self.request)
+            for filter_class in [DjangoBaseWebixFilter, DjangoBaseLockedWebixFilter]:
+                lookups += get_filter_paths(decode_text_filters(params.get_param(filter_class.PARAM)))
+        lookups += [lookup.lstrip("-") for lookup in self.request.POST.getlist("sort[]")]
+        if len(lookups) == 0:
+            return
+        lookup_paths = self.get_lookup_paths()
+        check_lookups(lookups, lambda lookup: self.lookup_allowed(lookup, lookup_paths))
 
     def get_method_choices_filters(self, field_name: str) -> str:
         # usually DB distinct and order by are slower than distinct by python set

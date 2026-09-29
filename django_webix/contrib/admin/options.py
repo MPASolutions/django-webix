@@ -238,6 +238,7 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
     extra_header = {}  #: Extra header configurations.
     list_editable = []  #: List of fields that are editable in the list view.
     list_editable_mode = "field"  #: Mode for editing fields in the list view.
+    list_lookup_paths = []  #: Paths the client can filter and sort on besides the columns.
     enable_json_loading = True  #: Enable JSON loading for the list view.
     paginate_count_default = 100  #: Default number of items per page.
     pk_field = None  #: Primary key field for the model.
@@ -1251,6 +1252,7 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
         attrs["type_row_click"] = _admin.type_row_click
         attrs["enable_actions"] = _admin.enable_actions
         attrs["enable_column_webgis"] = _admin.enable_column_webgis
+        attrs["lookup_paths"] = _admin.list_lookup_paths
 
         if self.change_list_template is not None:
             attrs["template_name"] = self.change_list_template
