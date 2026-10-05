@@ -213,6 +213,8 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
     enable_actions = True
 
     fields_editable = []  # es. ['utilizzo__denominazione']
+    # after an inline edit the server returns the whole row, so computed columns follow the change
+    update_row_after_edit = False
 
     lookup_paths = []  # es. ['conferente__ragione_sociale'], paths the client can filter and sort on
 
@@ -1151,12 +1153,36 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
                 return _list_view.get_update_form_class()
 
             def response_valid(self, success_url=None, **kwargs) -> HttpResponse:
-                return JsonResponse({"status": True})
+                if not _list_view.update_row_after_edit:
+                    return JsonResponse({"status": True})
+                return JsonResponse({"status": True, "row": _list_view.get_row_datatable(self.object)})
 
             def response_invalid(self, success_url: str | None = None, **kwargs) -> JsonResponse:
                 return JsonResponse({"status": False})
 
         return ListUpdateView.as_view()(request, *args, **kwargs)
+
+    def get_row_datatable(
+        self,
+        obj: Model,
+    ) -> dict | None:
+        """
+        Returns the datatable row of an object, built as the json loading builds it.
+
+        Used after an inline edit when `update_row_after_edit` is True: annotations and values added in
+        `_get_objects_datatable_values` come back too. None when the object is outside the list queryset.
+
+        Args:
+            obj: The object just updated.
+
+        Returns:
+            dict | None: The row values, or None.
+        """
+        qs = self.get_queryset(initial_queryset=self.get_initial_queryset())
+        if type(qs) is list:
+            return None
+        rows = list(self._get_objects_datatable_values(qs.filter(pk=obj.pk)))
+        return rows[0] if rows else None
 
     def get_fields_editable(self) -> list[str]:
         """

@@ -584,6 +584,10 @@ if (
                     })
                     function always_save(msg){
                         if (msg.status==true){
+                            {# with update_row_after_edit the server sends back the whole row, computed columns included #}
+                            if (msg.row != undefined && msg.row != null) {
+                                $$('{{ view_prefix }}datatable').updateItem(editor.row, msg.row);
+                            }
                             return true
                         } else {
                             update = {};
