@@ -155,6 +155,9 @@ sorting, pagination, and actions.
    * - ``enable_column_delete``
      - ``True``
      - Show delete column
+   * - ``column_delete_hidden_field``
+     - ``None``
+     - Row field that hides the delete command on the rows where it is true; it must be among the list fields
    * - ``enable_row_click``
      - ``True``
      - Enable navigating to update view on row click

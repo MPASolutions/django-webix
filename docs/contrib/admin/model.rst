@@ -260,6 +260,9 @@ Row and Column Behavior
    * - ``enable_column_delete``
      - ``True``
      - Show a delete button column in the list.
+   * - ``column_delete_hidden_field``
+     - ``None``
+     - Row field that hides the delete button on the rows where it is true. The field must be in ``list_display``.
    * - ``enable_column_webgis``
      - ``False``
      - Show a GIS/map column in the list.

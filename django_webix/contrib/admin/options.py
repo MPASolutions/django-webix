@@ -247,6 +247,7 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
     model_copy_fields = None  #: Fields to copy when creating a new object.
     inlines_copy_fields = None  #: Fields to copy for inlines when creating a new object.
     enable_column_delete = True  #: Enable the delete column feature.
+    column_delete_hidden_field = None  #: Row field that hides the delete command where it is true.
     enable_row_click = True  #: Enable row click actions.
     type_row_click = "single"  #: Type of row click action.
     enable_actions = True  #: Enable actions in the list view.
@@ -1247,6 +1248,7 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
         attrs["title"] = _admin.title
         attrs["enable_column_copy"] = _admin.enable_column_copy
         attrs["enable_column_delete"] = _admin.enable_column_delete
+        attrs["column_delete_hidden_field"] = _admin.column_delete_hidden_field
         attrs["enable_row_click"] = _admin.enable_row_click
         attrs["is_enable_row_click"] = _admin.is_enable_row_click
         attrs["type_row_click"] = _admin.type_row_click
