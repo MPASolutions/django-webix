@@ -172,6 +172,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         enable_column_webgis (bool): Whether to enable WebGIS column integration.
         enable_column_copy (bool): Whether to enable the copy column.
         enable_column_delete (bool): Whether to enable the delete column.
+        column_delete_hidden_field (str): Row field that hides the delete command on the rows where it is true.
         enable_row_click (bool): Whether to enable row click actions.
         type_row_click (str): Type of row click action (`single` or `double`).
         fields_editable (list): List of fields that are editable.
@@ -208,6 +209,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
     enable_column_webgis = True
     enable_column_copy = True
     enable_column_delete = True
+    column_delete_hidden_field = None  # es. 'is_locked': the field must be among the list fields
     enable_row_click = True
     type_row_click = "single"  # or 'double'
     enable_actions = True
@@ -1048,6 +1050,10 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
     def is_enable_column_delete(self, request: HttpRequest) -> bool:
         return self.enable_column_delete
 
+    def get_column_delete_hidden_field(self, request: HttpRequest) -> str | None:
+        """Row field that hides the delete command on the rows where it is true, None to show it everywhere."""
+        return self.column_delete_hidden_field
+
     def is_enable_row_click(self, request: HttpRequest) -> bool:
         return self.enable_row_click
 
@@ -1413,6 +1419,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
                 "is_enable_column_webgis": self.is_enable_column_webgis(self.request),
                 "is_enable_column_copy": self.is_enable_column_copy(self.request),
                 "is_enable_column_delete": self.is_enable_column_delete(self.request),
+                "column_delete_hidden_field": self.get_column_delete_hidden_field(self.request),
                 "is_enable_row_click": self.is_enable_row_click(self.request),
                 "type_row_click": self.get_type_row_click(self.request),
                 "is_enable_actions": self.is_enable_actions(self.request),

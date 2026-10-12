@@ -178,6 +178,18 @@ if (
         {% endfor %}
         {% endif %}
 
+        {% if has_delete_permission and is_enable_column_delete and column_delete_hidden_field %}
+        /**
+         * Delete command of a row, hidden where the row field column_delete_hidden_field is true.
+         */
+        function {{ view_prefix }}custom_button_rm(obj, common, value) {
+            {# we are making a controls as a string because the source may be string #}
+            if (String(obj.{{ column_delete_hidden_field }}).toLowerCase() == "true")
+                return '';
+            return custom_button_rm(obj, common, value);
+        }
+        {% endif %}
+
         {%  if is_json_loading %}
         var {{ view_prefix }}initial_page = 0;
         //if TODO set initial page
@@ -287,7 +299,7 @@ if (
                     headermenu: false,
                     width: 40,
                     tooltip: false,
-                    template: {% if has_delete_permission and is_enable_column_delete %}custom_button_rm{% else %}'<div><i style="cursor:pointer" class="webix_icon far"></i></div>'{% endif %},
+                    template: {% if has_delete_permission and is_enable_column_delete %}{% if column_delete_hidden_field %}{{ view_prefix }}custom_button_rm{% else %}custom_button_rm{% endif %}{% else %}'<div><i style="cursor:pointer" class="webix_icon far"></i></div>'{% endif %},
                     css: 'locked_column'
                 }
                 {% endblock %}
@@ -652,6 +664,9 @@ if (
                     } else if (id.column == 'cmd_rm') {
                         {% block cmd_rm_click %}
                             {% if has_delete_permission and is_enable_column_delete %}
+                                {% if column_delete_hidden_field %}
+                                if (String(el.{{ column_delete_hidden_field }}).toLowerCase() == "true") return;
+                                {% endif %}
                                 let url_delete = '{{ url_delete|safe }}'.replace('0', el.{{column_id}});
                                 function done_check_delete_permission(msg){
                                     if (msg['has_delete_permission']==true) {
