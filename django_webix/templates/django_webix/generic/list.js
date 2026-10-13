@@ -407,6 +407,18 @@ if (
             {% endif %}
             onMouseMove:{},
             on: {
+                onStructureLoad: function () {
+                    {# a fillspace column without minWidth shrinks to the Webix default of 20px when the fixed columns fill the table: keep at least its header readable #}
+                    this.config.columns.forEach(function (column) {
+                        if (!column.fillspace || column.minWidth) return;
+                        var header = (Array.isArray(column.header) ? column.header : [column.header]).map(function (cell) {
+                            return cell && (cell.text !== undefined ? cell.text : (typeof cell === "string" ? cell : ""));
+                        }).filter(function (text) {
+                            return text && !/<input|<select/.test(text);
+                        }).join(" ").replace(/<[^>]+>/g, "");
+                        column.minWidth = Math.max(80, webix.html.getTextSize(header, "webix_hcell").width + 20);
+                    });
+                },
                 {% block datatable_on %}
                 onMouseMoving: function (ev) {
                     {# Apply the hover CSS at most once per animation frame (~60Hz). Without this the mousemove event fires far more often and the constant DOM writes can drop user clicks. #}

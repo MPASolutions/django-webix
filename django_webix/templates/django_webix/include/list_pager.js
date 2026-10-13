@@ -83,7 +83,8 @@
                 },
 
                 {
-                    width:360,
+                    {# balances the counter on the left only when there is room, so the pager never widens the list #}
+                    maxWidth:360,
                     {% if request.user_agent.is_mobile %}hidden: true,{% endif %}
                     $template: "Spacer"
                 },

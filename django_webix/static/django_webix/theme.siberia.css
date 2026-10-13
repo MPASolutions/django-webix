@@ -247,7 +247,11 @@ div.webix_ss_header input[type='checkbox'] {
     height: calc(100% - 4px) !important;
     display: flex;
     align-items: center;
+    justify-content: center;
     flex-direction: row-reverse;
+    /* on a narrow screen a long label wraps on two lines: keep them close and centered */
+    line-height: 15px;
+    text-align: center;
 }
 
 .webix_menu-x.actionToolbar .webix_list_item:last-child {
@@ -287,7 +291,10 @@ div.webix_ss_header input[type='checkbox'] {
     height: calc(100% - 4px) !important;
     display: flex;
     align-items: center;
+    justify-content: center;
     flex-direction: row-reverse;
+    line-height: 15px;
+    text-align: center;
 }
 
 .webix_menu-x.actionToolbarButtons .webix_scroll_cont {
