@@ -1,8 +1,9 @@
 from django.conf import settings
 from django.contrib.auth.models import Group
 from django.contrib.contenttypes.models import ContentType
-from django.core.management.base import BaseCommand, CommandParser
+from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.utils import translation
+from django.utils.module_loading import import_string
 from django_webix.contrib.admin.models import WebixAdminMenu, WebixAdminMenuLanguage
 
 
@@ -42,6 +43,23 @@ def create_menu(parent: WebixAdminMenu | None, nodes: list[tuple], debug: bool):
         create_menu(m, node[7], debug)
 
 
+def get_custom_menu_function():
+    """
+    Returns the function that customizes the menu, read from DJANGO_WEBIX_ADMIN_MENU_FUNCTION.
+    Without the setting falls back to prjcore.settings.custom_dwadmin_menu, if it exists.
+    """
+    path = getattr(settings, "DJANGO_WEBIX_ADMIN_MENU_FUNCTION", None)
+    if path is None:
+        try:
+            return import_string("prjcore.settings.custom_dwadmin_menu")
+        except ImportError:
+            return None
+    try:
+        return import_string(path)
+    except ImportError as e:
+        raise CommandError(f"DJANGO_WEBIX_ADMIN_MENU_FUNCTION={path!r}: {e}")
+
+
 class Command(BaseCommand):
     """
     python manage.py set_admin_menu
@@ -60,6 +78,9 @@ class Command(BaseCommand):
         if options["debug"]:
             debug = True
 
+        # resolved before deleting, so a wrong setting does not leave the menu empty
+        custom_dwadmin_menu = get_custom_menu_function()
+
         if not debug and not options["no_clean"]:
             self.stdout.write("deleting menu")
             WebixAdminMenu.objects.all().delete()
@@ -70,11 +91,7 @@ class Command(BaseCommand):
         # tuple structure
         # model name or applabel:modelname, label, icon, url, prefix, active_all, active groups, submenu
 
-        try:
-            from prjcore.settings import custom_dwadmin_menu
-        except ImportError:
-            pass
-        else:
+        if custom_dwadmin_menu is not None:
             menu = custom_dwadmin_menu(menu_config=menu, debug=debug)
 
         create_menu(None, menu, debug)
