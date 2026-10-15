@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-18 15:51+0100\n"
+"POT-Creation-Date: 2026-10-13 17:10+0200\n"
 "PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -29,15 +29,15 @@ msgstr "Fecha de entrada"
 msgid "Update date"
 msgstr "Última actualización"
 
-#: contrib/filter/models.py:14 contrib/filter/views.py:346
+#: contrib/filter/models.py:14 contrib/filter/views.py:354
 msgid "Title"
 msgstr "Título"
 
-#: contrib/filter/models.py:15 contrib/filter/views.py:357
+#: contrib/filter/models.py:15 contrib/filter/views.py:365
 msgid "Description"
 msgstr "Descripció"
 
-#: contrib/filter/models.py:16 contrib/filter/views.py:368
+#: contrib/filter/models.py:16 contrib/filter/views.py:376
 msgid "Model"
 msgstr "Model"
 
@@ -49,7 +49,7 @@ msgstr "Filtrar"
 msgid "Insert user"
 msgstr "Usuario creación"
 
-#: contrib/filter/models.py:23 contrib/filter/views.py:379
+#: contrib/filter/models.py:23 contrib/filter/views.py:387
 msgid "Visibility"
 msgstr "Visibilidad"
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-15 10:28+0200\n"
+"POT-Creation-Date: 2026-10-13 17:10+0200\n"
 "PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -125,7 +125,7 @@ msgstr "Permissions"
 msgid "Change password"
 msgstr "Change password"
 
-#: contrib/admin/models.py:15 contrib/admin/models.py:69
+#: contrib/admin/models.py:15 contrib/admin/models.py:68
 msgid "Node name"
 msgstr "Node name"
 
@@ -162,23 +162,23 @@ msgid "Parent"
 msgstr "Parent"
 
 #: contrib/admin/models.py:29 contrib/admin/models.py:30
-#: contrib/admin/models.py:62 contrib/admin/models.py:63
+#: contrib/admin/models.py:61 contrib/admin/models.py:62
 msgid "Webix Admin Menu"
 msgstr "Webix Admin Menu"
 
-#: contrib/admin/models.py:67
+#: contrib/admin/models.py:66
 msgid "Menu"
 msgstr "Menu"
 
-#: contrib/admin/models.py:68
+#: contrib/admin/models.py:67
 msgid "Language"
 msgstr "Language"
 
-#: contrib/admin/models.py:72
+#: contrib/admin/models.py:71
 msgid "Webix Admin Menu Language"
 msgstr "Webix Admin Menu Language"
 
-#: contrib/admin/models.py:73
+#: contrib/admin/models.py:72
 msgid "Webix Admin Menu Languages"
 msgstr "Webix Admin Menu Languages"
 
@@ -202,7 +202,7 @@ msgstr "Django Webix administration"
 msgid "Site administration"
 msgstr "Site administration"
 
-#: contrib/admin/sites.py:710
+#: contrib/admin/sites.py:757
 #, python-format
 msgid ""
 "Please enter the correct %(username)s and password for a staff account. Note "
@@ -211,7 +211,7 @@ msgstr ""
 "Please enter the correct %(username)s and password for a staff account. Note "
 "that both fields may be case-sensitive."
 
-#: contrib/admin/sites.py:727
+#: contrib/admin/sites.py:774
 msgid "Log in"
 msgstr "Log in"
 

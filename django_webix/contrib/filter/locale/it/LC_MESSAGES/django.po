@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-18 15:50+0100\n"
+"POT-Creation-Date: 2026-10-13 17:10+0200\n"
 "PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: Stefano Menegon <dallago@mpasol.it>\n"
 "Language-Team: \n"
@@ -31,15 +31,15 @@ msgstr "Data inserimento"
 msgid "Update date"
 msgstr "Data aggiornamento"
 
-#: contrib/filter/models.py:14 contrib/filter/views.py:346
+#: contrib/filter/models.py:14 contrib/filter/views.py:354
 msgid "Title"
 msgstr "Titolo"
 
-#: contrib/filter/models.py:15 contrib/filter/views.py:357
+#: contrib/filter/models.py:15 contrib/filter/views.py:365
 msgid "Description"
 msgstr "Descrizione"
 
-#: contrib/filter/models.py:16 contrib/filter/views.py:368
+#: contrib/filter/models.py:16 contrib/filter/views.py:376
 msgid "Model"
 msgstr "Modello"
 
@@ -51,7 +51,7 @@ msgstr "Filtra"
 msgid "Insert user"
 msgstr "Utente inserimento"
 
-#: contrib/filter/models.py:23 contrib/filter/views.py:379
+#: contrib/filter/models.py:23 contrib/filter/views.py:387
 msgid "Visibility"
 msgstr "Visibilità"
 
@@ -102,8 +102,7 @@ msgstr ""
 #: contrib/filter/templates/django_webix/filter/create_update.js:33
 msgid "Unable to load filter, contact administrators to correct it"
 msgstr ""
-"Impossibile caricare il filtro, contattare gli amministratori per "
-"correggerlo"
+"Impossibile caricare il filtro, contattare gli amministratori per correggerlo"
 
 #: contrib/filter/templates/django_webix/filter/create_update.js:106
 #: contrib/filter/templates/django_webix/filter/create_update.js:122
