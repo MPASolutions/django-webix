@@ -22,7 +22,7 @@ msgstr ""
 msgid "Django Webix Extra Fields"
 msgstr "Django Webix Zusätzliche Felder"
 
-#: contrib/extra_fields/dwadmin_inline_utils.py:16
+#: contrib/extra_fields/dwadmin_inline_utils.py:25
 msgid "This choice has already been filled in."
 msgstr "Diese Auswahl wurde bereits ausgefüllt."
 
@@ -100,88 +100,102 @@ msgstr "Wert des Modellfeldes"
 msgid "Model fields values"
 msgstr "Werte der Modellfelder"
 
-#: forms/forms.py:209
+#: forms/forms.py:234
 msgid "This field is required."
 msgstr "Dieses Feld ist zwingend erforderlich."
 
-#: forms/forms.py:563 templates/django_webix/include/utils/templates.js:33
+#: forms/forms.py:701 templates/django_webix/include/utils/templates.js:33
 #: templates/django_webix/include/utils/templates.js:40
-#: views/generic/list.py:579
+#: views/generic/list.py:647
 msgid "Yes"
 msgstr "Ja"
 
-#: forms/forms.py:564 templates/django_webix/include/utils/templates.js:35
+#: forms/forms.py:702 templates/django_webix/include/utils/templates.js:35
 #: templates/django_webix/include/utils/templates.js:42
-#: views/generic/list.py:580
+#: views/generic/list.py:648
 msgid "No"
 msgstr "Nein"
 
-#: forms/forms.py:567
+#: forms/forms.py:705
 msgid "Unknown"
 msgstr "Unbekannt"
 
-#: forms/forms.py:627
+#: forms/forms.py:765
 msgid "Upload new image"
 msgstr "Neues Bild hochladen"
 
-#: forms/forms.py:627
+#: forms/forms.py:765
 msgid "Change image"
 msgstr "Bild ändern"
 
-#: forms/forms.py:738 forms/forms.py:903
+#: forms/forms.py:880 forms/forms.py:1052
 msgid "Deleted"
 msgstr "Gelöscht"
 
-#: forms/forms.py:772
+#: forms/forms.py:919
 msgid "Upload file"
 msgstr "Datei hochladen"
 
-#: forms/forms.py:772
+#: forms/forms.py:919
 msgid "Change file"
 msgstr "Datei ändern"
 
-#: forms/forms.py:808
+#: forms/forms.py:955
 msgid "Upload folder"
 msgstr "Ordner hochladen"
 
-#: forms/forms.py:808
+#: forms/forms.py:955
 msgid "Change folder"
 msgstr "Ordner ändern"
 
-#: forms/forms.py:810
+#: forms/forms.py:957
 msgid "Upload files"
 msgstr "Dateien hochladen"
 
-#: forms/forms.py:810
+#: forms/forms.py:957
 msgid "Change files"
 msgstr "Dateien ändern"
 
-#: forms/forms.py:931
+#: forms/forms.py:1085
 msgid "MultipleChoiceField is available only with PRO webix license"
 msgstr "Mehrfachauswahl-Feld nur mit PRO webix Lizenz verfügbar"
 
-#: forms/forms.py:980 forms/forms.py:1014 forms/forms.py:1086
-#: forms/forms.py:1153 forms/forms.py:1247
+#: forms/forms.py:1134 forms/forms.py:1167 forms/forms.py:1245
+#: forms/forms.py:1313 forms/forms.py:1415
 msgid "Write and select"
 msgstr "Schreiben und auswählen"
 
-#: forms/forms.py:1128 forms/forms.py:1178
+#: forms/forms.py:1288 forms/forms.py:1346
 msgid "Click and select"
 msgstr "Klicken und auswählen"
 
-#: forms/forms.py:1299
+#: forms/forms.py:1467
 msgid "Initial value {} for geo field {} is not supported"
 msgstr "Anfangswert {} für Geo-Feld {} nicht unterstützt"
 
-#: forms/forms.py:1338
+#: forms/forms.py:1506
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#: forms/forms.py:1498
+#: forms/forms.py:1666
 msgid "Type of field {} not supported"
 msgstr "Feldtyp {} nicht unterstutzt "
 
-#: forms/formsets.py:101 forms/formsets_generic.py:72
+#: forms/forms.py:1719
+#, python-brace-format
+msgid ""
+"webix_element of {widget} cannot override {keys}: they identify the field "
+"for Django and Webix and are not for a widget to set."
+msgstr ""
+
+#: forms/forms.py:1777
+#, python-brace-format
+msgid ""
+"sortable_field '{field}' of {form} is not a field of the form: the drag "
+"handle would move rows without ever writing where they landed."
+msgstr ""
+
+#: forms/formsets.py:107 forms/formsets_generic.py:75
 msgid "ManagementForm data is missing or has been tampered with"
 msgstr "ManagementForm-Daten fehlen oder wurden geändert"
 
@@ -224,10 +238,10 @@ msgid "Advanced filter"
 msgstr "Erweiterter Filter"
 
 #: templates/django_webix/generic/list.js:174
-#: templates/django_webix/generic/list.js:259
+#: templates/django_webix/generic/list.js:271
 #: templates/django_webix/include/toolbar_navigation.js:49
 #: templates/django_webix/include/toolbar_navigation.js:108
-#: views/generic/list.py:957
+#: views/generic/list.py:1025
 msgid "Go to map"
 msgstr "Zur Karte gehen"
 
@@ -237,39 +251,39 @@ msgstr "Zur Karte gehen"
 msgid "Geometry does not exist"
 msgstr "Geometrie existiert nicht"
 
-#: templates/django_webix/generic/list.js:272
+#: templates/django_webix/generic/list.js:284
 msgid "Remove filters"
 msgstr "Filter entfernen"
 
-#: templates/django_webix/generic/list.js:273
+#: templates/django_webix/generic/list.js:285
 msgid "Apply filters"
 msgstr "Filter anwenden"
 
-#: templates/django_webix/generic/list.js:273
+#: templates/django_webix/generic/list.js:285
 msgid "Filter"
 msgstr "Filter"
 
-#: templates/django_webix/generic/list.js:600
+#: templates/django_webix/generic/list.js:626
 msgid "You do not have permission to edit this item"
 msgstr "Sie haben keine Berechtigung, dieses Element zu bearbeiten"
 
-#: templates/django_webix/generic/list.js:602
-#: templates/django_webix/include/utils/ajax.js:74
-#: templates/django_webix/include/utils/ajax.js:139
+#: templates/django_webix/generic/list.js:628
+#: templates/django_webix/include/utils/ajax.js:75
+#: templates/django_webix/include/utils/ajax.js:161
 msgid "Server error"
 msgstr "Server-Fehler"
 
-#: templates/django_webix/generic/list.js:661
+#: templates/django_webix/generic/list.js:690
 msgid "Continue"
 msgstr "Trotzdem fortfahren"
 
-#: templates/django_webix/generic/list.js:662
+#: templates/django_webix/generic/list.js:691
 #: templates/django_webix/include/form_warnings.js:52
-#: views/generic/decorators.py:35 views/generic/list.py:132
+#: views/generic/decorators.py:35 views/generic/list.py:133
 msgid "Undo"
 msgstr "Widerrufen"
 
-#: templates/django_webix/generic/list.js:684
+#: templates/django_webix/generic/list.js:713
 msgid "Double click to edit the element"
 msgstr "Doppelklick, um das Element zu bearbeiten"
 
@@ -317,7 +331,7 @@ msgid "New Item"
 msgstr "Neues Element"
 
 #: templates/django_webix/include/edit_inline/stacked.js:56
-#: templates/django_webix/include/edit_inline/tabular.js:54
+#: templates/django_webix/include/edit_inline/tabular.js:130
 #: templates/django_webix/include/toolbar_navigation.js:37
 #: templates/django_webix/include/toolbar_navigation.js:96
 msgid "Add"
@@ -396,8 +410,8 @@ msgstr "Alles auswählen"
 msgid "Cancel selection"
 msgstr "Auswahl aufheben"
 
-#: templates/django_webix/include/list_pager.js:104
-#: views/generic/decorators.py:33 views/generic/list.py:130
+#: templates/django_webix/include/list_pager.js:105
+#: views/generic/decorators.py:33 views/generic/list.py:131
 msgid "Go"
 msgstr "Ausführen"
 
@@ -410,15 +424,16 @@ msgstr "Löschen"
 msgid "Save and continue"
 msgstr "Speichern und fortfahren"
 
-#: templates/django_webix/include/toolbar_form.js:68
+#: templates/django_webix/include/toolbar_form.js:69
 msgid "Save and add another"
 msgstr "Speichern und weitere hinzufügen"
 
-#: templates/django_webix/include/toolbar_form.js:95
+#: templates/django_webix/include/toolbar_form.js:96
 msgid "Save"
 msgstr "Speichern"
 
 #: templates/django_webix/include/toolbar_list.js:35
+#: templates/django_webix/include/utils/inline_rows.js:297
 msgid "of"
 msgstr "Von "
 
@@ -471,35 +486,39 @@ msgstr "Auswahl erweitern"
 msgid "Keep current page"
 msgstr "Aktuelle Seite beibehalten"
 
-#: templates/django_webix/include/utils/ajax.js:137
+#: templates/django_webix/include/utils/ajax.js:158
 msgid "Permission denied"
 msgstr "Permission denied"
+
+#: templates/django_webix/include/utils/inline_rows.js:293
+msgid "Rows"
+msgstr ""
 
 #: templates/django_webix/include/utils/modal.js:23
 msgid "Image"
 msgstr "Bild"
 
-#: templates/django_webix/include/utils/templates.js:64
+#: templates/django_webix/include/utils/templates.js:66
 msgid "Default"
 msgstr "Default"
 
-#: templates/django_webix/include/utils/templates.js:71
+#: templates/django_webix/include/utils/templates.js:73
 msgid "Show on map"
 msgstr "Auf Karte anzeigen "
 
-#: templates/django_webix/include/utils/templates.js:77
+#: templates/django_webix/include/utils/templates.js:79
 msgid "Duplicate element"
 msgstr "Element duplizieren"
 
-#: templates/django_webix/include/utils/templates.js:81
+#: templates/django_webix/include/utils/templates.js:83
 msgid "Remove element"
 msgstr "Element löschen"
 
-#: templates/django_webix/include/utils/templates.js:85
+#: templates/django_webix/include/utils/templates.js:87
 msgid "Detail"
 msgstr "Detail"
 
-#: templates/django_webix/include/utils/templates.js:105
+#: templates/django_webix/include/utils/templates.js:107
 msgid "Oops... the WebGIS is not ready. Wait for it to load and try again."
 msgstr ""
 "Ups... das WebGIS ist noch nicht bereit. Warten Sie das Laden ab und "
@@ -574,7 +593,7 @@ msgstr "Sie haben keine Berechtigung zum Löschen"
 msgid "You haven't view permission"
 msgstr "Sie haben keine Ansichtsberechtigung"
 
-#: views/generic/create_update.py:121
+#: views/generic/create_update.py:125
 msgid ""
 "Template style is improperly configured only options are 'standard' or "
 "'tabs' (standard by default)."
@@ -582,38 +601,38 @@ msgstr ""
 "Template-Stil nicht richtig konfiguriert, einzige Optionen sind \"standard\" "
 "oder \"tabs\" (standardmäßig)"
 
-#: views/generic/create_update.py:476 views/generic/create_update.py:577
+#: views/generic/create_update.py:484 views/generic/create_update.py:585
 #: views/generic/delete.py:54 views/generic/detail.py:20
-#: views/generic/list.py:1272
+#: views/generic/list.py:1376
 msgid "View permission is not allowed"
 msgstr "Ansichtsberechtigung nicht erlaubt"
 
-#: views/generic/create_update.py:479
+#: views/generic/create_update.py:487
 msgid "Add permission is not allowed"
 msgstr "Berechtigung zum Hinzufügen nicht erlaubt"
 
-#: views/generic/create_update.py:580
+#: views/generic/create_update.py:588
 msgid "Change permission is not allowed"
 msgstr "Berechtigung zu ändern nicht erlaubt"
 
-#: views/generic/create_update.py:639
+#: views/generic/create_update.py:647
 #, python-format
 msgid "Changed %s."
 msgstr "Geändert  %s."
 
-#: views/generic/create_update.py:639
+#: views/generic/create_update.py:647
 msgid "and"
 msgstr "und"
 
-#: views/generic/decorators.py:31 views/generic/list.py:128
+#: views/generic/decorators.py:31 views/generic/list.py:129
 msgid "Fill in the form"
 msgstr "Form ausfüllen"
 
-#: views/generic/decorators.py:32 views/generic/list.py:129
+#: views/generic/decorators.py:32 views/generic/list.py:130
 msgid "Are you sure you want to proceed with this action?"
 msgstr "Sind Sie sicher, dass Sie mit dieser Aktion fortfahren wollen?"
 
-#: views/generic/decorators.py:34 views/generic/list.py:131
+#: views/generic/decorators.py:34 views/generic/list.py:132
 msgid "Proceed"
 msgstr "Fortfahren"
 
@@ -649,19 +668,19 @@ msgstr ""
 "Keine URL, auf die umgeleitet werden kann. Entweder eine URL angeben oder "
 "eine get_absolute_url-Methode im Modell definieren."
 
-#: views/generic/list.py:755
+#: views/generic/list.py:823
 msgid "Paginate count is not integer"
 msgstr "Seitenzahl ist nicht ganzzahlig"
 
-#: views/generic/list.py:777
+#: views/generic/list.py:845
 msgid "Paginate start is not integer"
 msgstr "Seitenanfang ist nicht ganzzahlig"
 
-#: views/generic/list.py:958
+#: views/generic/list.py:1026
 msgid "Filter in map"
 msgstr "In der Karte filtern"
 
-#: views/generic/list.py:1195
+#: views/generic/list.py:1299
 msgid ""
 "Json response is available only if get_queryset() return a queryset and not "
 "a list"
@@ -669,19 +688,19 @@ msgstr ""
 "Json-Antwort ist nur verfügbar, wenn get_queryset() ein Queryset und nicht "
 "eine Liste zurückgibt"
 
-#: views/generic/list.py:1236
+#: views/generic/list.py:1340
 msgid "This action is not available"
 msgstr "Diese Aktion ist nicht verfügbar"
 
-#: views/generic/list.py:1242
+#: views/generic/list.py:1346
 msgid "Permission denied: {}"
 msgstr "Berechtigung verweigert: {}"
 
-#: views/generic/list.py:1244
+#: views/generic/list.py:1348
 msgid "This permission is not registered on this class"
 msgstr "Diese Berechtigung ist nicht auf dieser Klasse registriert"
 
-#: views/generic/list.py:1353
+#: views/generic/list.py:1458
 msgid "Generic TemplateListView needs to define data for datatable"
 msgstr "Generic TemplateListView muss Daten für Datentabelle definieren"
 

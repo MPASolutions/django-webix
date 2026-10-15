@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-18 15:51+0100\n"
+"POT-Creation-Date: 2026-10-13 17:10+0200\n"
 "PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -46,7 +46,7 @@ msgid "Last Execution"
 msgstr "Última ejecución"
 
 #: contrib/commands_manager/models.py:17
-#: contrib/commands_manager/templates/django_webix/commands_manager/list.js:17
+#: contrib/commands_manager/templates/django_webix/commands_manager/list.js:18
 #: contrib/commands_manager/templates/django_webix/commands_manager/update.js:21
 msgid "Started"
 msgstr "Iniciado"

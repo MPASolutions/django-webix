@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-18 15:51+0100\n"
+"POT-Creation-Date: 2026-10-13 17:10+0200\n"
 "PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: Stefano Menegon <dallago@mpasol.it>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -30,15 +30,15 @@ msgstr "Date de saisie"
 msgid "Update date"
 msgstr "Dernière mise à jour"
 
-#: contrib/filter/models.py:14 contrib/filter/views.py:346
+#: contrib/filter/models.py:14 contrib/filter/views.py:354
 msgid "Title"
 msgstr "Title"
 
-#: contrib/filter/models.py:15 contrib/filter/views.py:357
+#: contrib/filter/models.py:15 contrib/filter/views.py:365
 msgid "Description"
 msgstr "Description"
 
-#: contrib/filter/models.py:16 contrib/filter/views.py:368
+#: contrib/filter/models.py:16 contrib/filter/views.py:376
 msgid "Model"
 msgstr "Modèle"
 
@@ -50,7 +50,7 @@ msgstr "Filtrer"
 msgid "Insert user"
 msgstr "Insertion utilisateur"
 
-#: contrib/filter/models.py:23 contrib/filter/views.py:379
+#: contrib/filter/models.py:23 contrib/filter/views.py:387
 msgid "Visibility"
 msgstr "Visibilité"
 
@@ -95,8 +95,8 @@ msgid ""
 "There is an error in the filter configuration, caused by a field or model "
 "that is now missing or not configured correctly."
 msgstr ""
-"Il y a une erreur dans la configuration du filtre, causée par un champ ou un"
-" modèle qui est maintenant manquant ou mal configuré."
+"Il y a une erreur dans la configuration du filtre, causée par un champ ou un "
+"modèle qui est maintenant manquant ou mal configuré."
 
 #: contrib/filter/templates/django_webix/filter/create_update.js:33
 msgid "Unable to load filter, contact administrators to correct it"
