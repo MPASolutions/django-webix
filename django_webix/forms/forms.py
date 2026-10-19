@@ -1914,7 +1914,12 @@ class BaseWebixMixin:
         Accepts already built elements for the same reason as ``get_panel_elements``:
         a caller building both the row and the panel of one inline row must not
         pay for ``get_elements`` twice.
+
+        Without elements the call stays ``get_fieldsets()``: the forms of the projects
+        redefine it without arguments, and passing ``fs`` would break them.
         """
+        if elements is None:
+            return dumps(list(self.get_fieldsets()), cls=DjangoJSONEncoder)[1:-1]
         return dumps(list(self.get_fieldsets(fs=elements)), cls=DjangoJSONEncoder)[1:-1]
 
     def get_fieldsets(self, **kwargs) -> list[dict]:

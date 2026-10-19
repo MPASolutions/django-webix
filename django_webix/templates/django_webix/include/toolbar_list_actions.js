@@ -6,6 +6,8 @@
  * wrapped label keeps the whole width it was given.
  */
 function {{ view_prefix }}actions_menu_fit(menu) {
+    {# the delayed call can arrive after a page change has already destroyed the menu #}
+    if (!menu.$view) return;
     var items = menu.$view.querySelectorAll(".webix_list_item");
     var available = menu.$view.clientWidth - 6;
     if (available <= 0) return;
