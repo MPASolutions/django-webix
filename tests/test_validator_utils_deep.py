@@ -346,6 +346,19 @@ class TestAppendOut:
         # commit=False on dry-run → not saved
         assert not Author.objects.filter(name__in=["Buf1", "Buf2"]).exists()
 
+    def test_buffer_keeps_falsy_values(self):
+        # form save may return a pk: 0 is a valid one, only None is skipped
+        v = ImportValidatorAppendOut(
+            filepath_or_buffer=_csv(),
+            template=Author,
+            field_names=["name"],
+            check_mimetype=False,
+        )
+        v.buffer = []
+        for instance in [0, None, 5]:
+            v.postprocess_record(instance, True)
+        assert v.buffer == [0, 5]
+
 
 @pytest.mark.django_db
 class TestPassWarning:
