@@ -675,5 +675,5 @@ class ImportValidatorAppendOut(ImportValidator):
         return super(ImportValidatorAppendOut, self).validate(save)
 
     def postprocess_record(self, instance: models.Model | None, save: bool):
-        if instance:
+        if instance is not None:
             self.buffer.append(instance)
