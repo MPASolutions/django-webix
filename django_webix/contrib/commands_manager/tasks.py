@@ -3,7 +3,7 @@ import importlib
 from io import StringIO
 
 from django.conf import settings
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.utils.translation import gettext_lazy as _
 from django_webix.contrib.commands_manager.models import CommandExecution
 
@@ -61,4 +61,6 @@ def execute_command_task(ce_id: int):
             ce.last_execution_state = "error"
             ce.output = out.getvalue() + "\n" + str(e)
             ce.save()
-            raise Exception(e)
+            # CommandError is a user error (e.g. missing or wrong parameter), already shown in the output
+            if not isinstance(e, CommandError):
+                raise Exception(e)

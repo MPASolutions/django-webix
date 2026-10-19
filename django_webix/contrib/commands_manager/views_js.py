@@ -27,6 +27,8 @@ from django_webix.contrib.commands_manager.tasks import execute_command_task
 def arg_elaborate(arg: Action, par: dict) -> dict:
     if arg.help:
         par["help"] = arg.help
+    if arg.required:
+        par["required"] = True
     if arg.choices is not None:
         par["data_type"] = "choice"
         if arg.required:

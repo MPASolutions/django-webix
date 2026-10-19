@@ -1,9 +1,32 @@
+from django import forms
 from django.utils.translation import gettext_lazy as _
 from django_webix.contrib.commands_manager.models import CommandExecution
 from django_webix.forms import WebixModelForm
 
 
-class CommandExecutionFormCreate(WebixModelForm):
+class CommandParametersMixin:
+    """Mixin rejecting a command execution whose required parameters are empty."""
+
+    def clean_parameters(self) -> list[dict] | None:
+        """The command parser would fail on the worker: report the missing parameters on save instead."""
+        parameters = self.cleaned_data.get("parameters")
+        missing = []
+        for par in parameters or []:
+            value = par.get("value")
+            if par.get("required") and (value is None or str(value).strip() == ""):
+                missing.append(par["field_name"])
+        if missing:
+            raise forms.ValidationError(
+                _("Required parameters missing: %(parameters)s"),
+                code="required_parameters",
+                params={"parameters": ", ".join(missing)},
+            )
+        return parameters
+
+
+class CommandExecutionFormCreate(CommandParametersMixin, WebixModelForm):
+    """Form to create a command execution, with the parameters built from the command parser."""
+
     label_width = 150
 
     class Meta:
@@ -22,7 +45,9 @@ class CommandExecutionFormCreate(WebixModelForm):
         ]
 
 
-class CommandExecutionFormUpdate(WebixModelForm):
+class CommandExecutionFormUpdate(CommandParametersMixin, WebixModelForm):
+    """Form to edit a command execution and read its last result."""
+
     label_width = 150
 
     class Meta:

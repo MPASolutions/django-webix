@@ -14,7 +14,8 @@ function create_form_parameters(json_data) {
                 id: field_params['field_name'],
                 label: field_params['field_name'],
                 labelWidth: 150,
-                labelAlign: "right"
+                labelAlign: "right",
+                required: field_params['required'] === true
             }
             correctly_identified = true;
             switch (field_params['data_type']) {
