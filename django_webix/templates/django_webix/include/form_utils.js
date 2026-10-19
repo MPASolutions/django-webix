@@ -59,6 +59,11 @@ function add_rule(field_id) {
         var prefix = /^id_(.*)-\d+-.*$/.exec(this.config.id)[1];
         var number = /^.*-(\d+)-.*$/.exec(this.config.id)[1];
         var form = $$("{{ form.webix_id }}");
+        if (form == undefined) {
+            {# without the form there are no rules to update: the change can arrive when it is gone #}
+            console.warn("Form not found for the rules of", this.config.id);
+            return;
+        }
         var delete_field = $$("id_" + prefix + "-" + number + "-DELETE");
         var deleted = delete_field != undefined && (delete_field.getValue() === "2" || String(delete_field.getValue()).toLowerCase() === "true");
         var removed_rules = form._removed_inline_rules = form._removed_inline_rules || {};
