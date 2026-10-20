@@ -11,6 +11,7 @@ webix.protoUI({
 }, webix.ui.button)
 
 {% include "django_webix/include/utils/_page_master_checkbox.js" %}
+{% include "django_webix/include/utils/_fix_checksuggest_select_all.js" %}
 
 webix.ui.datafilter.rowsCount = webix.extend({
     refresh: function (master, node, value) {
