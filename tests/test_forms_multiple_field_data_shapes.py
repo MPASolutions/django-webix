@@ -85,6 +85,27 @@ def test_multi_value_dict_with_a_single_value(db, request_obj, author):
     assert out.getlist("genres") == ["7"]
 
 
+def test_querydict_updated_with_a_list_keeps_every_value(db, request_obj, author):
+    # QueryDict.update() appends the list as a single value instead of repeating the key
+    qdict = QueryDict("", mutable=True)
+    qdict.update({"title": "t", "author": str(author.pk), "isbn": "shapes-1", "genres": ["1", "2"]})
+    form = BookM2MForm(request=request_obj)
+
+    out = form.get_fields_data_with_prefix(qdict)
+
+    assert out.getlist("genres") == ["1", "2"]
+
+
+def test_querydict_updated_with_a_one_item_list(db, request_obj, author):
+    qdict = QueryDict("", mutable=True)
+    qdict.update({"title": "t", "author": str(author.pk), "isbn": "shapes-1", "genres": ["771"]})
+    form = BookM2MForm(request=request_obj)
+
+    out = form.get_fields_data_with_prefix(qdict)
+
+    assert out.getlist("genres") == ["771"]
+
+
 def test_empty_values_are_dropped(db, request_obj, author):
     qdict = book_data(QueryDict("", mutable=True), author, ["", "4", ""])
     form = BookM2MForm(request=request_obj)
