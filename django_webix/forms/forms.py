@@ -121,6 +121,8 @@ class BaseWebixMixin:
                             values = data[key]
                         else:
                             values = [data[key]]
+                        # QueryDict.update() with a list stores the whole list as one value
+                        values = [val for item in values for val in (item if isinstance(item, list) else [item])]
                         if len(values) == 1:
                             values = str(values[0]).split(",")
                         temp_list = [val for val in values if val != ""]
