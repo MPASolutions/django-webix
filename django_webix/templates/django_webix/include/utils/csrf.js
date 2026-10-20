@@ -23,10 +23,12 @@ function csrfSafeMethod(method) {
 
 $.xhrPool = [];
 $.xhrPoolAbortAll = function () {
-    $.xhrPool.forEach(function (xhr) {
+    {# abort() fires the global "complete" below, which splices $.xhrPool: iterating it directly skips every other request #}
+    var pool = $.xhrPool;
+    $.xhrPool = [];
+    pool.forEach(function (xhr) {
         xhr.abort();
     });
-    $.xhrPool = [];
 };
 
 $.ajaxSetup({
