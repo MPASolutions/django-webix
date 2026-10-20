@@ -432,6 +432,8 @@ if (
                     if (this._hover_raf) return;
                     this._hover_raf = (window.requestAnimationFrame || function (cb) { return setTimeout(cb, 16); })(function () {
                         self._hover_raf = null;
+                        {# the list may have been replaced (e.g. a row action loading another page) before this frame #}
+                        if (self.$destructed) return;
                         if (prev_id === self.last_used_id) return;
                         if (prev_id) {
                             self.removeRowCss(prev_id, "hover");
