@@ -57,11 +57,16 @@ webix.ui({
                                     '{{ modal_cancel }}',
                                     $$('{{ form.webix_id }}').getValues(),
                                     function () {
-                                        $$('{{ form.webix_id }}').hideOverlay();
-                                        $$('{{ webix_container_id }}').destructor()
+                                        {# the user may have closed the window while the action was running #}
+                                        if ($$('{{ webix_container_id }}')!=undefined) {
+                                            $$('{{ form.webix_id }}').hideOverlay();
+                                            $$('{{ webix_container_id }}').destructor()
+                                        }
                                     },
                                     function () {
-                                        $$('{{ form.webix_id }}').hideOverlay();
+                                        if ($$('{{ form.webix_id }}')!=undefined) {
+                                            $$('{{ form.webix_id }}').hideOverlay();
+                                        }
                                     },
                                     {% if reload_list %}true{% else %}false{% endif %}
                                 )
