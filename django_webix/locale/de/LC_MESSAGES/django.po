@@ -100,95 +100,95 @@ msgstr "Wert des Modellfeldes"
 msgid "Model fields values"
 msgstr "Werte der Modellfelder"
 
-#: forms/forms.py:234
+#: forms/forms.py:236
 msgid "This field is required."
 msgstr "Dieses Feld ist zwingend erforderlich."
 
-#: forms/forms.py:701 templates/django_webix/include/utils/templates.js:33
+#: forms/forms.py:703 templates/django_webix/include/utils/templates.js:33
 #: templates/django_webix/include/utils/templates.js:40
 #: views/generic/list.py:647
 msgid "Yes"
 msgstr "Ja"
 
-#: forms/forms.py:702 templates/django_webix/include/utils/templates.js:35
+#: forms/forms.py:704 templates/django_webix/include/utils/templates.js:35
 #: templates/django_webix/include/utils/templates.js:42
 #: views/generic/list.py:648
 msgid "No"
 msgstr "Nein"
 
-#: forms/forms.py:705
+#: forms/forms.py:707
 msgid "Unknown"
 msgstr "Unbekannt"
 
-#: forms/forms.py:765
+#: forms/forms.py:767
 msgid "Upload new image"
 msgstr "Neues Bild hochladen"
 
-#: forms/forms.py:765
+#: forms/forms.py:767
 msgid "Change image"
 msgstr "Bild ändern"
 
-#: forms/forms.py:880 forms/forms.py:1052
+#: forms/forms.py:882 forms/forms.py:1054
 msgid "Deleted"
 msgstr "Gelöscht"
 
-#: forms/forms.py:919
+#: forms/forms.py:921
 msgid "Upload file"
 msgstr "Datei hochladen"
 
-#: forms/forms.py:919
+#: forms/forms.py:921
 msgid "Change file"
 msgstr "Datei ändern"
 
-#: forms/forms.py:955
+#: forms/forms.py:957
 msgid "Upload folder"
 msgstr "Ordner hochladen"
 
-#: forms/forms.py:955
+#: forms/forms.py:957
 msgid "Change folder"
 msgstr "Ordner ändern"
 
-#: forms/forms.py:957
+#: forms/forms.py:959
 msgid "Upload files"
 msgstr "Dateien hochladen"
 
-#: forms/forms.py:957
+#: forms/forms.py:959
 msgid "Change files"
 msgstr "Dateien ändern"
 
-#: forms/forms.py:1085
+#: forms/forms.py:1087
 msgid "MultipleChoiceField is available only with PRO webix license"
 msgstr "Mehrfachauswahl-Feld nur mit PRO webix Lizenz verfügbar"
 
-#: forms/forms.py:1134 forms/forms.py:1167 forms/forms.py:1245
-#: forms/forms.py:1313 forms/forms.py:1415
+#: forms/forms.py:1136 forms/forms.py:1169 forms/forms.py:1247
+#: forms/forms.py:1315 forms/forms.py:1417
 msgid "Write and select"
 msgstr "Schreiben und auswählen"
 
-#: forms/forms.py:1288 forms/forms.py:1346
+#: forms/forms.py:1290 forms/forms.py:1348
 msgid "Click and select"
 msgstr "Klicken und auswählen"
 
-#: forms/forms.py:1467
+#: forms/forms.py:1469
 msgid "Initial value {} for geo field {} is not supported"
 msgstr "Anfangswert {} für Geo-Feld {} nicht unterstützt"
 
-#: forms/forms.py:1506
+#: forms/forms.py:1508
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#: forms/forms.py:1666
+#: forms/forms.py:1668
 msgid "Type of field {} not supported"
 msgstr "Feldtyp {} nicht unterstutzt "
 
-#: forms/forms.py:1719
+#: forms/forms.py:1721
 #, python-brace-format
 msgid ""
 "webix_element of {widget} cannot override {keys}: they identify the field "
 "for Django and Webix and are not for a widget to set."
 msgstr ""
 
-#: forms/forms.py:1777
+#: forms/forms.py:1779
 #, python-brace-format
 msgid ""
 "sortable_field '{field}' of {form} is not a field of the form: the drag "
@@ -263,27 +263,27 @@ msgstr "Filter anwenden"
 msgid "Filter"
 msgstr "Filter"
 
-#: templates/django_webix/generic/list.js:626
+#: templates/django_webix/generic/list.js:628
 msgid "You do not have permission to edit this item"
 msgstr "Sie haben keine Berechtigung, dieses Element zu bearbeiten"
 
-#: templates/django_webix/generic/list.js:628
+#: templates/django_webix/generic/list.js:630
 #: templates/django_webix/include/utils/ajax.js:75
 #: templates/django_webix/include/utils/ajax.js:161
 msgid "Server error"
 msgstr "Server-Fehler"
 
-#: templates/django_webix/generic/list.js:690
+#: templates/django_webix/generic/list.js:692
 msgid "Continue"
 msgstr "Trotzdem fortfahren"
 
-#: templates/django_webix/generic/list.js:691
+#: templates/django_webix/generic/list.js:693
 #: templates/django_webix/include/form_warnings.js:52
 #: views/generic/decorators.py:35 views/generic/list.py:133
 msgid "Undo"
 msgstr "Widerrufen"
 
-#: templates/django_webix/generic/list.js:713
+#: templates/django_webix/generic/list.js:715
 msgid "Double click to edit the element"
 msgstr "Doppelklick, um das Element zu bearbeiten"
 
@@ -305,7 +305,7 @@ msgstr "Hoppla! Etwas ist schief gelaufen..."
 
 #: templates/django_webix/include/actions_list.js:38
 #: templates/django_webix/include/actions_list.js:43
-#: templates/django_webix/include/actions_list.js:218
+#: templates/django_webix/include/actions_list.js:228
 #: templates/django_webix/include/actions_utils.js:67
 #: templates/django_webix/include/actions_utils.js:72
 msgid "Action is not executable"
@@ -524,15 +524,15 @@ msgstr ""
 "Ups... das WebGIS ist noch nicht bereit. Warten Sie das Laden ab und "
 "versuchen Sie es erneut."
 
-#: templates/django_webix/include/utils/webix_extensions.js:45
+#: templates/django_webix/include/utils/webix_extensions.js:46
 msgid "Click and change"
 msgstr "Klicken und ändern"
 
-#: templates/django_webix/include/utils/webix_extensions.js:47
+#: templates/django_webix/include/utils/webix_extensions.js:48
 msgid "Locked data"
 msgstr "Gesperrte Daten"
 
-#: templates/django_webix/include/utils/webix_extensions.js:89
+#: templates/django_webix/include/utils/webix_extensions.js:90
 msgid "Editable column"
 msgstr "Bearbeitbare Spalte"
 
