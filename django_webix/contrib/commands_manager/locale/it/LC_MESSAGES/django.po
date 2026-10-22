@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-13 17:10+0200\n"
+"POT-Creation-Date: 2026-10-22 16:07+0200\n"
 "PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: Stefano Menegon <menegon@mpasol.it>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,11 +22,16 @@ msgstr ""
 msgid "Django Webix Commands Manager"
 msgstr "Commands Manager"
 
-#: contrib/commands_manager/forms.py:46 contrib/commands_manager/models.py:11
+#: contrib/commands_manager/forms.py:20
+#, python-format
+msgid "Required parameters missing: %(parameters)s"
+msgstr ""
+
+#: contrib/commands_manager/forms.py:71 contrib/commands_manager/models.py:11
 msgid "Parameters"
 msgstr "Parametri"
 
-#: contrib/commands_manager/forms.py:56 contrib/commands_manager/models.py:24
+#: contrib/commands_manager/forms.py:81 contrib/commands_manager/models.py:24
 msgid "Output"
 msgstr "Output"
 
@@ -90,6 +95,6 @@ msgstr "Ultima esecuzione"
 msgid "Last ex. state"
 msgstr "Ultimo stato"
 
-#: contrib/commands_manager/views_js.py:67
+#: contrib/commands_manager/views_js.py:69
 msgid "Invalid command name"
 msgstr "Nome invalido command"
