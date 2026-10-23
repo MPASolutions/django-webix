@@ -17,9 +17,10 @@ function {{ view_prefix }}set_preload_state() {
 }
 
 {% comment %}
-Drop from a saved state the columns the datatable no longer has (webix setState throws on them)
-and append the new ones (webix would duplicate or drop them), keeping hidden those hidden by default.
-"size" follows "ids" by position.
+Rebuild a saved state on the current columns: the column order always comes from the datatable configuration
+(columns differ between contexts and a saved order with missing or appended columns breaks webix spans and
+headermenu), from the saved state only the hidden columns and the widths, by id.
+New columns keep their default visibility.
 {% endcomment %}
 function {{ view_prefix }}align_state_grid(grid) {
     if (!grid)
@@ -29,29 +30,23 @@ function {{ view_prefix }}align_state_grid(grid) {
     var existing = {};
     var known = {};
     var hidden = {};
+    var size = {};
     current.forEach(function (id) { existing[id] = true; });
-    (current_state.hidden || []).forEach(function (id) { hidden[id] = true; });
     (grid.order || grid.ids || []).forEach(function (id) { known[id] = true; });
-    var added = current.filter(function (id) { return !known[id]; });
-    var added_visible = added.filter(function (id) { return !hidden[id]; });
-    var added_hidden = added.filter(function (id) { return hidden[id]; });
+    (grid.ids || []).forEach(function (id, i) { size[id] = grid.size ? grid.size[i] : -1; });
+    (grid.hidden || []).forEach(function (id) {
+        if (existing[id])
+            hidden[id] = true;
+    });
+    (current_state.hidden || []).forEach(function (id) {
+        if (!known[id])
+            hidden[id] = true;
+    });
 
-    if (grid.ids) {
-        var ids = [];
-        var size = [];
-        grid.ids.forEach(function (id, i) {
-            if (!existing[id])
-                return;
-            ids.push(id);
-            size.push(grid.size ? grid.size[i] : -1);
-        });
-        grid.ids = ids.concat(added_visible);
-        if (grid.size)
-            grid.size = size.concat(added_visible.map(function () { return -1; }));
-    }
-    if (grid.order)
-        grid.order = grid.order.filter(function (id) { return existing[id]; }).concat(added);
-    grid.hidden = (grid.hidden || []).filter(function (id) { return existing[id]; }).concat(added_hidden);
+    grid.order = current.slice();
+    grid.hidden = current.filter(function (id) { return hidden[id]; });
+    grid.ids = current.filter(function (id) { return !hidden[id]; });
+    grid.size = grid.ids.map(function (id) { return id in size ? size[id] : -1; });
     return grid;
 }
 
