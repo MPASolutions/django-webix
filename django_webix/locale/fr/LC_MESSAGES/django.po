@@ -482,8 +482,13 @@ msgid "Back to list"
 msgstr "Retour à la liste"
 
 #: templates/django_webix/include/toolbar_navigation.js:123
+#: templates/django_webix/static_meta.html:42
 msgid "Reload"
-msgstr ""
+msgstr "Recharger"
+
+#: templates/django_webix/static_meta.html:41
+msgid "The page did not load completely, probably because of an unstable connection."
+msgstr "La page ne s'est pas chargée complètement, probablement à cause d'une connexion instable."
 
 #: templates/django_webix/include/utils/_page_master_checkbox.js:57
 #, python-format

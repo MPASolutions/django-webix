@@ -21,6 +21,28 @@
 {% endif %}
 
 <script type="text/javascript" src="{% static 'django_webix/jquery-3.7.1.min.js' %}"></script>
+<script type="text/javascript">
+    // A dropped connection, or a proxy answering with its own page, leaves webix or jQuery undefined:
+    // every script after this point would fail, so stop the page here and tell the user.
+    if (typeof webix === 'undefined' || typeof jQuery === 'undefined') {
+        window.stop();
+        if (window.Sentry) {
+            Sentry.withScope(function (scope) {
+                scope.setLevel('warning');
+                scope.setExtra('webix', typeof webix !== 'undefined');
+                scope.setExtra('jquery', typeof jQuery !== 'undefined');
+                scope.setExtra('online', navigator.onLine);
+                scope.setFingerprint(['essential-libraries-not-loaded']);
+                Sentry.captureMessage('Essential libraries not loaded');
+            });
+        }
+        (document.body || document.documentElement.appendChild(document.createElement('body'))).innerHTML =
+            '<div style="font-family:sans-serif;max-width:480px;margin:80px auto;padding:0 16px;text-align:center;">' +
+            '<p>{{ _("The page did not load completely, probably because of an unstable connection.")|escapejs }}</p>' +
+            '<button type="button" onclick="window.location.reload();">{{ _("Reload")|escapejs }}</button>' +
+            '</div>';
+    }
+</script>
 <script type="text/javascript" charset="utf-8">
     {% get_current_language as LANG %}
     {% cache 86400 "dwx_form_valid" LANG webix_ver %}
