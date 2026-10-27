@@ -1,11 +1,13 @@
 """Coverage push for django_webix.middleware:
 UserAgentLimitMiddleware + WebixAjaxLoginRedirectMiddleware."""
 
+import json
 from unittest.mock import MagicMock, patch
 
 import pytest
-from django.http import HttpResponse, HttpResponseRedirect
-
+from django.contrib.auth.models import AnonymousUser
+from django.http import HttpResponse, HttpResponseForbidden, HttpResponseNotFound, HttpResponseRedirect
+from django.template.loader import render_to_string
 from django_webix.middleware import UserAgentLimitMiddleware, WebixAjaxLoginRedirectMiddleware
 
 
@@ -162,3 +164,81 @@ class TestWebixAjaxLoginRedirectMiddleware:
         settings.LOGIN_URL = "/other/"
         second = mw._login_url()
         assert first == second  # cached
+
+    def _expired_request(self, rf, settings, **headers):
+        """Richiesta con il cookie di sessione ancora nel browser ma utente anonimo"""
+        request = rf.get("/", **headers)
+        request.COOKIES[settings.SESSION_COOKIE_NAME] = "scaduta"
+        request.user = AnonymousUser()
+        return request
+
+    def test_webix_ajax_login_redirect_returns_401_json(self, rf, settings):
+        """webix.ajax rimandata al login riceve 401 con il login_url, senza next"""
+        settings.LOGIN_URL = "/login/"
+        request = rf.get("/", HTTP_X_WEBIX_AJAX="1")
+        response = self._mw(HttpResponseRedirect("/login/?next=/foo"))(request)
+        assert response.status_code == 401
+        assert json.loads(response.content) == {"login_url": "/login/"}
+
+    def test_webix_ajax_expired_session_404_returns_401_json(self, rf, settings):
+        """Sessione scaduta e view senza login_required: il 404 diventa 401"""
+        settings.LOGIN_URL = "/login/"
+        request = self._expired_request(rf, settings, HTTP_X_WEBIX_AJAX="1")
+        response = self._mw(HttpResponseNotFound())(request)
+        assert response.status_code == 401
+        assert json.loads(response.content) == {"login_url": "/login/"}
+
+    def test_xhr_expired_session_403_returns_js(self, rf, settings):
+        """Sessione scaduta su una chiamata jQuery o load_js: risponde lo script di redirect"""
+        settings.LOGIN_URL = "/login/"
+        request = self._expired_request(rf, settings, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        response = self._mw(HttpResponseForbidden())(request)
+        assert response.status_code == 200
+        assert "javascript" in response["Content-Type"]
+
+    def test_webix_ajax_404_without_session_cookie_passthrough(self, rf, settings):
+        """Senza cookie di sessione un 404 resta un 404: non c'era una sessione da perdere"""
+        settings.LOGIN_URL = "/login/"
+        request = rf.get("/", HTTP_X_WEBIX_AJAX="1")
+        request.user = AnonymousUser()
+        response = self._mw(HttpResponseNotFound())(request)
+        assert response.status_code == 404
+
+    def test_webix_ajax_404_authenticated_passthrough(self, rf, settings):
+        """Utente autenticato: il 404 e' vero e passa com'e'"""
+        settings.LOGIN_URL = "/login/"
+        request = rf.get("/", HTTP_X_WEBIX_AJAX="1")
+        request.COOKIES[settings.SESSION_COOKIE_NAME] = "valida"
+        request.user = MagicMock(is_authenticated=True)
+        response = self._mw(HttpResponseNotFound())(request)
+        assert response.status_code == 404
+
+    def test_non_xhr_expired_session_404_passthrough(self, rf, settings):
+        """Una pagina caricata dal browser non e' una chiamata ajax: il 404 passa"""
+        settings.LOGIN_URL = "/login/"
+        request = self._expired_request(rf, settings)
+        response = self._mw(HttpResponseNotFound())(request)
+        assert response.status_code == 404
+
+    def test_webix_ajax_success_passthrough(self, rf, settings):
+        """Le risposte riuscite non si toccano"""
+        settings.LOGIN_URL = "/login/"
+        request = self._expired_request(rf, settings, HTTP_X_WEBIX_AJAX="1")
+        response = self._mw(HttpResponse("ok"))(request)
+        assert response.status_code == 200
+        assert response.content == b"ok"
+
+
+def test_ajax_js_marks_webix_ajax_and_handles_401():
+    """ajax.js aggiunge l'header alle chiamate webix.ajax e gestisce il 401 una volta sola"""
+    js = render_to_string("django_webix/include/utils/ajax.js")
+    assert 'headers["X-Webix-Ajax"] = "1"' in js
+    assert 'webix.attachEvent("onAjaxError"' in js
+    assert "window.webix_login_required = true" in js
+
+
+def test_redirect_to_login_js_shows_one_notice():
+    """Lo script di redirect non apre un secondo avviso se il primo e' gia' aperto"""
+    js = render_to_string("django_webix/redirect_to_login.js", {"login_url": "/login/"})
+    assert "if (!window.webix_login_required)" in js
+    assert 'loading("/login/")' in js
