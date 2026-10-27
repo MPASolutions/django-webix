@@ -183,6 +183,38 @@ function loading(url, blank, move_focus) {
     }
 }
 
+{# webix.ajax si fa riconoscere da WebixAjaxLoginRedirectMiddleware, solo sullo stesso dominio per non cambiare le chiamate verso servizi esterni #}
+webix.attachEvent("onBeforeAjax", function (mode, url, data, xhr, headers) {
+    if (new URL(url, window.location.href).origin === window.location.origin) {
+        headers["X-Webix-Ajax"] = "1";
+    }
+});
+
+{# sessione scaduta: il middleware risponde 401 con login_url, si avvisa una volta sola e si torna al login #}
+webix.attachEvent("onAjaxError", function (xhr) {
+    if (xhr.status !== 401 || window.webix_login_required) {
+        return;
+    }
+    var login_url;
+    try {
+        login_url = JSON.parse(xhr.responseText).login_url;
+    } catch (e) {
+        return;
+    }
+    if (!login_url) {
+        return;
+    }
+    window.webix_login_required = true;
+    webix.modalbox({
+        title: "{{_("User is not authenticated")|escapejs}}",
+        buttons: ["OK"],
+        width: 500,
+        text: "{{_("You are no longer authenticated, please login again.")|escapejs}}"
+    }).then(function (result) {
+        loading(login_url);
+    });
+});
+
 /**
  * sends a request to the specified url from a form. this will change the window location.
  * @param {string} path the path to send the post request to

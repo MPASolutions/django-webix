@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.deprecation import MiddlewareMixin
@@ -67,6 +67,14 @@ class WebixAjaxLoginRedirectMiddleware:
     Indipendente rispetto al backend di autenticazione: si attiva su qualsiasi
     301/302 verso settings.LOGIN_URL, a prescindere da Django auth standard,
     OIDC o altro.
+
+    Le chiamate webix.ajax (header X-Webix-Ajax, aggiunto da ajax.js) aspettano
+    JSON e non JS: ricevono un 401 con login_url, che il gestore onAjaxError di
+    ajax.js trasforma nello stesso avviso.
+
+    Con la sessione scaduta il browser manda ancora il cookie ma l'utente e'
+    anonimo: le view senza login_required rispondono 403 o 404 invece di
+    rimandare al login, e anche quelle risposte diventano l'avviso.
     """
 
     def __init__(self, get_response):
@@ -75,22 +83,46 @@ class WebixAjaxLoginRedirectMiddleware:
 
     def __call__(self, request):
         response = self.get_response(request)
-        if response.status_code not in (301, 302):
-            return response
         if not self._is_xhr(request):
             return response
-        if not self._is_login_redirect(response):
+        if response.status_code in (301, 302):
+            if not self._is_login_redirect(response):
+                return response
+            login_url = response.get("Location") or self._login_url()
+        elif response.status_code in (403, 404):
+            if not self._is_session_expired(request) or not self._login_url():
+                return response
+            login_url = self._login_url()
+        else:
             return response
-        login_url = response.get("Location") or self._login_url()
+        if self._is_webix_ajax(request):
+            # webix.ajax: il login_url senza next, dopo il login non si torna su un endpoint ajax
+            return JsonResponse({"login_url": self._login_url()}, status=401)
         js = render_to_string("django_webix/redirect_to_login.js", {"login_url": login_url})
         return HttpResponse(js, content_type="application/javascript; charset=utf-8", status=200)
 
     @staticmethod
-    def _is_xhr(request: HttpRequest) -> bool:
+    def _is_webix_ajax(request: HttpRequest) -> bool:
+        """Chiamata fatta con webix.ajax, che aspetta una risposta JSON"""
+        return request.headers.get("X-Webix-Ajax") == "1"
+
+    @classmethod
+    def _is_xhr(cls, request: HttpRequest) -> bool:
+        """Chiamata ajax: webix.ajax, jQuery sullo stesso dominio o load_js che chiede uno script"""
+        if cls._is_webix_ajax(request):
+            return True
         if request.headers.get("X-Requested-With") == "XMLHttpRequest":
             return True
         accept = request.headers.get("Accept", "")
         return "application/javascript" in accept or "text/javascript" in accept
+
+    @staticmethod
+    def _is_session_expired(request: HttpRequest) -> bool:
+        """Il browser manda il cookie di sessione ma la sessione non c'e' piu': l'utente risulta anonimo"""
+        if settings.SESSION_COOKIE_NAME not in request.COOKIES:
+            return False
+        user = getattr(request, "user", None)
+        return user is not None and not user.is_authenticated
 
     def _is_login_redirect(self, response) -> bool:
         location = response.get("Location", "")
