@@ -135,6 +135,10 @@
         var layerItem = $$('map').overlayLayers[$$('map').activeLayer.name]; // TODO: fix map
         $.each(layerItem.filters.advanced, function (index, value) {
             var item = $$('{{ view_prefix }}datatable').getItem(value);
+            // filter applied to the layer but not in this list (other model or no longer visible)
+            if (item == undefined) {
+                return;
+            }
             item["status"] = 1;
             item.checkbox_action = 1;
             $$('{{ view_prefix }}datatable').updateItem(value, item);
@@ -151,6 +155,9 @@
                             function (index, value) {
                                 if(value != undefined && value != '') {
                                     var item = $$('{{ view_prefix }}datatable').getItem(value);
+                                    if (item == undefined) {
+                                        return;
+                                    }
                                     item["status"] = 1;
                                     item.checkbox_action = 1;
                                     $$('{{ view_prefix }}datatable').updateItem(value, item);
