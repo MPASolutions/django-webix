@@ -470,10 +470,6 @@ msgstr "Zurück zur Liste"
 msgid "Reload"
 msgstr "Neu laden"
 
-#: templates/django_webix/static_meta.html:41
-msgid "The page did not load completely, probably because of an unstable connection."
-msgstr "Die Seite wurde nicht vollständig geladen, wahrscheinlich wegen einer instabilen Verbindung."
-
 #: templates/django_webix/include/utils/_page_master_checkbox.js:57
 #, python-format
 msgid ""
@@ -494,6 +490,16 @@ msgstr "Aktuelle Seite beibehalten"
 #: templates/django_webix/include/utils/ajax.js:158
 msgid "Permission denied"
 msgstr "Permission denied"
+
+#: templates/django_webix/include/utils/ajax.js:209
+#: templates/django_webix/redirect_to_login.js:5
+msgid "User is not authenticated"
+msgstr "Benutzer ist nicht authentifiziert"
+
+#: templates/django_webix/include/utils/ajax.js:212
+#: templates/django_webix/redirect_to_login.js:8
+msgid "You are no longer authenticated, please login again."
+msgstr "Sie sind nicht mehr authentifiziert, bitte loggen Sie wieder ein."
 
 #: templates/django_webix/include/utils/inline_rows.js:293
 msgid "Rows"
@@ -541,13 +547,12 @@ msgstr "Gesperrte Daten"
 msgid "Editable column"
 msgstr "Bearbeitbare Spalte"
 
-#: templates/django_webix/redirect_to_login.js:2
-msgid "User is not authenticated"
-msgstr "Benutzer ist nicht authentifiziert"
-
-#: templates/django_webix/redirect_to_login.js:5
-msgid "You are no longer authenticated, please login again."
-msgstr "Sie sind nicht mehr authentifiziert, bitte loggen Sie wieder ein."
+#: templates/django_webix/static_meta.html:41
+msgid ""
+"The page did not load completely, probably because of an unstable connection."
+msgstr ""
+"Die Seite wurde nicht vollständig geladen, wahrscheinlich wegen einer "
+"instabilen Verbindung."
 
 #: templates/django_webix/user_agent_limit.html:88
 msgid "Attention!"

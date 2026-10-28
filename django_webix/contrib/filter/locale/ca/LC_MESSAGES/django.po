@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-13 17:10+0200\n"
+"POT-Creation-Date: 2026-10-28 15:41+0100\n"
 "PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -136,11 +136,11 @@ msgstr "Tancar"
 msgid "Create new filter"
 msgstr "Crear nuevo filtro"
 
-#: contrib/filter/templates/django_webix/filter/list.js:169
+#: contrib/filter/templates/django_webix/filter/list.js:176
 msgid "Configuration error"
 msgstr "Error de configuración"
 
-#: contrib/filter/templates/django_webix/filter/list.js:170
+#: contrib/filter/templates/django_webix/filter/list.js:177
 msgid ""
 "ATTENTION: there is a filter application configuration error. Contact "
 "administrators."
@@ -148,18 +148,18 @@ msgstr ""
 "ATENCIÓN: hay un error de configuración del filtro. Contacte a los "
 "administradores."
 
-#: contrib/filter/templates/django_webix/filter/list.js:193
-#: contrib/filter/templates/django_webix/filter/list.js:236
+#: contrib/filter/templates/django_webix/filter/list.js:200
+#: contrib/filter/templates/django_webix/filter/list.js:243
 msgid "Change temporary filter"
 msgstr "Cmbiar filtro temporal"
 
-#: contrib/filter/templates/django_webix/filter/list.js:205
-#: contrib/filter/templates/django_webix/filter/list.js:249
+#: contrib/filter/templates/django_webix/filter/list.js:212
+#: contrib/filter/templates/django_webix/filter/list.js:256
 msgid "Invalid filter"
 msgstr "Filtro inválido"
 
-#: contrib/filter/templates/django_webix/filter/list.js:214
-#: contrib/filter/templates/django_webix/filter/list.js:258
+#: contrib/filter/templates/django_webix/filter/list.js:221
+#: contrib/filter/templates/django_webix/filter/list.js:265
 msgid "Disable temporary filter"
 msgstr "Deshabilitar filtro temporal"
 
