@@ -68,9 +68,10 @@ class WebixAjaxLoginRedirectMiddleware:
     301/302 verso settings.LOGIN_URL, a prescindere da Django auth standard,
     OIDC o altro.
 
-    Le chiamate webix.ajax (header X-Webix-Ajax, aggiunto da ajax.js) aspettano
-    JSON e non JS: ricevono un 401 con login_url, che il gestore onAjaxError di
-    ajax.js trasforma nello stesso avviso.
+    Le chiamate webix.ajax (header X-Webix-Ajax, aggiunto da ajax.js) e quelle
+    jQuery che non chiedono uno script aspettano JSON e non JS: ricevono un 401
+    con login_url, che i gestori onAjaxError e ajaxError di ajax.js trasformano
+    nello stesso avviso.
 
     Con la sessione scaduta il browser manda ancora il cookie ma l'utente e'
     anonimo: le view senza login_required rispondono 403 o 404 invece di
@@ -95,8 +96,8 @@ class WebixAjaxLoginRedirectMiddleware:
             login_url = self._login_url()
         else:
             return response
-        if self._is_webix_ajax(request):
-            # webix.ajax: il login_url senza next, dopo il login non si torna su un endpoint ajax
+        if self._is_webix_ajax(request) or not self._wants_script(request):
+            # webix.ajax e jQuery senza dataType script: login_url senza next, non si torna su un endpoint ajax
             return JsonResponse({"login_url": self._login_url()}, status=401)
         js = render_to_string("django_webix/redirect_to_login.js", {"login_url": login_url})
         return HttpResponse(js, content_type="application/javascript; charset=utf-8", status=200)
@@ -105,6 +106,13 @@ class WebixAjaxLoginRedirectMiddleware:
     def _is_webix_ajax(request: HttpRequest) -> bool:
         """Chiamata fatta con webix.ajax, che aspetta una risposta JSON"""
         return request.headers.get("X-Webix-Ajax") == "1"
+
+    @staticmethod
+    def _wants_script(request: HttpRequest) -> bool:
+        """load_js e $.ajax con dataType script: il primo tipo accettato e' javascript"""
+        accept = request.headers.get("Accept", "")
+        first = accept.split(",")[0].split(";")[0].strip()
+        return first in ("text/javascript", "application/javascript")
 
     @classmethod
     def _is_xhr(cls, request: HttpRequest) -> bool:
