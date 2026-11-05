@@ -70,8 +70,8 @@ function load_js(lnk, hide, area, method, data, headers, dataType, abortAllPendi
             if (typeof fail === 'function') {
                 return fail(xhr, textStatus);
             } else {
-                    {# status 0 means the request was cancelled: page is navigating away or network dropped #}
-                    if (textStatus!='abort' && xhr.status!==0) {
+                    {# status 0: request cancelled (navigating away or network dropped); 401: expired session, see ajaxError #}
+                    if (textStatus!='abort' && xhr.status!==0 && xhr.status!==401) {
                         webix.alert('{{_("Server error")|escapejs}}')
                     }
             }
@@ -156,8 +156,8 @@ function load_js(lnk, hide, area, method, data, headers, dataType, abortAllPendi
                         $$(area).hideOverlay();
                     if (xhr.status==403){
                         webix.alert('{{_("Permission denied")|escapejs}}')
-                    {# status 0 means the request was cancelled: page is navigating away or network dropped #}
-                    } else if (textStatus!='abort' && xhr.status!==0) {
+                    {# status 0: request cancelled (navigating away or network dropped); 401: expired session, see ajaxError #}
+                    } else if (textStatus!='abort' && xhr.status!==0 && xhr.status!==401) {
                         webix.alert('{{_("Server error")|escapejs}}')
                     }
                 }
@@ -190,8 +190,12 @@ webix.attachEvent("onBeforeAjax", function (mode, url, data, xhr, headers) {
     }
 });
 
-{# sessione scaduta: il middleware risponde 401 con login_url, si avvisa una volta sola e si torna al login #}
-webix.attachEvent("onAjaxError", function (xhr) {
+/**
+ * Sessione scaduta: il middleware risponde 401 con login_url, si avvisa una volta sola e si torna al login
+ *
+ * @param xhr request answered by the server (webix.ajax or jQuery)
+ */
+function webix_login_required_notice(xhr) {
     if (xhr.status !== 401 || window.webix_login_required) {
         return;
     }
@@ -213,6 +217,12 @@ webix.attachEvent("onAjaxError", function (xhr) {
     }).then(function (result) {
         loading(login_url);
     });
+}
+
+webix.attachEvent("onAjaxError", webix_login_required_notice);
+
+$(document).ajaxError(function (event, xhr) {
+    webix_login_required_notice(xhr);
 });
 
 /**

@@ -10,6 +10,11 @@ from django.http import HttpResponse, HttpResponseForbidden, HttpResponseNotFoun
 from django.template.loader import render_to_string
 from django_webix.middleware import UserAgentLimitMiddleware, WebixAjaxLoginRedirectMiddleware
 
+# header Accept che jQuery 3.7.1 manda con dataType "script"
+JQUERY_ACCEPT_SCRIPT = (
+    "text/javascript, application/javascript, application/ecmascript, application/x-ecmascript, */*; q=0.01"
+)
+
 
 def _make_ua(family=None, version=None):
     if family is None:
@@ -110,7 +115,7 @@ class TestWebixAjaxLoginRedirectMiddleware:
 
     def test_xhr_login_redirect_returns_js(self, rf, settings):
         settings.LOGIN_URL = "/login/"
-        request = rf.get("/", HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        request = rf.get("/", HTTP_X_REQUESTED_WITH="XMLHttpRequest", HTTP_ACCEPT=JQUERY_ACCEPT_SCRIPT)
         mw = self._mw(HttpResponseRedirect("/login/?next=/foo"))
         response = mw(request)
         assert response.status_code == 200
@@ -191,7 +196,9 @@ class TestWebixAjaxLoginRedirectMiddleware:
     def test_xhr_expired_session_403_returns_js(self, rf, settings):
         """Sessione scaduta su una chiamata jQuery o load_js: risponde lo script di redirect"""
         settings.LOGIN_URL = "/login/"
-        request = self._expired_request(rf, settings, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        request = self._expired_request(
+            rf, settings, HTTP_X_REQUESTED_WITH="XMLHttpRequest", HTTP_ACCEPT=JQUERY_ACCEPT_SCRIPT
+        )
         response = self._mw(HttpResponseForbidden())(request)
         assert response.status_code == 200
         assert "javascript" in response["Content-Type"]
@@ -220,6 +227,16 @@ class TestWebixAjaxLoginRedirectMiddleware:
         response = self._mw(HttpResponseNotFound())(request)
         assert response.status_code == 404
 
+    # Accept di jQuery 3.7.1 con dataType "json" e senza dataType
+    @pytest.mark.parametrize("accept", ["application/json, text/javascript, */*; q=0.01", "*/*"])
+    def test_jquery_not_script_login_redirect_returns_401_json(self, rf, settings, accept):
+        """$.ajax con dataType json o senza dataType rimandata al login riceve 401 e non lo script"""
+        settings.LOGIN_URL = "/login/"
+        request = rf.post("/", HTTP_X_REQUESTED_WITH="XMLHttpRequest", HTTP_ACCEPT=accept)
+        response = self._mw(HttpResponseRedirect("/login/?next=/foo"))(request)
+        assert response.status_code == 401
+        assert json.loads(response.content) == {"login_url": "/login/"}
+
     def test_webix_ajax_success_passthrough(self, rf, settings):
         """Le risposte riuscite non si toccano"""
         settings.LOGIN_URL = "/login/"
@@ -233,7 +250,8 @@ def test_ajax_js_marks_webix_ajax_and_handles_401():
     """ajax.js aggiunge l'header alle chiamate webix.ajax e gestisce il 401 una volta sola"""
     js = render_to_string("django_webix/include/utils/ajax.js")
     assert 'headers["X-Webix-Ajax"] = "1"' in js
-    assert 'webix.attachEvent("onAjaxError"' in js
+    assert 'webix.attachEvent("onAjaxError", webix_login_required_notice)' in js
+    assert "$(document).ajaxError(" in js
     assert "window.webix_login_required = true" in js
 
 

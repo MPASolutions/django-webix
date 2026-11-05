@@ -60,6 +60,8 @@ function _{{ view_prefix }}action_execute(action, ids, all, response_type, short
                             if (jqXHR.status == 400) {
                                 var responseJson = jQuery.parseJSON(jqXHR.responseText);
                                 show_errors(responseJson.errors);
+                            } else if (jqXHR.status == 401) {
+                                {# sessione scaduta: l'avviso lo mostra il gestore ajaxError di ajax.js #}
                             } else {
                                 {% if is_errors_on_popup %}
                                     webix.alert({
