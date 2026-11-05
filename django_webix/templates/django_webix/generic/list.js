@@ -385,7 +385,20 @@ if (
                                                         $$('{{ view_prefix }}datatable').getColumnConfig(field_name.replace('_footer', '')).footer[0].css = css_col;
                                                     }
                                                 }
-                                        $$('{{ view_prefix }}datatable').refreshColumns();
+                                        {# On a hidden datatable refreshColumns drops the column nodes and the next onViewShow scrolls before recreating them: refresh when it is shown again. #}
+                                        var dt = $$('{{ view_prefix }}datatable');
+                                        if (dt.isVisible()) {
+                                            dt.refreshColumns();
+                                        } else if (!dt.footer_refresh_event) {
+                                            dt.footer_refresh_event = dt.attachEvent("onViewShow", function () {
+                                                if (!dt.isVisible()) {
+                                                    return;
+                                                }
+                                                dt.detachEvent(dt.footer_refresh_event);
+                                                dt.footer_refresh_event = null;
+                                                dt.refreshColumns();
+                                            });
+                                        }
                                         })
                                     }
                                 {% endif %}
