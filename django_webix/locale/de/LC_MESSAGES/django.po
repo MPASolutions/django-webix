@@ -273,6 +273,22 @@ msgstr "Sie haben keine Berechtigung, dieses Element zu bearbeiten"
 msgid "Server error"
 msgstr "Server-Fehler"
 
+#: templates/django_webix/include/utils/ajax.js
+msgid "The server cannot be reached, check the connection"
+msgstr "Der Server ist nicht erreichbar: Verbindung prüfen"
+
+#: templates/django_webix/include/utils/ajax.js
+msgid "Invalid request"
+msgstr "Ungültige Anfrage"
+
+#: templates/django_webix/include/utils/ajax.js
+msgid "Page or object not found"
+msgstr "Seite oder Objekt nicht gefunden"
+
+#: views/generic/list.py
+msgid "The row to update is missing or not valid"
+msgstr "Die zu aktualisierende Zeile fehlt oder ist ungültig"
+
 #: templates/django_webix/generic/list.js:692
 msgid "Continue"
 msgstr "Trotzdem fortfahren"

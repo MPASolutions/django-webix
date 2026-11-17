@@ -1,4 +1,4 @@
-{% load static %}
+{% load static django_webix_utils %}
 {
     view: "toolbar",
     id: "id_main_toolbar",
@@ -42,7 +42,7 @@
             id: "id_title_user",
             align: "right",
             type:"clean",
-            template: "<span style='color:#fff;font-size: 1.17em;float:right;padding-top:5px;'>{{ user }}</span>",
+            template: "<span style='color:#fff;font-size: 1.17em;float:right;padding-top:5px;'>{{ user|escape_webix|escapejs }}</span>",
         },
         {% endif %}
         {% endblock %}

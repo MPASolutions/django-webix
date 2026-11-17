@@ -52,7 +52,7 @@ $$("{{ webix_container_id }}").addView({
             view: "template",
             type: "header",
             borderless: true,
-            template: '<div style="width:100%; text-align:center;"><span style="text-align:center;"><strong>{{ title }}</strong></span></div>'
+            template: '<div style="width:100%; text-align:center;"><span style="text-align:center;"><strong>{{ title|escape_webix|escapejs }}</strong></span></div>'
         },
         {% if is_json_loading %}
         {
@@ -242,7 +242,7 @@ if (
             {% block left_split %}
             leftSplit:1,
             {% endblock %}
-            columns: [
+            columns: escape_datatable_columns([
                 {
                     id: "checkbox_action",
                     header: [
@@ -303,7 +303,7 @@ if (
                     css: 'locked_column'
                 }
                 {% endblock %}
-            ],
+            ]),
             {%  if is_json_loading %}
             datafetch: {{ paginate_count_default }},
             pager: "{{ view_prefix }}datatable_pager",
@@ -639,7 +639,7 @@ if (
                         if(xhr.status === 403){
                             webix.alert('{{_("You do not have permission to edit this item")|escapejs}}')
                         }else{
-                            webix.alert('{{_("Server error")|escapejs}}')
+                            webix_ajax_error_alert(xhr, textStatus);
                         }
                     }
                     load_js('{{ url_list|safe }}{% if '?' in url_list %}&{% else %}?{% endif %}update', undefined, undefined, 'POST', _params, undefined, 'json', false, undefined, fail_edit, always_save, undefined, undefined, false);
@@ -827,6 +827,11 @@ if (
             }
             {# init and remove pager and scroll #}
             {{ view_prefix }}save_state(area='init');
+            {# onAfterLoad calls this after every page of data: the handlers are attached once, otherwise every page adds one more save to each scroll #}
+            if ($$("{{ view_prefix }}datatable").save_state_attached) {
+                return;
+            }
+            $$("{{ view_prefix }}datatable").save_state_attached = true;
             {# attach save state #}
             $$("{{ view_prefix }}datatable").attachEvent("onAfterScroll", function(id){
               {{ view_prefix }}save_state(area='scroll');

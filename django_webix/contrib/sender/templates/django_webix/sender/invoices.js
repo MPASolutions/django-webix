@@ -1,4 +1,4 @@
-{% load static i18n verbose_name field_type %}
+{% load static i18n verbose_name field_type django_webix_utils %}
 
 {% block content %}
 webix.ui([], $$('{{ webix_container_id }}'));
@@ -46,7 +46,7 @@ $$("{{ webix_container_id }}").addView({
                         rows: [
                             {
                                 view: "template",
-                                template: "{{ sender.name|safe|escapejs }} - {{ sender.send_method|safe|escapejs }}",
+                                template: "{{ sender.name|escape_webix|escapejs }} - {{ sender.send_method|escape_webix|escapejs }}",
                                 type: "header"
                             },
                             {

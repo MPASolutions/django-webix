@@ -18,7 +18,7 @@
     $$("{{ webix_container_id }}").addView({
         id: "header_failure_related_objects",
         view: "template",
-        template: "{{ info_no_delete_permission|join:", "|escapejs }}",
+        template: "{{ info_no_delete_permission|join:", "|escape_webix|escapejs }}",
         type: "header"
     });
     {% endif %}

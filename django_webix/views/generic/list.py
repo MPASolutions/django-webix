@@ -6,7 +6,13 @@ from copy import deepcopy
 from django.apps import apps
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import EmptyResultSet, FieldDoesNotExist, ImproperlyConfigured, PermissionDenied
+from django.core.exceptions import (
+    EmptyResultSet,
+    FieldDoesNotExist,
+    ImproperlyConfigured,
+    PermissionDenied,
+    ValidationError,
+)
 from django.db.models import BooleanField, Case, F, ForeignKey, ManyToManyField, Model, Value, When
 from django.db.models.functions import Coalesce
 from django.db.models.query import QuerySet
@@ -1137,7 +1143,17 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         Returns:
             HttpResponse: The response from the update view.
         """
-        kwargs.update({"pk": request.GET.get("pk", request.POST.get("pk"))})
+        pk = request.GET.get("pk", request.POST.get("pk"))
+        # without a valid pk the update view has no object to look up and fails with a 500
+        try:
+            self.get_update_model()._meta.pk.to_python(pk)
+        except ValidationError:
+            pk = None
+        if pk in (None, ""):
+            return JsonResponse(
+                {"status": False, "message": _("The row to update is missing or not valid")}, status=400
+            )
+        kwargs.update({"pk": pk})
         _list_view = self
 
         # TODO: is login is required depends if list has login required

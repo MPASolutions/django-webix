@@ -4,6 +4,7 @@ from collections.abc import Generator
 from django.contrib.admin.utils import NestedObjects
 from django.db.models import Model
 from django.utils.text import capfirst
+from django_webix.utils.escape import escape_webix
 
 try:
     from django.utils.encoding import force_text as force_str
@@ -79,7 +80,8 @@ def walk_items(item_list: list) -> Generator[tuple[Model, list | None], None, No
 def tree_formatter(item_list: list) -> list[dict[str, str | list | bool]]:
     output = []
     for item, children in walk_items(item_list):
-        _data = {"value": "{}: {}".format(capfirst(item._meta.verbose_name), force_str(item))}
+        # webix trees write #value# as HTML
+        _data = {"value": escape_webix("{}: {}".format(capfirst(item._meta.verbose_name), force_str(item)))}
         if children:
             _data.update({"data": tree_formatter(children), "open": True})
         output.append(_data)

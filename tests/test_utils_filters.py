@@ -1,15 +1,11 @@
 """Coverage push for django_webix.utils.filters."""
 
 import datetime
+import zoneinfo
 
 import pytest
 from django.db.models import Q
-
-from django_webix.utils.filters import (
-    combo_with_icontains_filter,
-    decode_text_filters,
-    from_dict_to_qset,
-)
+from django_webix.utils.filters import combo_with_icontains_filter, decode_text_filters, from_dict_to_qset
 from tests.app_name.models import Book
 
 
@@ -221,3 +217,47 @@ class TestFromDictToQset:
         }
         q = from_dict_to_qset(data, Book)
         assert q == Q(nope__zzz="x")
+
+
+@pytest.mark.django_db
+class TestRangeEndDay:
+    """The end of a date range includes that whole day and never the following one."""
+
+    @staticmethod
+    def _range(path, start, end):
+        return {"operator": "AND", "qsets": [{"path": path + "__range", "val": {"start": start, "end": end}}]}
+
+    @staticmethod
+    def _create(*istanti):
+        from tests.app_name.models import MyModel
+
+        tz = zoneinfo.ZoneInfo("Europe/Rome")
+        return [
+            MyModel.objects.create(
+                field=str(i),
+                email="a@b.it",
+                floatfield=0,
+                decimalfield=0,
+                integerfield=0,
+                datetimefield=datetime.datetime(*i, tzinfo=tz),
+            )
+            for i in istanti
+        ]
+
+    def test_date_annotation_excludes_following_day(self):
+        from django.db.models.functions import TruncDate
+        from tests.app_name.models import MyModel
+
+        primo, _ = self._create((2018, 1, 2, 10, 0), (2018, 1, 3, 10, 0))
+        q = from_dict_to_qset(self._range("as_date", "2018-01-01", "2018-01-02"), MyModel)
+        trovati = MyModel.objects.annotate(as_date=TruncDate("datetimefield")).filter(q)
+        assert list(trovati) == [primo]
+
+    def test_datetime_end_at_midnight_includes_whole_day_only(self):
+        from tests.app_name.models import MyModel
+
+        sera, _ = self._create((2018, 1, 2, 23, 59), (2018, 1, 3, 0, 0))
+        q = from_dict_to_qset(
+            self._range("datetimefield", "2018-01-01T00:00:00+01:00", "2018-01-02T00:00:00+01:00"), MyModel
+        )
+        assert list(MyModel.objects.filter(q)) == [sera]

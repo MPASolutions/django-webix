@@ -1,4 +1,4 @@
-{% load i18n humanize send_methods_utils %}
+{% load i18n humanize send_methods_utils django_webix_utils %}
 {% if message_unread %}
 var message_attachments = [
     {% for a in message_unread.message_sent.attachments.all %}
@@ -40,7 +40,7 @@ webix.ui({
                     autoheight:true,
                     template: '<p style="padding:10px;font-size:20px;color:#000 !important;">' +
                     "<span style='font-size: x-small; float: right'>{{ message_unread.creation_date|naturaltime }}</span>" +
-                    '{{ message_unread.message_sent.body|linebreaksbr }}</p>'
+                    '{{ message_unread.message_sent.body|linebreaksbr|escape_webix|escapejs }}</p>'
                     }]
                 },
             },

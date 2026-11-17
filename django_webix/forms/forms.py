@@ -25,6 +25,7 @@ from django.utils.http import urlencode
 from django.utils.text import capfirst
 from django.utils.timezone import is_naive, make_naive
 from django.utils.translation import gettext_lazy as _
+from django_webix.utils.escape import escape_webix
 from django_webix.utils.layers import get_layers
 
 try:
@@ -566,6 +567,10 @@ class BaseWebixMixin:
                     initial = self.data.get(self.add_prefix(name), field.initial)
             else:
                 initial = self.initial.get(name, field.initial)
+            # Resolve a callable initial (e.g. a model field default) as BoundField.initial does:
+            # the branches below expect a value and would otherwise render the function itself.
+            if callable(initial):
+                initial = initial()
 
             # if Field is pk into inline form
             model = self.get_model()
@@ -845,7 +850,7 @@ class BaseWebixMixin:
                                                     "view": "button",
                                                     "type": "icon",
                                                     "icon": "fas fa-download",
-                                                    "tooltip": "{}".format(
+                                                    "tooltip": escape_webix(
                                                         os.path.basename(
                                                             initial if isinstance(initial, str) else initial.name
                                                         )
@@ -880,7 +885,7 @@ class BaseWebixMixin:
                                                     "onIcon": "fas fa-trash-alt",
                                                     "offLabel": "",
                                                     "onLabel": _("Deleted"),
-                                                    "tooltip": "{}".format(
+                                                    "tooltip": escape_webix(
                                                         os.path.basename(
                                                             initial if isinstance(initial, str) else initial.name
                                                         )
@@ -924,7 +929,12 @@ class BaseWebixMixin:
                                 """
                             (function(data) {{
                                 var id = "{0}";
-                                $$(id + "_download").define("tooltip", data.file.name);
+                                // the file name is text: webix compiles the tooltip and writes the block as HTML.
+                                // One pass, so the "#" of an entity is not replaced again
+                                var file_name = String(data.file.name).replace(/[&<>"'`#{{]/g, function (c) {{
+                                    return "&#" + c.charCodeAt(0) + ";";
+                                }});
+                                $$(id + "_download").define("tooltip", file_name);
                                 $$(id + "_download").refresh();
                                 $$(id + "_download").detachEvent("onItemClick");
                                 if (!$$(id + "_download").isVisible()) {{
@@ -932,7 +942,7 @@ class BaseWebixMixin:
                                     $$(id + "_clean").show();
                                 }}
                                 if ($$("block_name_" + id) != undefined) {{
-                                    $$("block_name_" + id).setHTML(data.file.name);
+                                    $$("block_name_" + id).setHTML(file_name);
                                 }}
                             }});
                             """.format(
@@ -992,7 +1002,7 @@ class BaseWebixMixin:
                                     "view": "template",
                                     # initial may be a FieldFile (has .name) or a str (model
                                     # field with default="some/path"). Handle both.
-                                    "template": "{}".format(
+                                    "template": escape_webix(
                                         os.path.basename(initial if isinstance(initial, str) else initial.name)
                                         if initial
                                         else ""
@@ -1022,7 +1032,7 @@ class BaseWebixMixin:
                                             "view": "button",
                                             "type": "icon",
                                             "icon": "fas fa-download",
-                                            "tooltip": "{}".format(
+                                            "tooltip": escape_webix(
                                                 os.path.basename(initial if isinstance(initial, str) else initial.name)
                                                 if initial
                                                 else ""
@@ -1052,7 +1062,7 @@ class BaseWebixMixin:
                                             "onIcon": "fas fa-trash-alt",
                                             "offLabel": "",
                                             "onLabel": _("Deleted"),
-                                            "tooltip": "{}".format(
+                                            "tooltip": escape_webix(
                                                 os.path.basename(initial if isinstance(initial, str) else initial.name)
                                                 if initial
                                                 else ""

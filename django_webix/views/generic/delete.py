@@ -138,11 +138,11 @@ class WebixDeleteView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, Dele
             from django.contrib.admin.models import DELETION, LogEntry
             from django.contrib.contenttypes.models import ContentType
 
-            LogEntry.objects.log_action(
+            LogEntry.objects.create(
                 user_id=request.user.id,
                 content_type_id=ContentType.objects.get_for_model(self.object).pk,
                 object_id=self.object.pk,
-                object_repr=force_str(self.object),
+                object_repr=force_str(self.object)[:200],
                 action_flag=DELETION,
             )
 

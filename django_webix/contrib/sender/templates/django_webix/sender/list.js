@@ -128,7 +128,7 @@ $$("{{webix_container_id}}").addView({
                                         obj.index = this.count();
                                     }
                                 },
-                                columns: [
+                                columns: escape_datatable_columns([
                                     {
                                         id: "index",
                                         header: "",
@@ -169,7 +169,7 @@ $$("{{webix_container_id}}").addView({
                                         sort: "string",
                                     },
                                     {% endfor %}
-                                ],
+                                ]),
                                 data: [],
                                 on: {
                                     onBeforeLoad: function () {

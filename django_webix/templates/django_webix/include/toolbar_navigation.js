@@ -34,7 +34,7 @@ $$("{{ webix_container_id }}").addView({
             type: "header",
             borderless: true,
             id: 'toolbar_title',
-            template: '<div style="width:100%; text-align:center;"><strong>{% if object %}{{ object_name|default:object|escapejs }}{% else %}{{_("Add")|escapejs}} {{ model|getattr:"_meta"|getattr:"verbose_name" }}{% endif %}</strong></div>'
+            template: '<div style="width:100%; text-align:center;"><strong>{% if object %}{{ object_name|default:object|escape_webix|escapejs }}{% else %}{{_("Add")|escapejs}} {{ model|getattr:"_meta"|getattr:"verbose_name" }}{% endif %}</strong></div>'
         },
         {% if object.pk %}
             {% for layer in layers %}
@@ -93,7 +93,7 @@ $$("{{ webix_container_id }}").addView({
             type: "header",
             id: 'toolbar_title',
             borderless: true,
-            template: '<div style="width:100%; text-align:center;"><strong>{% if object %}{{ model|getattr:"_meta"|getattr:"verbose_name" }}: {{ object_name|default:object|escapejs }}{% else %}{{_("Add")|escapejs}} {{ model|getattr:"_meta"|getattr:"verbose_name" }}{% endif %}</strong></div>'
+            template: '<div style="width:100%; text-align:center;"><strong>{% if object %}{{ model|getattr:"_meta"|getattr:"verbose_name" }}: {{ object_name|default:object|escape_webix|escapejs }}{% else %}{{_("Add")|escapejs}} {{ model|getattr:"_meta"|getattr:"verbose_name" }}{% endif %}</strong></div>'
         },
         {% if object.pk %}
             {% for layer in layers %}

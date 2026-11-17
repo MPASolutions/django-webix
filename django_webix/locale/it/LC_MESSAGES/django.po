@@ -273,6 +273,22 @@ msgstr "Non hai i permessi per modificare questo elemento"
 msgid "Server error"
 msgstr "Errore sul server"
 
+#: templates/django_webix/include/utils/ajax.js
+msgid "The server cannot be reached, check the connection"
+msgstr "Il server non è raggiungibile: controlla la connessione"
+
+#: templates/django_webix/include/utils/ajax.js
+msgid "Invalid request"
+msgstr "Richiesta non valida"
+
+#: templates/django_webix/include/utils/ajax.js
+msgid "Page or object not found"
+msgstr "Pagina o oggetto non trovato"
+
+#: views/generic/list.py
+msgid "The row to update is missing or not valid"
+msgstr "La riga da aggiornare manca o non è valida"
+
 #: templates/django_webix/generic/list.js:692
 msgid "Continue"
 msgstr "Continua comunque"

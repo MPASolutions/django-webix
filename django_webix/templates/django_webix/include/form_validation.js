@@ -36,6 +36,17 @@ function isEmail(field_name, value) {
 }
 
 /**
+ * Returns if a value is a number or a numeric string (same rule as $.isNumeric, removed in jQuery 4)
+ *
+ * @param value
+ * @returns {boolean}
+ */
+function isNumeric(value) {
+    var type = typeof value;
+    return (type === "number" || type === "string") && !isNaN(value - parseFloat(value));
+}
+
+/**
  * Returns if a field contains an integer
  *
  * @param value
@@ -51,7 +62,7 @@ function isInt(value) {
     else if (String(value).indexOf('.') >= 0 || String(value).indexOf(',') >= 0) {
         return false;
     }
-    return ($.isNumeric(value) && Math.floor(value) === Number(value));
+    return (isNumeric(value) && Math.floor(value) === Number(value));
 }
 
 /**
@@ -98,7 +109,7 @@ function isNumber(field_name, value, max, min) {
         throw new Error('ERROR: {field name:'+field_name+' value:'+value+'}');
     }
 
-    if (!$.isNumeric(value)) {
+    if (!isNumeric(value)) {
         value = value.replace(',', '.');
     }
     value = Number(value);

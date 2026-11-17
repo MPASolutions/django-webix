@@ -289,6 +289,22 @@ msgstr ""
 msgid "Server error"
 msgstr "Erreur du serveur"
 
+#: templates/django_webix/include/utils/ajax.js
+msgid "The server cannot be reached, check the connection"
+msgstr "Le serveur est injoignable : vérifiez la connexion"
+
+#: templates/django_webix/include/utils/ajax.js
+msgid "Invalid request"
+msgstr "Requête non valide"
+
+#: templates/django_webix/include/utils/ajax.js
+msgid "Page or object not found"
+msgstr "Page ou objet introuvable"
+
+#: views/generic/list.py
+msgid "The row to update is missing or not valid"
+msgstr "La ligne à mettre à jour est absente ou non valide"
+
 #: templates/django_webix/generic/list.js:692
 msgid "Continue"
 msgstr ""

@@ -15,7 +15,7 @@ $$("{{ webix_container_id }}").addView({
     $$("{{ webix_container_id }}").addView({
         id: "button_{{ forloop.counter }}",
         view: "button",
-        value: "{{ el.text }}",
+        value: "{{ el.text|escape_webix|escapejs }}",
         css: 'failure_blocking_objects',
         height: 50,
         padding: 10,

@@ -46,19 +46,20 @@ function custom_checkbox_yesnonone(obj, common, value) {
 }
 
 function template_carriagereturn(obj, common, value) {
-    return '<div style="border:1px solid #000;height:15px;background-color: '+value+'"></div>';
+    return '<div style="border:1px solid #000;height:15px;background-color: '+webix.template.escape(value)+'"></div>';
 }
 
-// Handles Windows (\r\n), old MAC (\r) and Linux/UNIX (\n) line endings.
-// String.prototype.replaceAll is ES2021 and missing on Safari < 13.1 (iOS 12):
-// a global regex keeps old iPads working. Empty cells are a legit value.
+{# The text is escaped (webix_escape_text), then its line breaks become <br/>. #}
+{# Handles Windows (\r\n), old MAC (\r) and Linux/UNIX (\n) line endings. #}
+{# String.prototype.replaceAll is ES2021 and missing on Safari < 13.1 (iOS 12): #}
+{# a global regex keeps old iPads working. Empty cells are a legit value. #}
 function template_replace_newline(obj, common, value) {
     if (value === null || value === undefined) return "";
-    return String(value).replace(/\r\n|\r|\n/g, "<br/>");
+    return webix_escape_text(value).replace(/\r\n|\r|\n/g, "<br/>");
 }
 
 function template_colour_rgb(obj, common, value) {
-    return '<div style="border:1px solid #000;height:15px;background-color: '+value+'"></div>';
+    return '<div style="border:1px solid #000;height:15px;background-color: '+webix.template.escape(value)+'"></div>';
 }
 
 function custom_checkbox_default(obj, common, value) {

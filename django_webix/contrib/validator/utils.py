@@ -245,7 +245,7 @@ class ImportValidator:
             # norm_header = map(lambda x: str(x).lower().strip(), self.df_rows.columns)
             # norm_header = OrderedDict([(h, h.lower().strip()) for h in self.df_rows.columns])
             norm_header = OrderedDict([(h, slugify(h)) for h in self.df_rows.columns])
-            self.df_rows.rename(columns=norm_header, inplace=True)
+            self.df_rows = self.df_rows.rename(columns=norm_header)
 
             # TODO check for unamed columns, forse non è necessario
             # unamed_cols = self.df_rows.columns.str.startswith('unnamed')
@@ -319,7 +319,7 @@ class ImportValidator:
                 self.df_rows = self.df_rows.iloc[:, :nfields]
             else:
                 self.df_rows = self.df_rows[field_label]
-            self.df_rows.rename(columns=header_encode, inplace=True)
+            self.df_rows = self.df_rows.rename(columns=header_encode)
         else:  # no header: positional mode
             self.df_rows = self.df_rows.iloc[:, :nfields]
             self.df_rows.columns = list(header_encode.values())

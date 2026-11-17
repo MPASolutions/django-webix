@@ -13,6 +13,54 @@ The format is based on KeepAChangelog_ and this project adheres to SemanticVersi
 [Unreleased]
 ++++++++++++
 
+Fixed
+~~~~~
+* jQuery 4: same origin ``$.ajax`` requests with ``dataType: "script"`` go through XHR again, as in jQuery 3.
+  jQuery 4 sent them through a ``<script>`` tag, so the POST of forms, actions and ``load_js`` became a GET
+* Date range filters no longer include the day after the end: when the end is moved to the next midnight the
+  lookup is ``__lt``, not ``__lte``
+* The state of a list is saved once per scroll, sort or resize: every page of data attached its handlers again,
+  so after N pages each scroll saved the state N times
+* The filter of the objects that block an operation finds ``#`` and ``{`` again: the description is the real
+  text and the column escapes it
+* ``load_js`` and the cell edit of the lists tell what went wrong instead of "Server error" for every failure:
+  page or object not found (404), invalid request (400, with the ``message`` of a JSON answer or a plain text
+  answer, escaped), permission denied (403, now also on json requests), server error (500) and server not
+  reachable (no connection, shown after a moment and never on a page that is leaving: Firefox cuts the requests in
+  progress as soon as the navigation starts, while the old page is still shown). New
+  functions ``webix_ajax_error_message`` and ``webix_ajax_error_alert`` in ``ajax.js``
+* A cell edit (``?update``) without a pk, or with one that is not valid for the model, answers 400 with
+  ``{"status": false, "message": ...}`` instead of failing with a 500
+* jQuery 4: ``query-builder.standalone.min.js`` and ``jquery.qtip.min.js`` no longer call ``$.isArray``,
+  ``$.isFunction``, ``$.parseJSON``, ``$.trim`` and ``$.type``, removed from jQuery 4. The ``.min`` of QueryBuilder
+  gets the same changes as its ``.js``; qTip gets local helpers and keeps working with jQuery 3
+
+Security
+~~~~~~~~
+* Text written by users no longer runs as code or HTML in the browser. Webix compiles string ``template``,
+  ``tooltip`` and accordion ``header`` with ``Function()``, so a name like ``#constructor.constructor(...)()#``
+  ran in the session of whoever opened the page. New filter ``escape_webix`` (``django_webix_utils``, function
+  ``django_webix.utils.escape.escape_webix``): HTML escape (safe strings kept) plus ``#`` and ``{`` as entities.
+  Used for: the title of every form and delete confirmation (``object_name`` or ``str(object)``), the reason of a
+  refused delete and the tooltips of the disabled buttons (``info_no_*_permission``), the tree of the objects that
+  a delete removes (``tree_formatter``), the header of stacked inlines, the objects that block an operation, the
+  list title, the name of an uploaded file in forms, the user name in ``contrib.admin``, the message to read and
+  the sender name in ``contrib.sender``, the cells of an import in ``contrib.validator``.
+  ``tootipButton`` shows its title decoded. Text that a project passes as HTML on purpose (form errors and
+  warnings, menu labels, ``help_text``, column templates) is unchanged
+* Values of the database no longer run as HTML in the cells of the lists and in the options of the dropdowns.
+  Webix writes them with ``innerHTML``, so a value like ``<img src=x onerror=...>`` ran in the session of whoever
+  opened the list, a filter or a dropdown. The columns without ``template`` of the package lists (``generic/list.js``,
+  ``contrib.sender``, objects that block an operation) escape the value or the text of its option
+  (``escape_datatable_columns``); the data stay the real values for filters, sort, list editing and export. A column
+  with its own ``template`` or with ``html: true`` keeps its HTML. A suggest with a list body shows its options as
+  text, so richselect, combo, multicombo, multiselect, list filters with options and autocomplete show text;
+  ``select`` and the ``select`` list editor build escaped options. A suggest with its own body template, or with
+  another body (tree, colorboard, dataview, datatable), keeps the template of that view. Texts already escaped by a
+  Django template (``{{ x }}``) have their entities decoded before the escape (``webix_escape_text``), so they read
+  as before. The templates ``template_replace_newline``, ``template_carriagereturn``, ``template_colour_rgb`` and
+  ``floateditor`` escape the value
+
 [2.0.0] 2022-11-11
 ++++++++++++++++++
 
