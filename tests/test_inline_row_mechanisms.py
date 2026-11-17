@@ -480,10 +480,8 @@ function $$(id) { return dw_test_views[id]; }
 var webix = {
     html: {addCss: function () {}, removeCss: function () {}, remove: function () {}},
     DragControl: {
-        context: undefined,
         addDrag: function (node, ctrl) { node.webix_drag = ctrl; },
-        addDrop: function (node, ctrl) { node.webix_drop = ctrl; },
-        getContext: function () { return this.context; }
+        addDrop: function (node, ctrl) { node.webix_drop = ctrl; }
     }
 };
 
@@ -517,9 +515,13 @@ function dw_test_child_ids(layout) {
     return ids;
 }
 
-/** Drop the row of one prefix onto the row of another, as DragControl would. */
+/**
+ * Drop the row of one prefix onto the row of another, as DragControl would: the drag
+ * starts from the handle, through its $drag, and only then the target gets the $drop.
+ */
 function dw_test_drop(moving_base, target_base) {
-    webix.DragControl.context = {dw_row: moving_base + "-inline"};
+    var handle = $$(moving_base + "-row-handle");
+    handle.$view.webix_drag.$drag(handle.$view);
     var target = $$(target_base + "-inline");
     target.$view.webix_drop.$drop(null, target.$view);
 }

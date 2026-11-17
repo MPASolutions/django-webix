@@ -9,7 +9,9 @@ from django.template import TemplateSyntaxError
 from django.template.base import TokenType
 from django.template.defaulttags import CommentNode, IfNode, LoadNode, find_library, load_from_library
 from django.template.smartif import Literal
+from django.utils.safestring import SafeString
 from django.utils.timezone import is_naive, make_naive
+from django_webix.utils.escape import escape_webix as _escape_webix
 
 TOKEN_BLOCK = TokenType.BLOCK
 
@@ -90,6 +92,13 @@ def format_list_value(value: datetime.date | datetime.datetime | str | None) -> 
     elif value is None:
         return ""
     return str(value)
+
+
+@register.filter(is_safe=True)
+def escape_webix(value: object) -> SafeString:
+    """Text from the database or the user inside a Webix string template, tooltip, header or HTML: see
+    ``django_webix.utils.escape.escape_webix``. Usage in a JS string: ``{{ object|escape_webix|escapejs }}``"""
+    return _escape_webix(value)
 
 
 @register.filter

@@ -270,6 +270,22 @@ msgstr ""
 msgid "Server error"
 msgstr ""
 
+#: templates/django_webix/include/utils/ajax.js
+msgid "The server cannot be reached, check the connection"
+msgstr "No es pot contactar amb el servidor: comproveu la connexió"
+
+#: templates/django_webix/include/utils/ajax.js
+msgid "Invalid request"
+msgstr "Sol·licitud no vàlida"
+
+#: templates/django_webix/include/utils/ajax.js
+msgid "Page or object not found"
+msgstr "Pàgina o objecte no trobat"
+
+#: views/generic/list.py
+msgid "The row to update is missing or not valid"
+msgstr "La fila a actualitzar falta o no és vàlida"
+
 #: templates/django_webix/generic/list.js:692
 msgid "Continue"
 msgstr ""

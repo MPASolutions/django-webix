@@ -270,6 +270,22 @@ msgstr ""
 msgid "Server error"
 msgstr ""
 
+#: templates/django_webix/include/utils/ajax.js
+msgid "The server cannot be reached, check the connection"
+msgstr "Δεν είναι δυνατή η σύνδεση με τον διακομιστή: ελέγξτε τη σύνδεση"
+
+#: templates/django_webix/include/utils/ajax.js
+msgid "Invalid request"
+msgstr "Μη έγκυρο αίτημα"
+
+#: templates/django_webix/include/utils/ajax.js
+msgid "Page or object not found"
+msgstr "Η σελίδα ή το αντικείμενο δεν βρέθηκε"
+
+#: views/generic/list.py
+msgid "The row to update is missing or not valid"
+msgstr "Η γραμμή προς ενημέρωση λείπει ή δεν είναι έγκυρη"
+
 #: templates/django_webix/generic/list.js:692
 msgid "Continue"
 msgstr ""

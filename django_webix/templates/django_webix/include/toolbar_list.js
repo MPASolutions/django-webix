@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load django_webix_utils i18n %}
 
 {# counter #}
 function {{ view_prefix }}update_counter() {
@@ -133,7 +133,7 @@ $$("{{ webix_container_id }}").addView({
             label: '{% if request.user_agent.is_mobile %}<div title="{{_("Add new")|escapejs}}"><i style="cursor:pointer" class="webix_icon far fa-plus"></i></div>{% else %}{{_("Add new")|escapejs}}{% endif %}',
             {% if not has_add_permission %}
             disabled: true,
-            tooltip: "{% for i in info_no_add_permission %}{{ i|escapejs }}{% if not forloop.last %}, {% endif %}{% endfor %}",
+            tooltip: "{% for i in info_no_add_permission %}{{ i|escape_webix|escapejs }}{% if not forloop.last %}, {% endif %}{% endfor %}",
             {% endif %}
             width: {% if request.user_agent.is_mobile %}40{% else %}150{% endif %},
             click: function () {

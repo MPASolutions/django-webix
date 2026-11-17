@@ -5,13 +5,22 @@ webix.protoUI({
     name: "tootipButton",
     $cssName: "button",
     $init: function (obj) {
-        if (obj.tooltip)
-            this.$view.title = obj.tooltip;
+        if (obj.tooltip) {
+            var tooltip = obj.tooltip;
+            {# the tooltip is a webix template, so its text comes with HTML entities: the title shows it decoded #}
+            if (typeof tooltip === "string") {
+                var decoder = document.createElement("textarea");
+                decoder.innerHTML = tooltip;
+                tooltip = decoder.value;
+            }
+            this.$view.title = tooltip;
+        }
     }
 }, webix.ui.button)
 
 {% include "django_webix/include/utils/_page_master_checkbox.js" %}
 {% include "django_webix/include/utils/_fix_checksuggest_select_all.js" %}
+{% include "django_webix/include/utils/_escape_values.js" %}
 
 webix.ui.datafilter.rowsCount = webix.extend({
     refresh: function (master, node, value) {
@@ -42,6 +51,7 @@ function sortFloat(a, b) {
 function floateditor(obj, common, value, config) {
     var anno = config.id.replace('menu_','');
     var lock = obj[config.id+'_lock'];
+    value = webix.template.escape(value);
     if (lock!=true) {
         var floaticon = "<div title='{{_("Click and change")|escapejs}}'> " + value + "&nbsp;&nbsp;&nbsp;<span style='float:right;margin-top:3px;text-align:right;' class='webix_icon far fa-edit'></span></div>";
     } else {

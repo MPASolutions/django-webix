@@ -524,11 +524,11 @@ class WebixCreateView(
             from django.contrib.admin.models import ADDITION, LogEntry
             from django.contrib.contenttypes.models import ContentType
 
-            LogEntry.objects.log_action(
+            LogEntry.objects.create(
                 user_id=self.request.user.pk,
                 content_type_id=ContentType.objects.get_for_model(self.object).pk,
                 object_id=self.object.pk,
-                object_repr=force_str(self.object),
+                object_repr=force_str(self.object)[:200],
                 action_flag=ADDITION,
             )
 
@@ -638,11 +638,11 @@ class WebixUpdateView(
             from django.contrib.admin.models import CHANGE, LogEntry
             from django.contrib.contenttypes.models import ContentType
 
-            LogEntry.objects.log_action(
+            LogEntry.objects.create(
                 user_id=self.request.user.pk,
                 content_type_id=ContentType.objects.get_for_model(self.object).pk,
                 object_id=self.object.pk,
-                object_repr=force_str(self.object),
+                object_repr=force_str(self.object)[:200],
                 action_flag=CHANGE,
                 change_message=_("Changed %s.") % get_text_list(form.changed_data, _("and")),
             )

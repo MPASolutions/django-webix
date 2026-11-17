@@ -20,7 +20,19 @@
 <script type="text/javascript" src="{% static 'webix/webix.min.js' %}?ver={{ webix_ver }}"></script>
 {% endif %}
 
-<script type="text/javascript" src="{% static 'django_webix/jquery-3.7.1.min.js' %}"></script>
+<script type="text/javascript" src="{% static 'django_webix/jquery-4.0.0.min.js' %}"></script>
+<script type="text/javascript">
+    {# jQuery 4 sends every async dataType "script" request without headers through a <script> tag, forcing GET: #}
+    {# POST forms and actions would silently become GETs. Same origin requests go back to XHR, as in jQuery 3. #}
+    {# "+script" puts this prefilter before the jQuery one, which reads s.headers to choose the script tag. #}
+    if (typeof jQuery !== 'undefined') {
+        jQuery.ajaxPrefilter('+script', function (s) {
+            if (!s.crossDomain && !s.scriptAttrs && !s.headers) {
+                s.headers = {};
+            }
+        });
+    }
+</script>
 <script type="text/javascript">
     // A dropped connection, or a proxy answering with its own page, leaves webix or jQuery undefined:
     // every script after this point would fail, so stop the page here and tell the user.

@@ -193,6 +193,35 @@ For full control over list columns, use dictionaries with ``datalist_column``:
             },
         ]
 
+Values as text, HTML on purpose
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The lists of the package show every value as text: a column without ``template`` gets a template that escapes the
+value, or the text of its option when the column has ``options`` or ``collection``. The data stay the real values,
+so filters, sort, list editing and export work on them. A value like ``<img src=x onerror=...>`` is shown as typed
+and runs nothing.
+
+A column keeps its HTML in two ways:
+
+* its own ``template``: the column is under the control of the project, which escapes the values it writes
+  (``webix.template.escape(obj.name)``);
+* ``html: true``, when the values are HTML built on purpose (for example by the queryset):
+
+.. code-block:: python
+
+    {
+        'field_name': 'badge',
+        'datalist_column': '{id: "badge", header: ["Badge"], html: true, adjust: "all"}',
+    }
+
+A datatable that a project writes on its own gets the same default with
+``columns: escape_datatable_columns([...])``.
+
+The options of the dropdowns (``richselect``, ``combo``, ``multicombo``, ``multiselect``, ``select``, the list
+filters with options, the ``select`` list editor and the autocomplete) are text in the same way: the option list of
+every suggest uses ``#!value#``. A suggest with its own ``body: {template: ...}`` keeps its HTML. A combo writes the
+text of the chosen option in its input without tags, as Webix does.
+
 The ``extra_header`` attribute provides a simpler alternative for customizing column headers:
 
 .. code-block:: python

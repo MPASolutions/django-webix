@@ -10,14 +10,8 @@ import pytest
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth.models import User
 from django.contrib.contenttypes.models import ContentType
-from django.test import RequestFactory
-
 from django_webix.contrib.admin import site as webix_site
-from django_webix.contrib.admin.dwadmin import (
-    GroupAdmin,
-    LogEntryAdmin,
-    UserAdmin,
-)
+from django_webix.contrib.admin.dwadmin import GroupAdmin, LogEntryAdmin, UserAdmin
 from django_webix.views import WebixUpdateView
 
 
@@ -133,9 +127,7 @@ class TestUserAdminListDisplay:
         # hijack not installed in testproject → no extra column
         result = admin_obj.get_list_display(view=view, request=request)
         # should equal base list_display
-        assert "userid" not in [
-            (f.get("field_name") if isinstance(f, dict) else f) for f in result
-        ]
+        assert "userid" not in [(f.get("field_name") if isinstance(f, dict) else f) for f in result]
 
 
 @pytest.mark.django_db
@@ -178,7 +170,7 @@ class TestLogEntryAdmin:
     def test_get_objects_datatable_values_adds_url(self, rf, superuser):
         # Create a LogEntry to drive the path
         ct = ContentType.objects.get_for_model(User)
-        LogEntry.objects.log_action(
+        LogEntry.objects.create(
             user_id=superuser.pk,
             content_type_id=ct.pk,
             object_id=superuser.pk,

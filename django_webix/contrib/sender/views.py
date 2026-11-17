@@ -6,7 +6,6 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.contenttypes.models import ContentType
-from django.contrib.postgres.aggregates import StringAgg
 from django.db.models import (
     Case,
     CharField,
@@ -17,6 +16,7 @@ from django.db.models import (
     OuterRef,
     Q,
     QuerySet,
+    StringAgg,
     Subquery,
     Sum,
     Value,
@@ -261,7 +261,12 @@ class SenderSendView(SenderPermissionMixin, View):
 
             if not beat_available():
                 return JsonResponse(
-                    [{"result": {"status": str(_("Scheduling not available: django_celery_beat is required"))}, "status": 501}],
+                    [
+                        {
+                            "result": {"status": str(_("Scheduling not available: django_celery_beat is required"))},
+                            "status": 501,
+                        }
+                    ],
                     safe=False,
                     status=501,
                 )
@@ -345,7 +350,7 @@ class GroupedMessagesListView(WebixListView):
             recipients_count=Count("messagerecipient__id", distinct=True, output_field=IntegerField()),
             attachments_txt=StringAgg(
                 Cast("attachments__pk", CharField()),
-                delimiter="|",
+                delimiter=Value("|"),
                 distinct=True,
                 output_field=CharField(),
             ),
@@ -684,7 +689,7 @@ class SenderMessagesListView(WebixListView):
                 # 'message_sent__attachments__{}'.format(model_class.get_file_fieldpath()),
                 Cast("message_sent__attachments__pk", CharField()),
                 # provo a passare solo la PK che il resto lo fa la prossima view
-                delimiter="|",
+                delimiter=Value("|"),
                 distinct=True,
                 output_field=CharField(),
             ),

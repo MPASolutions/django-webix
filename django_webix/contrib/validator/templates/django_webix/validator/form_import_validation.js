@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n django_webix_utils %}
 
 {% if importer and not importer.valid %}
 webix.ui({
@@ -34,7 +34,7 @@ webix.ui({
       {
         view: "label",
         css: {"background": "#8B0000 !important", 'color': '#ccc !important', 'font-weight': 'bold'},
-        label: "&nbsp;&nbsp;{{ importer.meta.filename }} ({{_("sheet")|escapejs}} {{ importer.meta.sheet }})"
+        label: "&nbsp;&nbsp;{{ importer.meta.filename|escape_webix|escapejs }} ({{_("sheet")|escapejs}} {{ importer.meta.sheet|escape_webix|escapejs }})"
       },
     ],
   },
@@ -93,10 +93,10 @@ webix.ui({
         data: [
           {% for el in importer.errors %}
           {
-            pos: '{{ el.pos|escapejs }}',
-            field: '{{ el.field|escapejs }}',
-            value: '{{ el.value|escapejs }}',
-            mess: '{{ el.mess|escapejs }}'
+            pos: '{{ el.pos|escape_webix|escapejs }}',
+            field: '{{ el.field|escape_webix|escapejs }}',
+            value: '{{ el.value|escape_webix|escapejs }}',
+            mess: '{{ el.mess|escape_webix|escapejs }}'
           },
           {% endfor %}
         ]
@@ -156,10 +156,10 @@ webix.ui({
         data: [
           {% for el in importer.warnings %}
           {
-            pos: '{{ el.pos|escapejs }}',
-            field: '{{ el.field|escapejs }}',
-            value: '{{ el.value|escapejs }}',
-            mess: '{{ el.mess|escapejs }}'
+            pos: '{{ el.pos|escape_webix|escapejs }}',
+            field: '{{ el.field|escape_webix|escapejs }}',
+            value: '{{ el.value|escape_webix|escapejs }}',
+            mess: '{{ el.mess|escape_webix|escapejs }}'
           },
           {% endfor %}
         ]

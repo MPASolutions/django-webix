@@ -70,10 +70,7 @@ function load_js(lnk, hide, area, method, data, headers, dataType, abortAllPendi
             if (typeof fail === 'function') {
                 return fail(xhr, textStatus);
             } else {
-                    {# status 0: request cancelled (navigating away or network dropped); 401: expired session, see ajaxError #}
-                    if (textStatus!='abort' && xhr.status!==0 && xhr.status!==401) {
-                        webix.alert('{{_("Server error")|escapejs}}')
-                    }
+                webix_ajax_error_alert(xhr, textStatus);
             }
         }).always(function (data, textStatus, errorThrown) {
             if (typeof always === 'function') {
@@ -154,12 +151,7 @@ function load_js(lnk, hide, area, method, data, headers, dataType, abortAllPendi
                         $$('{{ webix_overlay_container_id }}').hideOverlay();
                     else if ($$(area) !== undefined && $$(area) !== null && $$(area).hideOverlay !== undefined)
                         $$(area).hideOverlay();
-                    if (xhr.status==403){
-                        webix.alert('{{_("Permission denied")|escapejs}}')
-                    {# status 0: request cancelled (navigating away or network dropped); 401: expired session, see ajaxError #}
-                    } else if (textStatus!='abort' && xhr.status!==0 && xhr.status!==401) {
-                        webix.alert('{{_("Server error")|escapejs}}')
-                    }
+                    webix_ajax_error_alert(xhr, textStatus);
                 }
             }).always(function (data, textStatus, errorThrown) {
                 if (typeof always === 'function') {
@@ -170,6 +162,95 @@ function load_js(lnk, hide, area, method, data, headers, dataType, abortAllPendi
     }
 }
 
+
+/**
+ * Message sent by the server with an error: "message" of a JSON body, or a plain text body. Null otherwise
+ * (an HTML error page is not shown). It is text: the caller escapes it.
+ *
+ * @param xhr failed request (jQuery)
+ */
+function webix_ajax_error_text(xhr) {
+    var contentType = (xhr.getResponseHeader && xhr.getResponseHeader('Content-Type')) || '';
+    var text = null;
+    if (contentType.indexOf('json') !== -1) {
+        try {
+            var body = JSON.parse(xhr.responseText);
+            text = (body !== null && typeof body === 'object') ? body.message : null;
+        } catch (e) {
+            text = null;
+        }
+    } else if (contentType.indexOf('text/plain') !== -1) {
+        text = xhr.responseText;
+    }
+    if (typeof text !== 'string' || text.trim() === '') {
+        return null;
+    }
+    return text.trim();
+}
+
+/**
+ * Message of a failed request, by status: null when nothing is to be shown.
+ * abort: cancelled on purpose; 401: expired session, shown once by ajaxError.
+ *
+ * @param xhr failed request (jQuery)
+ * @param textStatus jQuery status of the failure
+ */
+function webix_ajax_error_message(xhr, textStatus) {
+    if (textStatus === 'abort' || xhr.status === 401) {
+        return null;
+    }
+    if (xhr.status === 0) {
+        return '{{_("The server cannot be reached, check the connection")|escapejs}}';
+    }
+    if (xhr.status === 400) {
+        var text = webix_ajax_error_text(xhr);
+        var message = '{{_("Invalid request")|escapejs}}';
+        return text === null ? message : message + '<br>' + webix.template.escape(text);
+    }
+    if (xhr.status === 403) {
+        return '{{_("Permission denied")|escapejs}}';
+    }
+    if (xhr.status === 404) {
+        return '{{_("Page or object not found")|escapejs}}';
+    }
+    return '{{_("Server error")|escapejs}}';
+}
+
+{# Firefox cuts the requests in progress as soon as the page starts to leave, while it is still shown #}
+var webix_ajax_leaving_page = false;
+window.addEventListener("beforeunload", function () {
+    webix_ajax_leaving_page = true;
+    {# a download or a cancelled navigation leaves the page where it is #}
+    setTimeout(function () {
+        webix_ajax_leaving_page = false;
+    }, 2000);
+});
+
+/**
+ * Alert of a failed request. Status 0 is also a request cut by leaving the page: the alert waits a moment,
+ * and is not shown when the page is leaving (Firefox) or already left (the timer does not run).
+ *
+ * @param xhr failed request (jQuery)
+ * @param textStatus jQuery status of the failure
+ */
+function webix_ajax_error_alert(xhr, textStatus) {
+    var message = webix_ajax_error_message(xhr, textStatus);
+    if (message === null) {
+        return;
+    }
+    if (xhr.status === 0) {
+        if (webix_ajax_leaving_page) {
+            return;
+        }
+        setTimeout(function () {
+            if (!webix_ajax_leaving_page) {
+                webix.alert(message);
+            }
+        }, 500);
+    } else {
+        webix.alert(message);
+    }
+}
 
 function loading(url, blank, move_focus) {
     if (blank != undefined) {

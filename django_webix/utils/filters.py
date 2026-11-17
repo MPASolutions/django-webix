@@ -108,6 +108,7 @@ def from_dict_to_qset(data: dict, model: type[models.Model]) -> Q:
                         qset_to_applicate = Q(**{data_qset["path"] + "__gte": parse(_start)})
                     if (_end := data_qset["val"].get("end")) is not None:
                         data_end = parse(_end)
+                        lookup_end = "__lte"
                         if _curr_field is None or (
                             isinstance(_curr_field, DateTimeField)
                             and datetime.datetime.combine(
@@ -117,8 +118,11 @@ def from_dict_to_qset(data: dict, model: type[models.Model]) -> Q:
                             )
                             == data_end
                         ):
+                            # the end day is included whole: up to the next midnight, excluded,
+                            # otherwise a date annotation would also match the following day
                             data_end += relativedelta(days=1)
-                        qset_to_applicate &= Q(**{data_qset["path"] + "__lte": data_end})
+                            lookup_end = "__lt"
+                        qset_to_applicate &= Q(**{data_qset["path"] + lookup_end: data_end})
                 elif data_qset.get("path").endswith("__exact_in"):
                     data_qset["path"] = data_qset["path"].replace("__exact_in", "__in")
                     qset_to_applicate = Q(**{data_qset.get("path"): data_qset.get("val")})

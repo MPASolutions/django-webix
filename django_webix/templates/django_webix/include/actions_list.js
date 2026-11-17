@@ -29,7 +29,7 @@ var {{ view_prefix }}actions_list = {{actions_menu_grouped|safe}};
               error: function (jqXHR, textStatus, errorThrown) {
                   // if 400 then is form invalid
                   if (jqXHR.status == 400) {
-                      var responseJson = jQuery.parseJSON(jqXHR.responseText);
+                      var responseJson = JSON.parse(jqXHR.responseText);
                       show_errors(responseJson.errors);
                   } else {
                       {% if is_errors_on_popup %}

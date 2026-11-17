@@ -70,8 +70,7 @@ webix.ui.jQueryQuerybuilder = webix.protoUI({
             plugins: this.config.plugins,
             rules: this.config.rules,
             templates: {
-                rule: '\
-                    <div id="{{= it.rule_id }}" class="rule-container"> \
+                rule: '<div id="{{= it.rule_id }}" class="rule-container"> \
                         <div class="rule-header"> \
                             <div class="btn-group pull-right rule-actions"> \
                                 <button type="button" class="btn btn-xs btn-danger" data-delete="rule"> \

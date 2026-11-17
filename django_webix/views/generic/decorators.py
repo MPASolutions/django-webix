@@ -178,11 +178,11 @@ def action_config(
                         from django.contrib.admin.models import CHANGE, LogEntry
                         from django.contrib.contenttypes.models import ContentType
 
-                        LogEntry.objects.log_action(
+                        LogEntry.objects.create(
                             user_id=request.user.pk,
                             content_type_id=ContentType.objects.get_for_model(qs.model).pk,
                             object_id=None,  # on a QS
-                            object_repr=",".join([str(i) for i in qs.values_list("pk", flat=True)]),
+                            object_repr=",".join([str(i) for i in qs.values_list("pk", flat=True)])[:200],
                             action_flag=CHANGE,
                             change_message=_("Action success: {} data:{}").format(
                                 wrapper.short_description, _form.cleaned_data
@@ -207,11 +207,11 @@ def action_config(
                     from django.contrib.admin.models import CHANGE, LogEntry
                     from django.contrib.contenttypes.models import ContentType
 
-                    LogEntry.objects.log_action(
+                    LogEntry.objects.create(
                         user_id=request.user.pk,
                         content_type_id=ContentType.objects.get_for_model(qs.model).pk,
                         object_id=None,  # on a QS
-                        object_repr=",".join([str(i) for i in qs.values_list("pk", flat=True)]),
+                        object_repr=",".join([str(i) for i in qs.values_list("pk", flat=True)])[:200],
                         action_flag=CHANGE,
                         change_message=_("Action success: {}").format(wrapper.short_description),
                     )
