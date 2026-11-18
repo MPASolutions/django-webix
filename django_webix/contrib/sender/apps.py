@@ -31,7 +31,7 @@ class SenderConfig(AppConfig):
         self.set_user_cost()
 
     def set_user_cost(self):
-        user_cost_config = getattr(self.CONF, "USER_COST", None)
+        user_cost_config = self.CONF.get("USER_COST")
         User = get_user_model()
         if user_cost_config is None:
             user_cost_config = "django_webix.contrib.sender.send_methods.get_default_user_cost"
@@ -186,4 +186,4 @@ class SenderConfig(AppConfig):
 
     def extra_check(self):
         if "extra" in self.CONF and not isinstance(self.CONF["extra"], dict):
-            raise NotADirectoryError("`extra` value must be a dict")
+            raise ImproperlyConfigured("`extra` value must be a dict")

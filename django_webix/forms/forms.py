@@ -106,6 +106,9 @@ class BaseWebixMixin:
     ) -> QueryDict | MultiValueDict | None:
         readonly_fields = self.get_readonly_fields()
         if data is not None:
+            # A plain dict has no setlist/getlist: a list value is kept as the values of its key
+            if not isinstance(data, MultiValueDict):
+                data = MultiValueDict({k: v if isinstance(v, list) else [v] for k, v in data.items()})
             qdict = data.copy()
             for name, field in copy.deepcopy(self.base_fields).items():
                 key = self.add_prefix(name)
@@ -521,7 +524,11 @@ class BaseWebixMixin:
         three_state_required = getattr(self, "_three_state_required_fields", set())
         for name, field in self.fields.items():
             _pass = False
-            is_three_state = self._is_three_state_field(name, field)
+            _json_invalid = False
+            # The setup replaces the three state fields with a CharField: what it recorded still counts
+            is_three_state = name in getattr(self, "_three_state_fields_info", {}) or self._is_three_state_field(
+                name, field
+            )
             label = capfirst(force_str(field.label).strip())
             el = {
                 "view": "text",
@@ -560,7 +567,7 @@ class BaseWebixMixin:
                         try:
                             initial = loads(initial)
                         except Exception:  # if not valid do nothing
-                            pass
+                            _json_invalid = True
                     else:
                         initial = field.initial
                 else:
@@ -685,7 +692,9 @@ class BaseWebixMixin:
             # BooleanField NullBooleanField
             elif isinstance(field, forms.NullBooleanField) or isinstance(field, forms.BooleanField) or is_three_state:
                 if is_three_state:
-                    has_null, is_required, model_choices = self._get_three_state_model_field_info(name, field)
+                    has_null, is_required, model_choices = getattr(self, "_three_state_fields_info", {}).get(
+                        name
+                    ) or self._get_three_state_model_field_info(name, field)
                     if model_choices:
                         _options = []
                         for choice_value, choice_label in model_choices:
@@ -954,7 +963,7 @@ class BaseWebixMixin:
                 )
                 if isinstance(field.widget, forms.widgets.FileInput):
                     directory = field.widget.attrs.get("directory", False)
-                    multiple = (field.widget.attrs.get("multiple", False),)
+                    multiple = field.widget.attrs.get("multiple", False)
 
                     el.update(
                         {
@@ -1387,7 +1396,8 @@ class BaseWebixMixin:
                     _value = initial
                     if callable(initial):
                         _value = initial()
-                    el.update({"value": dumps(_value)})
+                    # Invalid JSON sent back is shown as typed: dumps would wrap it in quotes at every submit
+                    el.update({"value": _value if _json_invalid else dumps(_value)})
             # SimpleArrayField (postgresql)
             elif (
                 connection.vendor == "postgresql"
@@ -1411,6 +1421,9 @@ class BaseWebixMixin:
                                     "orig_value": ", ".join([i.strftime("%Y-%m-%d") for i in initial]),
                                 }
                             )
+                        elif isinstance(initial, str):
+                            # dates sent back by a form with errors: shown as the field sent them
+                            el.update({"value": initial, "orig_value": initial})
                 elif (
                     hasattr(field, "base_field")
                     and isinstance(field.base_field, forms.fields.TypedChoiceField)
@@ -1459,6 +1472,9 @@ class BaseWebixMixin:
             elif PhoneNumberField is not None and isinstance(field, PhoneNumberField):
                 if initial is not None and hasattr(initial, "as_e164"):
                     el.update({"value": initial.as_e164})
+                elif isinstance(initial, str):
+                    # number sent back by a form with errors or given as text
+                    el.update({"value": initial})
             # CharField
             elif isinstance(field, forms.CharField):
                 if isinstance(field.widget, forms.widgets.Textarea):

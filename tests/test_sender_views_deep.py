@@ -84,11 +84,6 @@ class TestSenderListView:
 
 @pytest.mark.django_db
 class TestSenderGetListView:
-    def test_no_contentype_attribute_error(self, auth_client):
-        # Pre-existing bug: missing contentype crashes due to .lower() on None
-        with pytest.raises(AttributeError):
-            auth_client.get(reverse("dwsender.getlist"))
-
     def test_auth_user_not_sender_subclass_raises(self, auth_client):
         # auth.User is the configured recipient but isn't a DjangoWebixSender
         # subclass, so .get_select_related() doesn't exist → AttributeError

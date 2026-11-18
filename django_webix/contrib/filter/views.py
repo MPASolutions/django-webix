@@ -456,7 +456,7 @@ class WebixFilterCreate(WebixFilterMixin, CreateView):
                 and isinstance(settings.DJANGO_WEBIX_FILTER["visibility"][group.name]["choices"], list)
             ):
                 kwargs["visibility_choices"] = [
-                    i.value for i in settings.DJANGO_WEBIX_FILTER["visibility"]["Admin"]["choices"]
+                    i.value for i in settings.DJANGO_WEBIX_FILTER["visibility"][group.name]["choices"]
                 ]
         return kwargs
 

@@ -159,7 +159,7 @@ class SenderGetListView(SenderPermissionMixin, View):
         pks = request.GET.getlist("filter_pk", None)
         use_dynamic_filters = apps.is_installed("django_webix.contrib.filter")
         filters_exists = False
-        if use_dynamic_filters is True:
+        if use_dynamic_filters is True and contentype is not None:
             filters_exists = WebixFilter.objects.filter(model__iexact=contentype.lower()).exists()
 
         if contentype is None or (use_dynamic_filters and pks in [None, "", []] and filters_exists):

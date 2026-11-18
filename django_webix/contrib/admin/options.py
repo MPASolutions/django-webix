@@ -619,11 +619,9 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
                         model_fields_names = []
                         for field_config in field_configs:
                             model_fields_names.append(field_config["field_name"])
-                            if field_config["has_choices"]:
-                                self.extra_header.setdefault(field_config["field_name"], {})["choice"] = True
 
                         _model_list_display += self.create_list_display(
-                            model_fields_names,
+                            sorted(model_fields_names),
                             view=view,
                             request=request,
                             defaults={"width": 'adjust:"all"', "extra_header": "hidden:true"},
@@ -647,10 +645,6 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
                         .distinct()
                         .order_by("field_name")
                     )
-                    for field in model_fields_names:
-                        if field[1]:
-                            self.extra_header.setdefault(field[0], {})["choice"] = True
-
                     _model_list_display += self.create_list_display(
                         model_fields_names.values_list("field_name", flat=True),
                         view=view,
@@ -1238,7 +1232,7 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
         if hasattr(_admin, "get_choices_filters"):
 
             def get_choices_filters(self, empty: bool = False) -> list:
-                return _admin.get_choices_filters(view=self, empty=False)
+                return _admin.get_choices_filters(view=self, empty=empty)
 
             attrs["get_choices_filters"] = get_choices_filters
 

@@ -118,13 +118,17 @@ def send_scheduled_message(message_sent_id) -> dict:
             return {"status": "skipped"}
 
         data = message_sent.scheduled_data or {}
-        deliver_message(
+        result, code = deliver_message(
             message_sent,
             data.get("recipients", {}),
             data.get("typology"),
             session_extra=data.get("session_extra"),
             request=None,
         )
+
+    if code != 200:
+        # not delivered: the message stays scheduled and the result of the task says why
+        return {"status": "failed", "detail": str(result.get("status"))}
 
     # Clean up the (now disabled) one-off task
     cancel_scheduled_message(message_sent)

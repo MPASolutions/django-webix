@@ -91,7 +91,7 @@ Configure the sender in your ``settings.py`` via the ``WEBIX_SENDER`` dict:
         },
         'recipients': [
             {
-                'model': 'django_webix.contrib.sender.Customer',
+                'model': 'dwsender.Customer',
                 'datatable_fields': ['user', 'name', 'sms', 'email'],
                 'collapsed': False,
             },

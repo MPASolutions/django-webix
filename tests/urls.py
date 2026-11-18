@@ -35,6 +35,7 @@ urlpatterns = [
     path("dwadmin/", site.urls),  # Webix admin (mirror POC namespace)
     path("django_webix/auth/", include("django_webix.contrib.auth.urls")),
     path("dwsender/", include("django_webix.contrib.sender.urls")),
+    path("dwsender-shorts/", include("django_webix.contrib.sender.urls_shorts")),
     path("mylogin", MyLoginView.as_view(), name="mylogin"),
     path("mymodel/base/create", MyModelCreateBaseView.as_view(), name="app_name.mymodel.base.create"),
     path("mymodel/base/update/<int:pk>", MyModelUpdateBaseView.as_view(), name="app_name.mymodel.base.update"),
