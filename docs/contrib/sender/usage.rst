@@ -2,7 +2,7 @@ Sender
 ======
 
 The ``django_webix.contrib.sender`` module provides a multi-channel messaging system supporting
-email, SMS (via Skebby), Telegram, and in-app storage. It includes a Webix-based UI for
+email, SMS (via Skebby) and in-app storage. It includes a Webix-based UI for
 composing and sending messages, viewing sent message history, and managing recipients.
 
 
@@ -92,7 +92,7 @@ Configure the sender in your ``settings.py`` via the ``WEBIX_SENDER`` dict:
         'recipients': [
             {
                 'model': 'django_webix.contrib.sender.Customer',
-                'datatable_fields': ['user', 'name', 'sms', 'email', 'telegram'],
+                'datatable_fields': ['user', 'name', 'sms', 'email'],
                 'collapsed': False,
             },
         ],
@@ -110,7 +110,7 @@ Settings Reference
 ``send_methods``
     List of available send methods. Each entry defines:
 
-    - ``method``: Method type (``'email'``, ``'skebby'``, ``'telegram'``, ``'storage'``)
+    - ``method``: Method type (``'email'``, ``'skebby'``, ``'storage'``)
     - ``verbose_name``: Display name in the UI
     - ``function``: Dotted path to the send function
     - ``show_in_list``: Show in the main send interface
@@ -194,27 +194,6 @@ Uses the Skebby SMS gateway API:
             'username': 'your_username',
             'password': 'your_password',
             'sender_string': 'MySender',
-        },
-    }
-
-Telegram
-~~~~~~~~
-
-Uses the Telegram Bot API with webhooks:
-
-.. code-block:: python
-
-    {
-        'method': 'telegram',
-        'verbose_name': _('Send Telegram'),
-        'function': 'django_webix.contrib.sender.send_methods.telegram.send',
-        'show_in_list': False,
-        'show_in_chat': True,
-        'config': {
-            'bot_token': 'YOUR_BOT_TOKEN',
-            'webhooks': [
-                'https://mysite.com/django-webix-sender/telegram/webhook/',
-            ],
         },
     }
 

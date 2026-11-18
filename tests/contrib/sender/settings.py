@@ -102,14 +102,6 @@ WEBIX_SENDER = {
             },
         },
         {
-            "method": "telegram",
-            "verbose_name": "Send telegram",
-            "function": "django_webix.contrib.sender.send_methods.telegram.send",
-            "show_in_list": False,
-            "show_in_chat": True,
-            "config": {"bot_token": "token", "webhooks": [], "commands": [], "handlers": []},
-        },
-        {
             "method": "storage",
             "verbose_name": "Store online",
             "function": "django_webix.contrib.sender.send_methods.storage.send",
@@ -122,10 +114,6 @@ WEBIX_SENDER = {
             "method": "storage",
             "function": "django_webix.contrib.sender.send_methods.storage.send",
         },
-        {
-            "method": "telegram",
-            "function": "django_webix.contrib.sender.send_methods.telegram.send",
-        },
     ],
     "attachments": {
         "model": "dwsender.MessageAttachment",
@@ -137,10 +125,10 @@ WEBIX_SENDER = {
         "required": False
     },
     "recipients": [
-        {"model": "dwsender.Customer", "datatable_fields": ["user", "name", "sms", "email", "telegram"]},
+        {"model": "dwsender.Customer", "datatable_fields": ["user", "name", "sms", "email"]},
         {
             "model": "dwsender.ExternalSubject",
-            "datatable_fields": ["user", "name", "sms", "email", "telegram"],
+            "datatable_fields": ["user", "name", "sms", "email"],
             "collapsed": True,
         },
     ],

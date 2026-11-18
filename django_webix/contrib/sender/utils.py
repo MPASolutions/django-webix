@@ -159,11 +159,6 @@ def _resolve_recipients_instances(recipients: dict[str, list[int]]) -> list:
                 if not issubclass(related.__class__, DjangoWebixSender):
                     raise Exception(_("Related is not subclass of `DjangoWebixSender`"))
                 _recipients_instance.append(related)
-        if hasattr(_recipient, "get_telegram_related"):
-            for related in _recipient.get_telegram_related:
-                if not issubclass(related.__class__, DjangoWebixSender):
-                    raise Exception(_("Related is not subclass of `DjangoWebixSender`"))
-                _recipients_instance.append(related)
     return list(set(_recipients_instance))
 
 
@@ -270,11 +265,11 @@ def send_mixin(
     """
     Function to send the message
 
-    :param send_method: <skebby|email|telegram|storage>.<function>
+    :param send_method: <skebby|email|storage>.<function>
     (eg. "skebby.django_webix.contrib.sender.send_methods.email.send_utils")
     :param typology: MessageTypology ID
     :param subject: Subject of message
-    :param body: Body of message (email, skebby, telegram or storage)
+    :param body: Body of message (email, skebby or storage)
     :param recipients: Dict {'<app_label>.<model>': [<id>, <id>]}
     :param presend: None: verify before the send; Otherwise: send the message
     :param request:
@@ -335,7 +330,12 @@ def send_mixin(
     # Il contesto extra viene persistito subito: serve a risolvere la config (subaccount)
     # anche senza request (invio schedulato, task di controllo stato)
     message_sent = MessageSent(
-        send_method=send_method, subject=subject, body=body, cost=_cost, user=user, sender=_sender,
+        send_method=send_method,
+        subject=subject,
+        body=body,
+        cost=_cost,
+        user=user,
+        sender=_sender,
         extra=kwargs.get("extra"),
     )
     # if CONF['typology_model']['enabled']:

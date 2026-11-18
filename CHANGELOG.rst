@@ -13,6 +13,13 @@ The format is based on KeepAChangelog_ and this project adheres to SemanticVersi
 [Unreleased]
 ++++++++++++
 
+Removed
+~~~~~~~
+* Sender: removed the ``telegram`` send method, the webhook view and its URL, the ``telegram_manage`` command
+  and the ``python-telegram-bot`` dependency. The ``get_telegram``, ``get_telegram_related`` and
+  ``get_telegram_fieldpath`` hooks of ``DjangoWebixSender`` are gone. Migration ``0009_remove_telegram`` drops
+  the ``TelegramPersistence`` table and the ``telegram`` column of ``Customer`` and ``ExternalSubject``
+
 Fixed
 ~~~~~
 * jQuery 4: same origin ``$.ajax`` requests with ``dataType: "script"`` go through XHR again, as in jQuery 3.

@@ -19,7 +19,6 @@ properties and classmethods for each send method you use:
         name = models.CharField(max_length=255, verbose_name=_('Name'))
         sms = models.CharField(max_length=32, blank=True, null=True, verbose_name=_('SMS'))
         email = models.EmailField(max_length=255, blank=True, null=True, verbose_name=_('Email'))
-        telegram = models.CharField(max_length=32, blank=True, null=True, verbose_name=_('Telegram'))
         parent = models.ForeignKey('self', blank=True, null=True, on_delete=models.CASCADE)
 
         # --- Required properties (one per send method) ---
@@ -32,10 +31,6 @@ properties and classmethods for each send method you use:
         def get_email(self):
             return self.email
 
-        @property
-        def get_telegram(self):
-            return self.telegram
-
         # --- Related recipients (optional, for cascade sending) ---
 
         @property
@@ -44,10 +39,6 @@ properties and classmethods for each send method you use:
 
         @property
         def get_email_related(self):
-            return self.parent_set.all()
-
-        @property
-        def get_telegram_related(self):
             return self.parent_set.all()
 
         # --- Field path methods (for query building) ---
@@ -59,10 +50,6 @@ properties and classmethods for each send method you use:
         @staticmethod
         def get_email_fieldpath() -> str:
             return 'email'
-
-        @staticmethod
-        def get_telegram_fieldpath() -> str:
-            return 'telegram'
 
         # --- Visibility filter (required) ---
 
@@ -112,18 +99,12 @@ Required Interface
    * - ``get_email``
      - property
      - Returns the email address for this recipient.
-   * - ``get_telegram``
-     - property
-     - Returns the Telegram ID for this recipient.
    * - ``get_sms_fieldpath()``
      - staticmethod
      - Returns the field name (or path) for SMS.
    * - ``get_email_fieldpath()``
      - staticmethod
      - Returns the field name (or path) for email.
-   * - ``get_telegram_fieldpath()``
-     - staticmethod
-     - Returns the field name (or path) for Telegram.
    * - ``get_filters_viewers(user)``
      - classmethod
      - Returns a ``Q`` object to filter visible recipients.

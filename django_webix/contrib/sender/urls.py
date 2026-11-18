@@ -10,7 +10,6 @@ from django_webix.contrib.sender.views import (
     SenderMessagesChatView,
     SenderMessagesListView,
     SenderSendView,
-    SenderTelegramWebhookView,
     SenderWindowView,
 )
 
@@ -46,9 +45,3 @@ urlpatterns = [
 #        path('messages_list/typology/<str:title>/<str:pk>', SenderMessagesListView.as_view(),
 #             name='dwsender.messages_list.typology'),
 #    )
-
-# Telegram
-if CONF is not None and any(_send_method["method"] == "telegram" for _send_method in CONF.get("send_methods", [])):
-    urlpatterns.append(
-        path("telegram/webhook/", SenderTelegramWebhookView.as_view()),
-    )

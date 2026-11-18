@@ -1,6 +1,5 @@
 from types import ModuleType
 
-import telegram
 from django.apps import AppConfig, apps
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -65,8 +64,6 @@ class SenderConfig(AppConfig):
                     send_method["function"] = "django_webix.contrib.sender.send_methods.email.send"
                 elif send_method["method"] == "skebby":
                     send_method["function"] = "django_webix.contrib.sender.send_methods.skebby.send"
-                elif send_method["method"] == "telegram":
-                    send_method["function"] = "django_webix.contrib.sender.send_methods.telegram.send"
                 elif send_method["method"] == "storage":
                     send_method["function"] = "django_webix.contrib.sender.send_methods.storage.send"
                 else:
@@ -78,10 +75,6 @@ class SenderConfig(AppConfig):
                 elif send_method["method"] == "skebby":
                     send_method["recipients_clean"] = (
                         "django_webix.contrib.sender.send_methods.skebby.recipients_clean"
-                    )
-                elif send_method["method"] == "telegram":
-                    send_method["recipients_clean"] = (
-                        "django_webix.contrib.sender.send_methods.telegram.recipients_clean"
                     )
                 elif send_method["method"] == "storage":
                     send_method["recipients_clean"] = (
@@ -95,8 +88,6 @@ class SenderConfig(AppConfig):
                     send_method["presend_check"] = "django_webix.contrib.sender.send_methods.email.presend_check"
                 elif send_method["method"] == "skebby":
                     send_method["presend_check"] = "django_webix.contrib.sender.send_methods.skebby.presend_check"
-                elif send_method["method"] == "telegram":
-                    send_method["presend_check"] = "django_webix.contrib.sender.send_methods.telegram.presend_check"
                 elif send_method["method"] == "storage":
                     send_method["presend_check"] = "django_webix.contrib.sender.send_methods.storage.presend_check"
                 else:
@@ -110,10 +101,6 @@ class SenderConfig(AppConfig):
                 elif send_method["method"] == "skebby":
                     send_method["attachments_format"] = (
                         "django_webix.contrib.sender.send_methods.skebby.attachments_format"
-                    )
-                elif send_method["method"] == "telegram":
-                    send_method["attachments_format"] = (
-                        "django_webix.contrib.sender.send_methods.telegram.attachments_format"
                     )
                 elif send_method["method"] == "storage":
                     send_method["attachments_format"] = (
@@ -146,36 +133,7 @@ class SenderConfig(AppConfig):
                 # Check Skebby config
                 if "config" not in send_method:
                     raise ImproperlyConfigured(_("Skebby `config` is not configured in your settings.py file"))
-                config = self.load_config_send(send_method["config"])
-
-            # Init Telegram
-            elif send_method["method"] == "telegram":
-                # Check Telegram config
-                if "config" not in send_method or "bot_token" not in self.load_config_send(send_method["config"]):
-                    raise ImproperlyConfigured(_("Telegram `config` is not configured in your settings.py file"))
-
-                config = self.load_config_send(send_method["config"])
-                # Update webhooks
-                if "webhooks" in config and isinstance(config["webhooks"], list) and len(config["webhooks"]) > 0:
-                    webhooks = send_method["config"]["webhooks"]
-                    if not isinstance(webhooks, list):
-                        webhooks = [webhooks]
-                    try:
-                        bot = telegram.Bot(token=config["bot_token"])
-                        # Remove old webhooks
-                        bot.deleteWebhook()
-                        # Add new webhooks
-                        for webhook in webhooks:
-                            bot.setWebhook(webhook)
-                    except Exception:
-                        pass
-                # Update commands
-                if "commands" in config and isinstance(config["commands"], list) and len(config["commands"]) > 0:
-                    try:
-                        bot = telegram.Bot(token=config["bot_token"])
-                        bot.set_my_commands(config["commands"])
-                    except Exception:
-                        pass
+                self.load_config_send(send_method["config"])
 
             # Init storage
             elif send_method["method"] == "storage":
@@ -194,8 +152,6 @@ class SenderConfig(AppConfig):
                     initial_send_method["function"] = "django_webix.contrib.sender.send_methods.email.send"
                 elif initial_send_method["method"] == "skebby":
                     initial_send_method["function"] = "django_webix.contrib.sender.send_methods.skebby.send"
-                elif initial_send_method["method"] == "telegram":
-                    initial_send_method["function"] = "django_webix.contrib.sender.send_methods.telegram.send"
                 elif initial_send_method["method"] == "storage":
                     initial_send_method["function"] = "django_webix.contrib.sender.send_methods.storage.send"
                 else:
