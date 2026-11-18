@@ -34,14 +34,13 @@ from django.http import (
 )
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
-from django.utils import timezone, translation
+from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.decorators import method_decorator
 from django.utils.html import escapejs
 from django.utils.module_loading import import_string
 from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
-from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import View
 from django_webix.contrib.sender.actions import multiple_delete_messagesent_action
 from django_webix.contrib.sender.models import (
@@ -1077,97 +1076,6 @@ class SenderInvoiceManagementView(WebixTemplateView):
         qs.update(invoiced=True)
 
         return JsonResponse({"status": _("Invoiced")})
-
-
-@method_decorator(csrf_exempt, name="dispatch")
-class SenderTelegramWebhookView(View):
-
-    def post(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
-
-        # noinspection PyUnresolvedReferences
-        import telegram
-        from django_webix.contrib.sender.send_methods.telegram.persistences import DatabaseTelegramPersistence
-
-        # noinspection PyUnresolvedReferences
-        from telegram import Update
-
-        # noinspection PyUnresolvedReferences
-        from telegram.ext import Dispatcher
-
-        TELEGRAM = next((item for item in settings.WEBIX_SENDER["send_methods"] if item["method"] == "telegram"), {})
-        CONFIG_TELEGRAM = TELEGRAM.get("config")
-
-        try:
-            response = json.loads(request.body)
-        except json.JSONDecodeError:
-            return JsonResponse({"error": "Invalid JSON"}, status=400)
-
-        # Change language
-        if "message" in response and "from" in response["message"] and "language_code" in response["message"]["from"]:
-            translation.activate(response["message"]["from"].get("language_code"))
-
-        # Check user
-        recipients = []
-        for recipient in CONF["recipients"]:
-            app_label, model = recipient["model"].lower().split(".")
-            model_class = apps.get_model(app_label=app_label, model_name=model)
-            telegram_id = None
-            if "message" in response and "from" in response["message"] and "id" in response["message"]["from"]:
-                telegram_id = response["message"]["from"]["id"]
-            elif (
-                "my_chat_member" in response
-                and "from" in response["my_chat_member"]
-                and "id" in response["my_chat_member"]["from"]
-            ):
-                telegram_id = response["my_chat_member"]["from"]["id"]
-            if telegram_id is not None and model_class.get_telegram_fieldpath():
-                recipients += list(model_class.objects.filter(**{model_class.get_telegram_fieldpath(): telegram_id}))
-
-        # Save only text messages (exclude commands)
-        if (
-            "message" in response
-            and "from" in response["message"]
-            and "text" in response["message"]
-            and not response["message"]["text"].startswith("/")
-        ):
-            # Create db record
-            for recipient in recipients:
-                message_sent_data = {
-                    "send_method": "{}.{}".format(TELEGRAM["method"], TELEGRAM["function"]),
-                    "subject": None,
-                    "body": response["message"]["text"],
-                    "status": "received",
-                    "extra": response,
-                    "sender": response["message"]["from"].get("username"),
-                }
-                message_sent = MessageSent.objects.create(**message_sent_data)
-
-                MessageRecipient.objects.create(
-                    message_sent=message_sent,
-                    recipient=recipient,
-                    recipient_address="webhook",
-                    sent_number=1,
-                    status="success",
-                    is_sender=True,
-                )
-
-        # Create bot instance
-        bot = telegram.Bot(token=CONFIG_TELEGRAM.get("bot_token"))
-        dispatcher = Dispatcher(bot, None, workers=0, persistence=DatabaseTelegramPersistence())
-
-        # Set handlers
-        for handler in CONFIG_TELEGRAM.get("handlers", []):
-            if isinstance(handler, dict):
-                dispatcher.add_handler(**handler)
-            elif isinstance(handler, tuple):
-                dispatcher.add_handler(*handler)
-            else:
-                dispatcher.add_handler(handler)
-
-        # Update dispatcher
-        dispatcher.process_update(Update.de_json(response, bot))
-
-        return JsonResponse({"ok": "POST request processed"})
 
 
 class DownloadAttachment(View):

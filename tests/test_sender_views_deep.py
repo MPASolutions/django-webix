@@ -8,16 +8,14 @@ Targets reachable branches:
 - SenderSendView invalid JSON, empty send_methods
 - SenderWindowView GET context
 - CheckAttachmentView (pk missing, pk not found, pk found valid file)
-- SenderTelegramWebhookView invalid JSON
 - SenderInvoiceManagementView (non-superuser denied, superuser empty result)
 """
 
 import json
 
 import pytest
-from django.contrib.auth.models import AnonymousUser, User
+from django.contrib.auth.models import User
 from django.urls import reverse
-from model_bakery import baker
 
 
 @pytest.fixture

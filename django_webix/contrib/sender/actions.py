@@ -15,7 +15,7 @@ from django_webix.views.generic.decorators import action_config
 )
 def multiple_delete_messagesent_action(self, request: HttpRequest, qs: QuerySet) -> JsonResponse:
     _count_delete_instances = int(qs.only(qs.model._meta.pk.name).count())
-    for method in ["telegram", "email", "skebby"]:
+    for method in ["email", "skebby"]:
         if qs.filter(send_method__icontains=method).exists():
             return JsonResponse(
                 {

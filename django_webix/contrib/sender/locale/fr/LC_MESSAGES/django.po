@@ -122,10 +122,6 @@ msgstr "Email `config` n'est pas configuré dans vos réglages.py file"
 msgid "Skebby `config` is not configured in your settings.py file"
 msgstr "Skebby `config` n'est pas configuré dans vos réglages.py file"
 
-#: contrib/sender/apps.py:155
-msgid "Telegram `config` is not configured in your settings.py file"
-msgstr "Telegram `config` n'est pas configuré dans vos réglages.py file"
-
 #: contrib/sender/apps.py:189
 msgid "`method` is not configured in initial send method"
 msgstr "`method` n'est pas configuré dans votre méthode initiale d'envoi"
@@ -167,26 +163,6 @@ msgstr "Typologie"
 msgid "Group typologies"
 msgstr "Typologies de groupes"
 
-#: contrib/sender/management/commands/telegram_manage.py:39
-msgid "Telegram Webhooks successfully deleted"
-msgstr "Le point d'ancrage Telegram supprimé avec succès"
-
-#: contrib/sender/management/commands/telegram_manage.py:41
-msgid "Telegram Webhooks cannot be deleted"
-msgstr "Le point d'ancrage Telegram ne peut pas être supprimé"
-
-#: contrib/sender/management/commands/telegram_manage.py:46
-msgid "Telegram Webhook successfully added"
-msgstr "Le point d'ancrage Telegram ajouté avec succès"
-
-#: contrib/sender/management/commands/telegram_manage.py:48
-msgid "Telegram Webhook cannot be added"
-msgstr "Le point d'ancrage Telegram ne peut pas être ajouté"
-
-#: contrib/sender/management/commands/telegram_manage.py:52
-msgid "{} persistence elements have been deleted"
-msgstr "{} éléments caches supprimés"
-
 #: contrib/sender/models.py:75
 msgid "`get_sms` not implemented!"
 msgstr "`get_sms` pas installé !"
@@ -195,10 +171,6 @@ msgstr "`get_sms` pas installé !"
 msgid "`get_email` not implemented!"
 msgstr "`get_email`pas installé !"
 
-#: contrib/sender/models.py:94
-msgid "`get_telegram` not implemented!"
-msgstr "`get_telegram`pas installé !"
-
 #: contrib/sender/models.py:104
 msgid "`get_sms_fieldpath` not implemented!"
 msgstr "`get_sms_fieldpath` pas installé !"
@@ -206,10 +178,6 @@ msgstr "`get_sms_fieldpath` pas installé !"
 #: contrib/sender/models.py:114
 msgid "`get_email_fieldpath` not implemented!"
 msgstr "`get_email_fieldpath`pas installé !"
-
-#: contrib/sender/models.py:124
-msgid "`get_telegram_fieldpath` not implemented!"
-msgstr "`get_telegram_fieldpath` pas installé !"
 
 #: contrib/sender/models.py:187
 msgid "`get_filters_viewers` not implemented!"
@@ -267,10 +235,6 @@ msgstr "Sms"
 #: contrib/sender/models.py:229 contrib/sender/models.py:308
 msgid "Email"
 msgstr "Email"
-
-#: contrib/sender/models.py:230 contrib/sender/models.py:309
-msgid "Telegram"
-msgstr "Telegram"
 
 #: contrib/sender/models.py:231 contrib/sender/models.py:310
 msgid "Note"
@@ -462,71 +426,9 @@ msgstr "Message lu"
 msgid "Readed messages"
 msgstr "Messages lus"
 
-#: contrib/sender/models.py:566
-msgid "Telegram Persistence"
-msgstr "Telegram Persistence"
-
-#: contrib/sender/models.py:567
-msgid "Telegram Persistences"
-msgstr "Telegram Persistances"
-
 #: contrib/sender/send_methods/skebby/send_utils.py:341
 msgid "Invalid characters"
 msgstr "Caractères invalides"
-
-#: contrib/sender/send_methods/telegram/handlers.py:26
-msgid "Hi!"
-msgstr "Bonjour !"
-
-#: contrib/sender/send_methods/telegram/handlers.py:31
-msgid "Help!"
-msgstr "Aidez-moi !"
-
-#: contrib/sender/send_methods/telegram/handlers.py:57
-msgid "Your user is not authorized to use this Bot"
-msgstr "Votre utilisateur n'est pas autorisé  à utiliser ce robot"
-
-#: contrib/sender/send_methods/telegram/handlers.py:65
-msgid ""
-"Hi! Send me your phone number to connect your web account!\n"
-"Type /cancel to exit"
-msgstr ""
-"Bonjour ! Merci de m'envoyer votre numéro de téléphone pour vous connecter à "
-"votre compte web !\n"
-"Taper / annuler pour sortir"
-
-#: contrib/sender/send_methods/telegram/handlers.py:67
-msgid "Send my phone number"
-msgstr "Envoyer mon numéro de téléphone"
-
-#: contrib/sender/send_methods/telegram/handlers.py:97
-msgid "Welcome {}! Now you can use this bot"
-msgstr "Bienvenue {}! Désormais vous pouvez utiliser ce robot"
-
-#: contrib/sender/send_methods/telegram/handlers.py:102
-msgid "Your number is not in our database, contact us to add"
-msgstr ""
-"Votre numéro n'est pas dans notre base de donnée, contacter nous pour l'y "
-"ajouter"
-
-#: contrib/sender/send_methods/telegram/handlers.py:112
-msgid "Okay, if you want to connect your account type /start"
-msgstr "OK, si vous voulez connecter votre compte, taper / Start"
-
-#: contrib/sender/send_methods/telegram/send_utils.py:74
-#, python-brace-format
-msgid "Telegram {recipient_address} ({recipient}) sent successfully"
-msgstr "Telegram {recipient_address} ({recipient}) envoyé avec succès"
-
-#: contrib/sender/send_methods/telegram/send_utils.py:97
-#, python-brace-format
-msgid "Telegram not registered ({recipient}) and therefore not sent"
-msgstr "Telegram non enregistré ({recipient}) et donc non envoyé"
-
-#: contrib/sender/send_methods/telegram/send_utils.py:109
-#, python-brace-format
-msgid "Telegram duplicate {recipient}"
-msgstr "Telegram en double {recipient}"
 
 #: contrib/sender/templates/django_webix/sender/chat.js:15
 #: contrib/sender/templates/django_webix/sender/chat_messages.js:24

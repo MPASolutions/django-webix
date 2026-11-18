@@ -84,15 +84,6 @@ class DjangoWebixSender(Model):
 
         raise NotImplementedError(_("`get_email` not implemented!"))
 
-    @property
-    def get_telegram(self) -> str | list[str]:
-        """
-        Get telegram id
-
-        :return: telegram id
-        """
-        raise NotImplementedError(_("`get_telegram` not implemented!"))
-
     @staticmethod
     def get_sms_fieldpath() -> str:
         """
@@ -113,16 +104,6 @@ class DjangoWebixSender(Model):
 
         return NotImplementedError(_("`get_email_fieldpath` not implemented!"))
 
-    @staticmethod
-    def get_telegram_fieldpath() -> str:
-        """
-        Get telegram field name (or complete path with fks)
-
-        :return: string with telegram fieldname
-        """
-
-        return NotImplementedError(_("`get_telegram_fieldpath` not implemented!"))
-
     @property
     def get_sms_related(self) -> list["DjangoWebixSender"]:
         """
@@ -135,16 +116,6 @@ class DjangoWebixSender(Model):
 
     @property
     def get_email_related(self) -> list["DjangoWebixSender"]:
-        """
-        Get all email related recipients to this instance
-
-        :return: list of instances of related recipients
-        """
-
-        return []
-
-    @property
-    def get_telegram_related(self) -> list["DjangoWebixSender"]:
         """
         Get all email related recipients to this instance
 
@@ -227,7 +198,6 @@ class Customer(DjangoWebixSender):
     fiscal_code = models.CharField(max_length=32, blank=True, null=True, verbose_name=_("Fiscal code"))
     sms = models.CharField(max_length=32, blank=True, null=True, verbose_name=_("Sms"))
     email = models.EmailField(max_length=255, blank=True, null=True, verbose_name=_("Email"))
-    telegram = models.CharField(max_length=255, blank=True, null=True, verbose_name=_("Telegram"))
     note = models.TextField(blank=True, null=True, verbose_name=_("Note"))
     extra = JSONField(blank=True, null=True, verbose_name=_("Extra"))
     typology = models.ForeignKey(
@@ -251,10 +221,6 @@ class Customer(DjangoWebixSender):
     def get_email(self) -> str:
         return self.email
 
-    @property
-    def get_telegram(self) -> str:
-        return self.telegram
-
     @staticmethod
     def get_sms_fieldpath() -> str:
         return "sms"
@@ -262,10 +228,6 @@ class Customer(DjangoWebixSender):
     @staticmethod
     def get_email_fieldpath() -> str:
         return "email"
-
-    @staticmethod
-    def get_telegram_fieldpath() -> str:
-        return "telegram"
 
     @classmethod
     def get_filters_viewers(cls, user: "AbstractBaseUser", *args, **kwargs) -> Q:
@@ -306,7 +268,6 @@ class ExternalSubject(DjangoWebixSender):
     fiscal_code = models.CharField(max_length=32, blank=True, null=True, verbose_name=_("Fiscal code"))
     sms = models.CharField(max_length=32, blank=True, null=True, verbose_name=_("Sms"))
     email = models.EmailField(max_length=255, blank=True, null=True, verbose_name=_("Email"))
-    telegram = models.CharField(max_length=255, blank=True, null=True, verbose_name=_("Telegram"))
     note = models.TextField(blank=True, null=True, verbose_name=_("Note"))
     extra = JSONField(blank=True, null=True, verbose_name=_("Extra"))
     typology = models.ForeignKey(
@@ -333,10 +294,6 @@ class ExternalSubject(DjangoWebixSender):
     def get_email(self) -> str:
         return self.email
 
-    @property
-    def get_telegram(self) -> str:
-        return self.telegram
-
     @staticmethod
     def get_sms_fieldpath() -> str:
         return "sms"
@@ -344,10 +301,6 @@ class ExternalSubject(DjangoWebixSender):
     @staticmethod
     def get_email_fieldpath() -> str:
         return "email"
-
-    @staticmethod
-    def get_telegram_fieldpath() -> str:
-        return "telegram"
 
     @classmethod
     def get_filters_viewers(cls, user: "AbstractBaseUser", *args, **kwargs) -> Q:
@@ -549,19 +502,3 @@ class MessageUserRead(Model):
 
     def __str__(self) -> str:
         return "{} {}".format(self.message_sent, self.user)
-
-
-# Telegram
-class TelegramPersistence(Model):
-    """
-    Telegram persistence model
-    """
-
-    typology = models.CharField(
-        max_length=32, choices=[(i, i) for i in ["user_data", "chat_data", "bot_data", "conversations"]], unique=True
-    )
-    data = JSONField()
-
-    class Meta:
-        verbose_name = _("Telegram Persistence")
-        verbose_name_plural = _("Telegram Persistences")

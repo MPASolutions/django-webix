@@ -24,8 +24,6 @@ Models
     :members:
 .. autoclass:: django_webix.contrib.sender.models.MessageUserRead
     :members:
-.. autoclass:: django_webix.contrib.sender.models.TelegramPersistence
-    :members:
 
 Template Tags
 -------------
@@ -51,8 +49,6 @@ Views
 .. autoclass:: django_webix.contrib.sender.views.SenderMessagesChatView
     :members:
 .. autoclass:: django_webix.contrib.sender.views.SenderInvoiceManagementView
-    :members:
-.. autoclass:: django_webix.contrib.sender.views.SenderTelegramWebhookView
     :members:
 
 Utils
@@ -107,22 +103,4 @@ Send Utils
 __________
 
 .. automodule:: django_webix.contrib.sender.send_methods.storage.send_utils
-   :members:
-
-Telegram
-~~~~~~~~
-
-Handlers
-________
-.. automodule:: django_webix.contrib.sender.send_methods.telegram.handlers
-   :members:
-
-Persistence
-___________
-.. automodule:: django_webix.contrib.sender.send_methods.telegram.persistences
-   :members:
-
-Send Utils
-__________
-.. automodule:: django_webix.contrib.sender.send_methods.telegram.send_utils
    :members:
