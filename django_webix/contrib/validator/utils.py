@@ -5,7 +5,6 @@ import tempfile
 import zipfile
 from collections import OrderedDict
 
-import geopandas
 import magic
 import numpy as np
 import pandas as pd
@@ -15,7 +14,7 @@ from django.db import models
 from django.utils.text import slugify
 from django.utils.translation import gettext as _, gettext_lazy
 from django_webix.contrib.validator.models import ImportFile
-from xlrd import colname as xlcolname
+from django_webix.utils.excel import column_letter
 
 MIME = {
     "xlsx": ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "text/xml"],
@@ -296,7 +295,7 @@ class ImportValidator:
                             self.file_err.append(
                                 ERR_MSG["COL_POS"].format(
                                     nc + 1,
-                                    xlcolname(nc),
+                                    column_letter(nc),
                                     # field_label[nc],
                                     list(field_decod.values())[nc],
                                     list(norm_header.keys())[nc],
@@ -537,6 +536,8 @@ class ImportValidator:
                             )
                         )
                 elif ext in ["zip"] and (self.check_mimetype is False or (mimetype in MIME["zip"])):
+                    import geopandas
+
                     # decompress everything into temp dir and then read with geopandas
                     with tempfile.TemporaryDirectory() as tmpdir:
                         # raise Exception(filepath_or_buffer, type(filepath_or_buffer), filepath_or_buffer.read())
