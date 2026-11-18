@@ -1,5 +1,3 @@
-from typing import TYPE_CHECKING
-
 from django.conf import settings
 from django.contrib import admin
 from django.db.models import Case, Count, IntegerField, QuerySet, Sum, When
@@ -9,16 +7,14 @@ from django_webix.contrib.sender.models import MessageRecipient, MessageSent, Me
 
 CONF = getattr(settings, "WEBIX_SENDER", None)
 
-if CONF is not None and any(
-    _recipients["model"] == "django_webix.contrib.sender.Customer" for _recipients in CONF["recipients"]
-):
+if CONF is not None and any(_recipients["model"].lower() == "dwsender.customer" for _recipients in CONF["recipients"]):
     from django_webix.contrib.sender.models import Customer, CustomerTypology
 
     admin.site.register(Customer)
     admin.site.register(CustomerTypology)
 
 if CONF is not None and any(
-    _recipients["model"] == "django_webix.contrib.sender.ExternalSubject" for _recipients in CONF["recipients"]
+    _recipients["model"].lower() == "dwsender.externalsubject" for _recipients in CONF["recipients"]
 ):
     from django_webix.contrib.sender.models import ExternalSubject, ExternalSubjectTypology
 
@@ -28,7 +24,6 @@ if CONF is not None and any(
 if CONF is not None and CONF["attachments"]["model"] == "dwsender.MessageAttachment":
     from django_webix.contrib.sender.models import MessageAttachment
 
-if TYPE_CHECKING:
     admin.site.register(MessageAttachment)
 
 admin.site.register(MessageTypology)

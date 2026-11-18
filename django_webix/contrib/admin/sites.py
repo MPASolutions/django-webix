@@ -601,7 +601,8 @@ class AdminWebixSite:
 
         defaults = {
             "extra_context": {**self.each_context(request), **(extra_context or {})},
-            "template_name": self.password_change_template or "django_webix/admin/account/password_change_done.js",
+            "template_name": self.password_change_done_template
+            or "django_webix/admin/account/password_change_done.js",
         }
         request.current_app = self.name
         return PasswordChangeDoneView.as_view(**defaults)(request)

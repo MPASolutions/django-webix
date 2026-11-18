@@ -35,9 +35,8 @@ def arg_elaborate(arg: Action, par: dict) -> dict:
             par["options"] = arg.choices
             par["value"] = arg.choices[0]
         else:
-            op = arg.choices
-            op.append(" ")
-            par["options"] = op
+            # a copy: the choices of the command must not grow at every request
+            par["options"] = list(arg.choices) + [" "]
             par["value"] = " "
     elif arg.type is int:
         if arg.required:
@@ -76,7 +75,23 @@ class CommandParameters(DetailView):
         command = load_command_class(app_name, command_name)
         pars = command.create_parser(app_name, command_name)
         args_p = pars._action_groups[0]._group_actions
-        args = pars._action_groups[1]._group_actions[9:]
+        # the options every Django command has are not shown in the form
+        args = [
+            arg
+            for arg in pars._action_groups[1]._group_actions
+            if arg.dest
+            not in (
+                "help",
+                "version",
+                "verbosity",
+                "settings",
+                "pythonpath",
+                "traceback",
+                "no_color",
+                "force_color",
+                "skip_checks",
+            )
+        ]
         params = []
         for _id, arg_p in zip(range(len(args_p)), args_p):
             par = {"field_name": arg_p.dest, "pos_id": _id}

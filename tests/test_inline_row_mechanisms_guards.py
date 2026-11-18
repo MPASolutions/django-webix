@@ -263,8 +263,10 @@ def test_panel_stacked_inline_40_rows_with_initial_costs_as_much_as_without():
     references = [InlineModel.objects.create(inline_field="im-%s" % i, my_model=my_model) for i in range(5)]
     request = RequestFactory().get("/")
 
+    # foreign_default defaults to the InlineModel with id 1, which PostgreSQL does not have once
+    # the sequence has moved on: the rows would fail the constraint check of the teardown
     for i in range(40):
-        InlineStackedModel.objects.create(my_model=my_model)
+        InlineStackedModel.objects.create(my_model=my_model, foreign_default=None)
     with CaptureQueriesContext(connection) as captured:
         formset = PlainStackedInline(MyModel, request, my_model, {}, None).construct_formset()
         render_to_string("django_webix/include/edit_inline/tabular.js", {"inline": formset})
@@ -272,7 +274,9 @@ def test_panel_stacked_inline_40_rows_with_initial_costs_as_much_as_without():
 
     InlineStackedModel.objects.all().delete()
     for i in range(40):
-        InlineStackedModel.objects.create(my_model=my_model, inlinemodel=references[i % len(references)])
+        InlineStackedModel.objects.create(
+            my_model=my_model, inlinemodel=references[i % len(references)], foreign_default=None
+        )
     with CaptureQueriesContext(connection) as captured:
         formset = PlainStackedInline(MyModel, request, my_model, {}, None).construct_formset()
         render_to_string("django_webix/include/edit_inline/tabular.js", {"inline": formset})

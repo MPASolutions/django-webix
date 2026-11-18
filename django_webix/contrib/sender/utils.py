@@ -82,7 +82,8 @@ def get_messages_read_required(request: "HttpRequest", queryset: "QuerySet | Non
     send_methods_read_required = []
     for send_method in CONF["send_methods"]:
         if send_method.get("read_required", False):
-            send_methods_read_required.append(send_method["function"])
+            # MessageSent.send_method stores "<method>.<function>"
+            send_methods_read_required.append("{}.{}".format(send_method["method"], send_method["function"]))
     queryset = queryset.filter(
         Q(message_sent__send_method__in=send_methods_read_required)
         | Q(message_sent__typology__read_required=True)
@@ -148,7 +149,8 @@ def _resolve_recipients_instances(recipients: dict[str, list[int]]) -> list:
     _recipients_instance = list(set(_recipients_instance))
 
     # 1.b Recupero i contatti collegati ai destinatari principali
-    for _recipient in _recipients_instance:
+    # Iterate over a copy: appended related contacts must not be visited again (a cycle would grow forever)
+    for _recipient in list(_recipients_instance):
         if hasattr(_recipient, "get_sms_related"):
             for related in _recipient.get_sms_related:
                 if not issubclass(related.__class__, DjangoWebixSender):

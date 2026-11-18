@@ -27,7 +27,7 @@ def test_extra_fields_models_registered():
 
 @pytest.mark.django_db
 def test_validator_models_registered():
-    from django_webix.contrib.validator import models as validator_models
+    from django_webix.contrib.validator import models as validator_models  # noqa: F401 (the module must import)
 
     model_classes = [m for m in apps.get_app_config("dwvalidator").get_models()]
     assert len(model_classes) > 0
@@ -36,19 +36,11 @@ def test_validator_models_registered():
 @pytest.mark.django_db
 def test_extra_fields_tables_exist():
     """Migrations should have created dwextra_fields_* tables."""
-    with connection.cursor() as cursor:
-        cursor.execute(
-            "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'dwextra_fields_%'"
-        )
-        tables = {row[0] for row in cursor.fetchall()}
+    tables = {t for t in connection.introspection.table_names() if t.startswith("dwextra_fields_")}
     assert any("modelfield" in t for t in tables)
 
 
 @pytest.mark.django_db
 def test_validator_tables_exist():
-    with connection.cursor() as cursor:
-        cursor.execute(
-            "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'dwvalidator_%'"
-        )
-        tables = {row[0] for row in cursor.fetchall()}
+    tables = {t for t in connection.introspection.table_names() if t.startswith("dwvalidator_")}
     assert len(tables) > 0

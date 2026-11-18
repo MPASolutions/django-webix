@@ -15,4 +15,5 @@ def get_default_user_cost(self, send_method: str, context=None, *args, **kwargs)
     method, _ = send_method.split(".", 1)
     method_config = get_config_from_settings(method, user=self, context=context)
 
-    return method_config.get("cost", 0.0)
+    # a send method may have no config at all (e.g. storage): no cost then
+    return (method_config or {}).get("cost", 0.0)

@@ -2,6 +2,7 @@
 
 from django.db import models
 from django.utils import timezone
+from django_webix.contrib.extra_fields.models_mixin import ExtraFieldsModel
 
 
 class MyModel(models.Model):
@@ -201,3 +202,11 @@ class ComplexModel(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class Magazine(ExtraFieldsModel):
+    title = models.CharField(max_length=200)
+    note = models.CharField(max_length=200, blank=True, default="")
+
+    def __str__(self):
+        return self.title

@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.sites",
+    "django.contrib.humanize",  # required by the sender templates (docs/contrib/sender/usage.rst)
     "sorl.thumbnail",
     "django_webix",
     "django_webix.contrib.admin",

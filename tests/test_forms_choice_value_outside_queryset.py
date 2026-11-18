@@ -231,7 +231,10 @@ def test_saved_value_is_not_repeated_by_joins_on_multi_valued_relations(request_
 
     form.get_elements
 
-    assert list(form.fields["author"].queryset) == [levi, retired]
+    # Author has no ordering: the rows come in the order of the database
+    authors = list(form.fields["author"].queryset)
+    assert len(authors) == 2
+    assert set(authors) == {levi, retired}
 
 
 def test_saved_value_outside_queryset_is_valid_and_saved_unchanged(
