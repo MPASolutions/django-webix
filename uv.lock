@@ -419,8 +419,6 @@ wheels = [
 name = "django-webix"
 source = { editable = "." }
 dependencies = [
-    { name = "amqp" },
-    { name = "billiard" },
     { name = "celery" },
     { name = "django" },
     { name = "django-extra-views" },
@@ -430,7 +428,6 @@ dependencies = [
     { name = "django-two-factor-auth" },
     { name = "django-user-agents" },
     { name = "geopandas" },
-    { name = "kombu" },
     { name = "numpy" },
     { name = "pandas" },
     { name = "phonenumbers" },
@@ -440,7 +437,6 @@ dependencies = [
     { name = "requests" },
     { name = "six" },
     { name = "sorl-thumbnail" },
-    { name = "vine" },
     { name = "xlrd" },
 ]
 
@@ -461,8 +457,6 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "amqp", specifier = "==5.4.2" },
-    { name = "billiard", specifier = "==4.3.2" },
     { name = "celery", specifier = "==5.7.0" },
     { name = "coverage", extras = ["toml"], marker = "extra == 'dev'", specifier = ">=7.0" },
     { name = "django", specifier = ">=6.0,<6.1" },
@@ -476,7 +470,6 @@ requires-dist = [
     { name = "django-user-agents", specifier = "==0.4.0" },
     { name = "feincms", marker = "extra == 'dev'" },
     { name = "geopandas", specifier = "==1.2.0" },
-    { name = "kombu", specifier = "==5.7.0" },
     { name = "model-bakery", marker = "extra == 'dev'", specifier = ">=1.20" },
     { name = "numpy", specifier = "==2.5.4" },
     { name = "openpyxl", marker = "extra == 'dev'", specifier = ">=3.1" },
@@ -493,7 +486,6 @@ requires-dist = [
     { name = "requests", specifier = "==2.34.2" },
     { name = "six", specifier = "==1.17.0" },
     { name = "sorl-thumbnail", specifier = "==13.4.0" },
-    { name = "vine", specifier = "==5.1.0" },
     { name = "xlrd", specifier = "==2.0.2" },
 ]
 provides-extras = ["dev"]
