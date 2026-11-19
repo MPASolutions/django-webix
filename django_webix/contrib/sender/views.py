@@ -22,7 +22,7 @@ from django.db.models import (
     Value,
     When,
 )
-from django.db.models.functions import Cast, Left, StrIndex, Substr
+from django.db.models.functions import Cast, Coalesce, Left, StrIndex, Substr
 from django.http import (
     Http404,
     HttpRequest,
@@ -462,29 +462,26 @@ class SenderMessagesListView(WebixListView):
     title = _("Messages")
     order_by = ["-creation_date"]
 
-    def _get_objects_datatable_values(self, qs: QuerySet) -> list[dict]:
-        data = super()._get_objects_datatable_values(qs)
-
-        # Group object_ids by content_type to batch-fetch
-        ct_objects = {}
-        for value in data:
-            ct_id = value["content_type__id"]
-            ct_objects.setdefault(ct_id, set()).add(value["object_id"])
-
-        # Batch-fetch all instances per content_type (1 query per type instead of N)
-        instances_cache = {}
-        for ct_id, object_ids in ct_objects.items():
-            content_type = ContentType.objects.get_for_id(ct_id)
-            model_class = content_type.model_class()
-            if model_class is not None:
-                instances_cache[ct_id] = model_class.objects.in_bulk(list(object_ids))
-
-        # Assign recipient_str from cache
-        for value in data:
-            ct_id = value["content_type__id"]
-            instance = instances_cache.get(ct_id, {}).get(value["object_id"])
-            value["recipient_str"] = str(instance) if instance else ""
-        return data
+    def annotate_recipient_str(self, qs: QuerySet) -> QuerySet:
+        """Recipient representation in SQL, from `get_representation` of every configured recipient model"""
+        whens = []
+        for recipient_config in CONF["recipients"]:
+            app_label, model = recipient_config["model"].lower().split(".")
+            model_class = apps.get_model(app_label=app_label, model_name=model)
+            whens.append(
+                When(
+                    content_type=ContentType.objects.get_for_model(model_class),
+                    # _base_manager: the name must show even if the default manager filters the recipient out
+                    then=Subquery(
+                        model_class._base_manager.filter(pk=OuterRef("object_id"))
+                        .annotate(_recipient_str=Cast(model_class.get_representation(), CharField()))
+                        .values("_recipient_str")[:1]
+                    ),
+                )
+            )
+        return qs.annotate(
+            recipient_str=Coalesce(Case(*whens, default=Value(None), output_field=CharField()), Value(""))
+        )
 
     def get_fields(self) -> list[dict]:
         _fields = [
@@ -543,12 +540,13 @@ class SenderMessagesListView(WebixListView):
             },
             {
                 "field_name": "recipient_str",
-                "queryset_exclude": True,
                 "datalist_column": format_lazy(
                     """{{
                         id: "recipient_str",
-                        header: ["{}"],
+                        serverFilterType: "icontains",
+                        header: ["{}", {{content: "serverFilter"}}],
                         adjust: "all",
+                        sort: "server",
                         maxWidth: 150,
                     }}""",
                     escapejs(_("Interested")),
@@ -676,6 +674,8 @@ class SenderMessagesListView(WebixListView):
         # Filter message typologiesgroup
         if self.kwargs is not None and self.kwargs.get("typologiesgroup_pk") is not None:
             qs = qs.filter(message_sent__typology__messagetypologiesgroup__id=self.kwargs.get("typologiesgroup_pk"))
+
+        qs = self.annotate_recipient_str(qs)
 
         # Annotate attachments
         app_label, model = CONF["attachments"]["model"].lower().split(".")
