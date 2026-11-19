@@ -1251,9 +1251,10 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         """
         Computes the total number of objects in the queryset.
 
-        This method optimizes the count operation by using `only()` to fetch only the primary
-        key field if possible. For complex queries (e.g., those involving `UNION`), it falls
-        back to the standard `count()` method.
+        This method optimizes the count operation by counting only the primary keys if possible:
+        annotations are left out unless a filter uses them, and a distinct queryset counts each
+        object once, as the datatable shows it. For complex queries (e.g., those involving
+        `UNION`), it falls back to the standard `count()` method.
 
         Args:
             queryset (QuerySet): The queryset to count.
@@ -1271,7 +1272,8 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
             if "UNION" in qs_query or pk_field not in model_fields:
                 total_count = queryset.count()
             else:  # optimized count
-                total_count = queryset.only(pk_field).count()
+                # only() keeps the annotations: on a distinct queryset the database computed them for every row
+                total_count = queryset.order_by().values(pk_field).count()
         return total_count
 
     def json_response(self, request: HttpRequest, *args, **kwargs) -> JsonResponse:
