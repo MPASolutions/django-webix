@@ -165,7 +165,7 @@ class DjangoWebixSender(Model):
         :return: F object
         """
 
-        return NotImplementedError(_("`get_representation` not implemented!"))
+        raise NotImplementedError(_("`get_representation` not implemented!"))
 
 
 class CustomerTypology(Model):
