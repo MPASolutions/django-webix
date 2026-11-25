@@ -6,8 +6,9 @@ The commands_manager urls are not in tests/urls.py: they are mounted here with p
 from unittest.mock import patch
 
 import pytest
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Permission, User
 from django.core.management.base import BaseCommand
+from django.test import override_settings
 from django.urls import include, path, reverse
 from django.utils import timezone
 from django_webix.contrib.commands_manager import views_js
@@ -58,11 +59,20 @@ def logged(client):
     return client
 
 
+@pytest.fixture
+def operator(client):
+    user = User.objects.create_user("cm-operator", password="x")
+    user.user_permissions.add(Permission.objects.get(codename="change_commandexecution"))
+    client.force_login(user)
+    return client
+
+
 def parameters(client, command):
     commands = {"esporta": "tests"}
     with (
         patch.object(views_js, "get_commands", return_value=commands),
         patch.object(views_js, "load_command_class", return_value=command),
+        override_settings(COMMANDS_MANAGER_ENABLED=["esporta"]),
     ):
         return client.get(reverse("dwcommands_manager.commandexecution.parameters", args=["esporta"]))
 
@@ -96,6 +106,12 @@ class TestCommandParameters:
         response = logged.get(reverse("dwcommands_manager.commandexecution.parameters", args=["non_esiste"]))
         assert response.status_code == 404
 
+    def test_command_not_enabled_is_not_found(self, logged):
+        """An installed command outside COMMANDS_MANAGER_ENABLED does not describe its options"""
+        with patch.object(views_js, "get_commands", return_value={"esporta": "tests"}):
+            response = logged.get(reverse("dwcommands_manager.commandexecution.parameters", args=["esporta"]))
+        assert response.status_code == 404
+
     def test_anonymous_is_sent_to_login(self, client):
         response = client.get(reverse("dwcommands_manager.commandexecution.parameters", args=["esporta"]))
         assert response.status_code == 302
@@ -117,11 +133,11 @@ class TestCommandParameters:
 
 
 class TestCommandExecute:
-    def test_execution_is_started_in_background(self, logged):
+    def test_execution_is_started_in_background(self, operator):
         execution = CommandExecution.objects.create(description="Pulizia", command_name="clearsessions")
         before = timezone.now()
         with patch.object(views_js, "execute_command_task") as task:
-            response = logged.get(reverse("dwcommands_manager.commandexecution.execute", args=[execution.pk]))
+            response = operator.post(reverse("dwcommands_manager.commandexecution.execute", args=[execution.pk]))
         assert response.status_code == 200
         assert response.json() == {"status": True}
         task.delay.assert_called_once_with(execution.pk)
@@ -129,8 +145,24 @@ class TestCommandExecute:
         assert execution.last_execution_state == "started"
         assert execution.last_execution_date >= before
 
-    def test_unknown_execution_is_not_found(self, logged):
+    def test_unknown_execution_is_not_found(self, operator):
         with patch.object(views_js, "execute_command_task") as task:
-            response = logged.get(reverse("dwcommands_manager.commandexecution.execute", args=[999]))
+            response = operator.post(reverse("dwcommands_manager.commandexecution.execute", args=[999]))
         assert response.status_code == 404
+        task.delay.assert_not_called()
+
+    def test_get_does_not_start_the_command(self, operator):
+        """A link opened by a logged user must not start a command"""
+        execution = CommandExecution.objects.create(description="Pulizia", command_name="clearsessions")
+        with patch.object(views_js, "execute_command_task") as task:
+            response = operator.get(reverse("dwcommands_manager.commandexecution.execute", args=[execution.pk]))
+        assert response.status_code == 405
+        task.delay.assert_not_called()
+
+    def test_user_without_permission_is_refused(self, logged):
+        """Starting a command needs the change permission on the executions"""
+        execution = CommandExecution.objects.create(description="Pulizia", command_name="clearsessions")
+        with patch.object(views_js, "execute_command_task") as task:
+            response = logged.post(reverse("dwcommands_manager.commandexecution.execute", args=[execution.pk]))
+        assert response.status_code == 403
         task.delay.assert_not_called()

@@ -48,10 +48,10 @@ class WebixDeleteView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, Dele
     def dispatch(self, *args, **kwargs) -> HttpResponse:
         self.object = self.get_object()
         if self.request.method == "GET":
-            if self.request.GET.get("json", None) is not None:
-                return self.get_json()
             if not self.has_view_permission(request=self.request, obj=self.object):
                 raise PermissionDenied(_("View permission is not allowed"))
+            if self.request.GET.get("json", None) is not None:
+                return self.get_json()
         else:
             if not self.has_delete_permission(request=self.request, obj=self.object):
                 raise PermissionDenied(_("Delete permission is not allowed"))

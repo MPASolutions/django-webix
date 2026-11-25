@@ -50,7 +50,13 @@ from django_webix.contrib.sender.models import (
     MessageTypology,
     MessageUserRead,
 )
-from django_webix.contrib.sender.utils import get_extra_context, get_messages_limit_user, send_mixin, user_can_send
+from django_webix.contrib.sender.utils import (
+    get_extra_context,
+    get_messages_limit_user,
+    get_visible_recipients,
+    send_mixin,
+    user_can_send,
+)
 from django_webix.views import WebixListView, WebixTemplateView
 
 if apps.is_installed("django_webix.contrib.filter"):
@@ -238,6 +244,10 @@ class SenderSendView(SenderPermissionMixin, View):
             recipients = json.loads(request.POST.get("recipients", "{}"))
         except json.JSONDecodeError:
             return HttpResponseBadRequest("Invalid JSON in recipients")
+        try:
+            recipients = get_visible_recipients(recipients, request)
+        except (LookupError, TypeError, ValueError):
+            return HttpResponseBadRequest("Invalid recipients")
         presend = request.POST.get("presend", None)
 
         # Optional scheduled send: parse/validate the requested datetime (on both the

@@ -1,7 +1,9 @@
 # noinspection PyUnresolvedReferences
 from argparse import Action, _StoreFalseAction, _StoreTrueAction
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.core.management import get_commands, load_command_class
 from django.db.models import QuerySet
 from django.http import Http404, HttpRequest, JsonResponse
@@ -10,7 +12,7 @@ from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import DetailView
 from django_webix.contrib.commands_manager.models import CommandExecution
-from django_webix.contrib.commands_manager.tasks import execute_command_task
+from django_webix.contrib.commands_manager.tasks import COMMON_OPTIONS, execute_command_task
 
 # example fields command parameters
 # arguments = [
@@ -64,7 +66,8 @@ def arg_elaborate(arg: Action, par: dict) -> dict:
 class CommandParameters(DetailView):
     def get_object(self, queryset: QuerySet | None = None) -> str:
         command_name = self.kwargs.get("command_name")
-        if command_name not in get_commands():
+        # only the commands offered by the manager describe their options
+        if command_name not in get_commands() or command_name not in settings.COMMANDS_MANAGER_ENABLED:
             raise Http404(_("Invalid command name"))
         else:
             return command_name
@@ -76,22 +79,7 @@ class CommandParameters(DetailView):
         pars = command.create_parser(app_name, command_name)
         args_p = pars._action_groups[0]._group_actions
         # the options every Django command has are not shown in the form
-        args = [
-            arg
-            for arg in pars._action_groups[1]._group_actions
-            if arg.dest
-            not in (
-                "help",
-                "version",
-                "verbosity",
-                "settings",
-                "pythonpath",
-                "traceback",
-                "no_color",
-                "force_color",
-                "skip_checks",
-            )
-        ]
+        args = [arg for arg in pars._action_groups[1]._group_actions if arg.dest not in COMMON_OPTIONS]
         params = []
         for _id, arg_p in zip(range(len(args_p)), args_p):
             par = {"field_name": arg_p.dest, "pos_id": _id}
@@ -111,8 +99,13 @@ class CommandParameters(DetailView):
 @method_decorator(login_required, name="dispatch")
 class CommandExecute(DetailView):
     model = CommandExecution
+    # a command can write or load the server: never from a link, only from who can change the executions
+    http_method_names = ["post"]
 
-    def get(self, request: HttpRequest, *args, **kwargs) -> JsonResponse:
+    def post(self, request: HttpRequest, *args, **kwargs) -> JsonResponse:
+        opts = CommandExecution._meta
+        if not request.user.has_perm("{}.change_{}".format(opts.app_label, opts.model_name)):
+            raise PermissionDenied
         ce = self.get_object()
         ce.last_execution_state = "started"
         ce.last_execution_date = timezone.now()

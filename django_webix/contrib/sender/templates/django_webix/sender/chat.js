@@ -1,4 +1,4 @@
-{% load static i18n send_methods_utils %}
+{% load static i18n send_methods_utils django_webix_utils %}
 
 {% user_can_send as can_send %}
 
@@ -47,7 +47,7 @@
                                         pk: {{ recipient.id }},
                                         send_method: "{{ recipient.send_method }}",
                                         contenttype: "{{ recipient.contenttype }}",
-                                        representation: "{{ recipient.representation }}",
+                                        representation: "{{ recipient.representation|escape_webix|escapejs }}",
                                         last_message: "{{ recipient.last_message|date }}"
                                       },
                                   {% endfor %}

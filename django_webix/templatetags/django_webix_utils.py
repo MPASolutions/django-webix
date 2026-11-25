@@ -52,6 +52,15 @@ def is_installed_djangowebixfilter() -> bool:
     return apps.is_installed("django_webix.contrib.filter")
 
 
+@register.simple_tag(name="webix_escape_datatables")
+def webix_escape_datatables() -> bool:
+    """Every datatable and treetable shows its values as text, unless WEBIX_ESCAPE_DATATABLES is False"""
+    if hasattr(settings, "WEBIX_ESCAPE_DATATABLES"):
+        return settings.WEBIX_ESCAPE_DATATABLES
+    else:
+        return True
+
+
 @register.simple_tag(name="webix_history_enable")
 def webix_history_enable() -> bool:
     if hasattr(settings, "WEBIX_HISTORY_ENABLE"):

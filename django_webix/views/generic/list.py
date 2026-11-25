@@ -608,6 +608,8 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
             return
         lookup_paths = self.get_lookup_paths()
         check_lookups(lookups, lambda lookup: self.lookup_allowed(lookup, lookup_paths))
+        # the filters of the merger trust the paths the list declares
+        self.request.webix_lookups_checked = True
 
     def get_method_choices_filters(self, field_name: str) -> str:
         # usually DB distinct and order by are slower than distinct by python set

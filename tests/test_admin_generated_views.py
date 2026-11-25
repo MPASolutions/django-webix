@@ -13,6 +13,7 @@ from django.test import RequestFactory
 from django.urls import include, path, reverse
 from django_webix.contrib.admin import AdminWebixSite, ModelWebixAdmin
 from django_webix.forms import WebixModelForm
+from django_webix.views.generic.base import WebixUrlMixin
 from tests.app_name.models import Author, Book, Genre
 
 MOBILE_UA = (
@@ -81,6 +82,8 @@ class BookAdmin(ModelWebixAdmin):
 
     def get_url_list(self, view):
         CALLS.append(("get_url_list", view))
+        if STATE.get("no_list_url"):
+            return None
         return CUSTOM_LIST_URL
 
     def get_success_url(self, view, next_step=None):
@@ -286,6 +289,11 @@ class TestPlainAdminViews:
         assert response.status_code == 302
         assert response["Location"] == url("author", "list")
 
+    def test_missing_object_without_a_list_url_stays_404_with_history(self, su_client, settings, monkeypatch):
+        settings.WEBIX_HISTORY_ENABLE = True
+        monkeypatch.setattr(WebixUrlMixin, "get_url_list", lambda self: None)
+        assert su_client.get(url("author", "update", pk=999)).status_code == 404
+
     def test_list_view_without_columns_has_no_fields(self, superuser, monkeypatch):
         monkeypatch.setattr(admin_of(Author), "list_display", [])
         view = view_instance(Author, "list", request_for(superuser))
@@ -342,6 +350,12 @@ class TestHookedAdminFormViews:
         response = su_client.get(url("book", "update", pk=book.pk))
         assert response.status_code == 302
         assert response["Location"] == CUSTOM_LIST_URL
+
+    def test_admin_dispatch_404_without_a_list_url_stays_404_with_history(self, su_client, book, settings):
+        settings.WEBIX_HISTORY_ENABLE = True
+        STATE["raise_404"] = True
+        STATE["no_list_url"] = True
+        assert su_client.get(url("book", "update", pk=book.pk)).status_code == 404
 
     def test_url_hooks_receive_the_view(self, superuser, book):
         view = view_instance(Book, "change", request_for(superuser), pk=book.pk)

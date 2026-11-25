@@ -137,6 +137,65 @@ Optional Settings
      - ``True``
      - Whether to show a confirmation dialog before bulk delete actions. Set to ``False`` to
        skip confirmation.
+   * - ``WEBIX_ESCAPE_DATATABLES``
+     - ``True``
+     - Every datatable and treetable, also the ones written by hand in a template, shows the values of its columns
+       without ``template`` as text. A column that receives HTML written on purpose by the code is marked
+       ``html: true``; older versions ignore the key, so it can be added before upgrading. ``False`` writes the values
+       as HTML again, also in the lists of the package and in ``escape_datatable_columns``. The setting is read
+       inside the template fragment cached as ``dwx_webix_ext`` for 86400 seconds: after changing it, clear the
+       cached fragments of the package (the cache keys starting with ``template.cache.dwx_``), or the pages keep
+       the previous behaviour until the fragment expires.
+   * - ``WEBIX_PROTECTED_LOOKUPS``
+     - see below
+     - Models and fields that the lookups sent by the client never reach: filters and ``to_field``
+       of the autocomplete, ``filters`` and ``LOCKEDFILTER`` outside a Webix list (a list allows only
+       the paths it declares). The password is always refused, whatever this setting says.
+   * - ``WEBIX_VALIDATOR_ZIP_MAX_SIZE``
+     - ``524288000`` (500 MB)
+     - Bytes that the files of a zipped shapefile can take once extracted by the import validator. A
+       larger archive is refused before anything is written on disk (see the validator documentation).
+
+
+Protected lookups
+~~~~~~~~~~~~~~~~~
+
+``WEBIX_PROTECTED_LOOKUPS`` is a dict with three keys:
+
+- ``models``: labels of the models a lookup can never enter. Default: the OAuth2 models of
+  ``django-oauth-toolkit`` (read from the ``OAUTH2_PROVIDER_*_MODEL`` settings), ``sessions.Session``
+  and ``authtoken.Token``. The autocomplete never lists these models.
+- ``fields``: label of a model and the fields a lookup can never reach. Default: ``email``,
+  ``last_login``, ``is_superuser`` and ``is_staff`` of ``AUTH_USER_MODEL``.
+- ``allowed``: label of the model of the request and the paths let through anyway, with any lookup
+  after them, in the ``to_field`` and in the ``query_string`` filters of the autocomplete. The search
+  by term of the autocomplete is not a client lookup: it uses the ``autocomplete_search_fields`` of the
+  model and does not depend on this key. Default: none.
+
+.. warning::
+
+    A key you set **replaces** its default, it does not add to it; the keys you do not set keep their
+    default. Setting ``fields`` for one of your models drops the protection of ``email``,
+    ``last_login``, ``is_superuser`` and ``is_staff`` of the user, setting ``models`` drops the tokens
+    and the sessions. To extend a key, write its default again next to your labels.
+
+.. code-block:: python
+
+    WEBIX_PROTECTED_LOOKUPS = {
+        # the default of the key is written again: the fields of the user stay protected
+        'fields': {
+            'users.user': ['email', 'last_login', 'is_superuser', 'is_staff'],
+            'shop.customer': ['tax_code'],
+        },
+        # to_field and query_string of the autocomplete of the users can use the email
+        'allowed': {'users.user': ['email']},
+    }
+
+A field of ``fields`` is compared with the model that **defines** it. A field inherited from a parent
+of a multi-table inheritance belongs to the parent: write it under the label of the parent, the label
+of the child protects nothing. A proxy shares the table of its concrete model, so in ``models`` and in
+``fields`` the label of a proxy stands for its concrete model and protects it with all its proxies.
+The keys of ``allowed`` are the label of the model of the request as it is, proxy included.
 
 
 Complete Minimal ``settings.py`` Example

@@ -123,7 +123,7 @@ $$("{{ webix_container_id }}").addView({
             label: '<span title="{{_("Reload")|escapejs}}" class="webix_icon fas fa-undo"></span>',
             autowidth: true,
             click: function () {
-                load_js('{% if object.pk %}{{url_update}}{% else %}{{url_create}}{% endif %}');
+                load_js('{% if object.pk %}{{ url_update|escapejs }}{% else %}{{ url_create|escapejs }}{% endif %}');
             }
         }
         {% endif %}

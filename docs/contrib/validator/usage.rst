@@ -345,6 +345,13 @@ ZIP files containing shapefiles (``.shp``, ``.dbf``, ``.prj``, ``.shx``) are aut
 detected and read using ``geopandas``. The geometry column is converted to EWKT format with
 the SRID from the ``.prj`` file.
 
+Only the files of the shapefile (``.shp``, ``.dbf``, ``.prj``, ``.shx``, ``.cpg``) are extracted, the
+other files of the archive are ignored. When they exceed ``WEBIX_VALIDATOR_ZIP_MAX_SIZE`` bytes once
+extracted (default 500 MB) the file is refused before anything is written on disk. The shapefile is
+read where the extraction wrote it, inside a temporary directory, whatever the names of the members
+(``../`` included). A file that is not a zip, or a member whose content does not match its CRC, is a
+validation error of the file.
+
 Use a form with a ``GeometryField`` to import spatial data:
 
 .. code-block:: python

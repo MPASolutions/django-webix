@@ -97,6 +97,18 @@ function load_js(lnk, hide, area, method, data, headers, dataType, abortAllPendi
                     nativeXhr = $.ajaxSettings.xhr();
                     return nativeXhr;
                 },
+                {# the XHR follows a redirect to another site: its script runs only if the answer comes from this site, otherwise the request fails #}
+                converters: {
+                    "text script": function (text) {
+                        var finalUrl = new URL((nativeXhr !== null && nativeXhr.responseURL) || lnk, window.location.href);
+                        if (finalUrl.origin !== window.location.origin) {
+                            console.warn('load_js: answer from outside this site, not run', finalUrl.href);
+                            throw new Error('load_js: answer from outside this site');
+                        }
+                        $.globalEval(text);
+                        return text;
+                    }
+                },
             }, ajaxExtra)).done(function (msg) {
                 if (typeof done === 'function') {
                     return done(msg);

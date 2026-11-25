@@ -17,6 +17,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from django import forms
 from django.contrib.auth.models import User
 from django.template.loader import render_to_string
 from django.test import modify_settings
@@ -114,6 +115,17 @@ def browser():
 @pytest.fixture
 def page(browser):
     """A page with webix and the package extensions (tootipButton), served from disk"""
+    yield from open_page(browser)
+
+
+@pytest.fixture
+def page_without_datatable_escape(browser, settings):
+    """The same page with WEBIX_ESCAPE_DATATABLES turned off"""
+    settings.WEBIX_ESCAPE_DATATABLES = False
+    yield from open_page(browser)
+
+
+def open_page(browser):
     files = {"/webix.min.js": _webix_file("webix.min.js"), "/webix.min.css": _webix_file("webix.min.css")}
     extensions = render_to_string("django_webix/include/utils/webix_extensions.js")
     new_page = browser.new_page()
@@ -376,6 +388,20 @@ def test_failure_blocking_objects(page, payload):
     assert_text_only(run(page, js), payload)
 
 
+# ---------- refusal of the delete from the list (generic/list.js) ----------
+
+
+@pytest.mark.parametrize("payload", PAYLOADS)
+def test_list_delete_refusal_title(page, superuser_client, payload):
+    """The reason read from `?json` of the delete view becomes the title of the confirm box"""
+    js = superuser_client.get(reverse("app_name:book.list")).content.decode()
+    titles = [t for t in re.findall(r"webix\.confirm\(\{\s*title: (.+),\n", js) if "info_no_delete_permission" in t]
+    assert len(titles) == 1, js
+    msg = json.dumps({"has_delete_permission": False, "info_no_delete_permission": [payload]})
+    code = "const msg = %s; webix.confirm({title: %s, ok: 'ok', cancel: 'no'});" % (msg, titles[0])
+    assert_text_only(run(page, code), payload)
+
+
 # ---------- title of the list (generic/list.js) ----------
 
 
@@ -386,6 +412,127 @@ def test_list_title(page, superuser_client, monkeypatch, payload):
     assert_text_only(
         run_pieces(page, [("template", lit) for lit in literals(js, "template", mark_of(payload))]), payload
     )
+
+
+def test_list_does_not_write_the_requested_url(superuser_client, settings):
+    """The requested URL never reaches the list script: a query string closing a comment would run as code"""
+    settings.WEBIX_HISTORY_ENABLE = True
+    url = reverse("app_name:book.list") + "?x=*/globalThis.pwned=1/*"
+    js = superuser_client.get(url).content.decode()
+    assert "globalThis.pwned" not in js
+
+
+# ---------- datatables written by hand in a template ----------
+
+
+def datatable(view, value, column="{id: 'a'}"):
+    return "webix.ui({view: '%s', id: 'dt', columns: [%s], data: [{id: 1, a: %s}]}, $$('content_right'));" % (
+        view,
+        column,
+        json.dumps(value),
+    )
+
+
+@pytest.mark.parametrize("view", ["datatable", "treetable"])
+@pytest.mark.parametrize("payload", PAYLOADS)
+def test_hand_written_columns_show_text(page, view, payload):
+    """A column without template, in a view written by hand, shows the value as it was typed"""
+    assert_text_only(run(page, datatable(view, payload)), payload)
+
+
+@pytest.mark.parametrize("payload", PAYLOADS)
+def test_refreshed_columns_show_text(page, payload):
+    code = datatable("datatable", payload, column="{id: 'b'}") + "$$('dt').refreshColumns([{id: 'a'}]);"
+    assert_text_only(run(page, code), payload)
+
+
+@pytest.mark.parametrize("view", ["datatable", "treetable"])
+@pytest.mark.parametrize(
+    "change", ["$$('dt').config.columns = [{id: 'a'}];", "$$('dt').config.columns.push({id: 'a'});"]
+)
+def test_columns_of_the_config_refreshed_show_text(page, view, change):
+    """refreshColumns() without columns takes the ones of the config, which do not pass through columns_setter"""
+    code = datatable(view, HTML, column="{id: 'b'}") + change + "$$('dt').refreshColumns();"
+    assert_text_only(run(page, code), HTML)
+
+
+def test_column_with_html_true_keeps_its_markup(page):
+    """html: true marks the HTML written on purpose by the code: it stays HTML"""
+    run(page, datatable("datatable", "<b class='kept'>ok</b>", column="{id: 'a', html: true}"))
+    assert page.evaluate("document.querySelectorAll('.webix_cell b.kept').length") == 1
+
+
+def test_column_with_its_own_template_is_left_as_written(page):
+    column = "{id: 'a', template: function (obj) { return '<b class=\"kept\">' + obj.id + '</b>'; }}"
+    run(page, datatable("datatable", "x", column=column))
+    assert page.evaluate("document.querySelectorAll('.webix_cell b.kept').length") == 1
+
+
+def test_datatable_escape_can_be_turned_off(page_without_datatable_escape):
+    """WEBIX_ESCAPE_DATATABLES = False keeps the old behaviour: the value is written as HTML"""
+    result = run(page_without_datatable_escape, datatable("datatable", HTML))
+    assert result["imgs"] == 1
+
+
+def test_datatable_escape_turned_off_also_in_the_lists_of_the_package(page_without_datatable_escape):
+    """The lists of the package give their columns to escape_datatable_columns: it leaves them as they are"""
+    result = run(
+        page_without_datatable_escape, datatable("datatable", HTML, column="escape_datatable_columns([{id: 'a'}])[0]")
+    )
+    assert result["imgs"] == 1
+
+
+EXPORT_COLUMNS = """[
+    {id: 'a'},
+    {id: 'n'},
+    {id: 'o', options: [{id: 1, value: "Nero d'Avola & co"}]},
+    {id: 'f', format: function (value) { return 'n. ' + value; }},
+    {id: 't', template: function (obj) { return '<b>' + obj.a + '</b>'; }}
+]"""
+
+# Excel, CSV (tags dropped), PDF, Excel with rawValues
+EXPORTED = [
+    [["A & B", 10, "Nero d'Avola & co", "n. 5.5", "<b>A & B</b>"]],
+    [["A & B", 10, "Nero d'Avola & co", "n. 5.5", "A & B"]],
+    [["A & B", 10, "Nero d'Avola & co", "n. 5.5", "<b>A & B</b>"]],
+    [["A & B", 10, 1, 5.5, ""]],
+]
+
+
+def exported(page, columns):
+    """Rows of the export files of a datatable with the EXPORT_COLUMNS"""
+    data = "[{id: 1, a: 'A & B', n: 10, o: 1, f: 5.5}]"
+    code = "webix.ui({view: 'datatable', id: 'dt', columns: %s, data: %s}, $$('content_right'));"
+    run(page, code % (columns % EXPORT_COLUMNS, data))
+    return page.evaluate(
+        """() => [
+        webix.toExcel($$('dt'), {dataOnly: true})[0].exportData.slice(1),
+        webix.toCSV($$('dt'), {dataOnly: true}).slice(1),
+        webix.toPDF($$('dt'), {dataOnly: true})[0].exportData,
+        webix.toExcel($$('dt'), {dataOnly: true, rawValues: true})[0].exportData.slice(1),
+    ]"""
+    )
+
+
+@pytest.mark.parametrize("columns", ["%s", "escape_datatable_columns(%s)"])
+def test_export_writes_the_values(page, columns):
+    """Excel, CSV and PDF get the values of the columns escaped by the package, while the cell shows them as text"""
+    assert exported(page, columns) == EXPORTED
+    assert page.evaluate("document.querySelector('.webix_cell').innerHTML") == "A &amp; B"
+
+
+def test_export_without_the_escape(page_without_datatable_escape):
+    """The files are the ones webix writes without the escape"""
+    assert exported(page_without_datatable_escape, "%s") == EXPORTED
+
+
+def test_cells_drawn_during_an_export_stay_text(page):
+    """A view that draws itself while it is exported (excelviewer shows each sheet) keeps its cells as text"""
+    run(page, datatable("datatable", HTML))
+    page.evaluate(
+        "() => webix.toCSV($$('dt'), {dataOnly: true, filter: function () { $$('dt').render(); return true; }})"
+    )
+    assert_text_only(run(page, ""), HTML)
 
 
 # ---------- name of the uploaded file in the form (forms.py) ----------
@@ -464,6 +611,28 @@ def test_admin_user_name(page, client, payload, url_name):
     )
 
 
+class PasswordResetErrorsForm(forms.Form):
+    """A bound form with a webix field, to put errors on"""
+
+    webix_id = "f"
+    as_webix = "{view: 'text', name: 'email', id: 'id_email'}"
+    email = forms.EmailField()
+
+
+@pytest.mark.parametrize("payload", PAYLOADS)
+def test_admin_password_reset_errors(page, payload):
+    """markInvalid and webix.message write the errors of the form as HTML: an error can repeat what was typed"""
+    form = PasswordResetErrorsForm(data={"email": "a@b.it"})
+    form.is_valid()
+    form.add_error("email", payload)
+    form.add_error(None, payload)
+    js = render_to_string(
+        "django_webix/admin/account/password_reset_form.js",
+        {"form": form, "urls_namespace": "dwadmin", "webix_container_id": "content_right"},
+    )
+    assert_text_only(run(page, js), payload)
+
+
 @pytest.mark.parametrize("payload", PAYLOADS)
 @pytest.mark.parametrize(
     "template_name", ["django_webix/admin/account/password_reset.html", "django_webix/admin/password_change.html"]
@@ -507,6 +676,22 @@ def test_sender_invoices_name(page, payload):
     assert_text_only(
         run_pieces(page, [("template", lit) for lit in literals(js, "template", mark_of(payload))]), payload
     )
+
+
+@pytest.mark.parametrize("payload", PAYLOADS)
+@modify_settings(INSTALLED_APPS={"append": "django.contrib.humanize"})  # the template loads humanize
+def test_sender_chat_message_body(page, payload):
+    """The body of a message is shown as it was typed"""
+    message = {"id": 1, "sender": "s", "body": payload, "position": "left", "color": "#000", "backgroundcolor": "#fff"}
+    js = render_to_string(
+        "django_webix/sender/chat_messages.js",
+        {
+            "request": SimpleNamespace(user=SimpleNamespace(is_anonymous=True)),
+            "recipient": SimpleNamespace(pk=1, representation="r"),
+            "messages": [message],
+        },
+    )
+    assert_text_only(run(page, "webix.ui({id: 'messages', rows: []}, $$('content_right'));" + js), payload)
 
 
 # ---------- contrib.validator: cells of the imported file ----------

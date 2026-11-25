@@ -15,5 +15,6 @@ class ModelFieldAdmin(admin.ModelWebixAdmin):
     inlines = [ModelFieldChoiceInline]
     list_display = ["content_type__model", "label", "field_name", "field_type", "locked"]
     only_superuser = True
+    only_superuser_views = True
 
     delete_permission = False

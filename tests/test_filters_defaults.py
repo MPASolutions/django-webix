@@ -1,17 +1,13 @@
-"""Tests for django_webix.filters.defaults : three RequestFilter subclasses.
+"""Tests for django_webix.filters.defaults : two RequestFilter subclasses.
 
 Covers PARAM None/empty branch and active-filter branch for each.
 """
+
 import json
 
 import pytest
 from django_filtersmerger.params import DictFilterParams
-
-from django_webix.filters.defaults import (
-    DjangoBaseLockedWebixFilter,
-    DjangoBaseSqlFilter,
-    DjangoBaseWebixFilter,
-)
+from django_webix.filters.defaults import DjangoBaseLockedWebixFilter, DjangoBaseWebixFilter
 from tests.app_name.models import Book
 
 
@@ -38,7 +34,6 @@ def test_django_base_webix_filter_is_subclassable():
 def test_param_constants_match_expected():
     assert DjangoBaseLockedWebixFilter.PARAM == "LOCKEDFILTER"
     assert DjangoBaseWebixFilter.PARAM == "filters"
-    assert DjangoBaseSqlFilter.PARAM == "sql"
 
 
 @pytest.mark.django_db
@@ -97,24 +92,8 @@ def test_webix_filter_applies(book):
     assert book in result
 
 
-@pytest.mark.django_db
-def test_sql_filter_no_param_returns_qs_unchanged(book):
-    qs = Book.objects.all()
-    flt = _attach_params(DjangoBaseSqlFilter(), {})
-    assert list(flt.filter_queryset(qs)) == list(qs)
+def test_raw_sql_filter_is_gone():
+    """The filter that put request text in a WHERE clause does not exist: no setting can enable it"""
+    from django_webix.filters import defaults
 
-
-@pytest.mark.django_db
-def test_sql_filter_empty_string_returns_qs_unchanged(book):
-    qs = Book.objects.all()
-    flt = _attach_params(DjangoBaseSqlFilter(), {"sql": ""})
-    assert list(flt.filter_queryset(qs)) == list(qs)
-
-
-@pytest.mark.django_db
-def test_sql_filter_applies_extra_where(book):
-    qs = Book.objects.all()
-    payload = json.dumps(["1=1"])
-    flt = _attach_params(DjangoBaseSqlFilter(), {"sql": payload})
-    result = flt.filter_queryset(qs)
-    assert book in result
+    assert not hasattr(defaults, "DjangoBaseSqlFilter")

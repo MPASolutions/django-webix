@@ -1,5 +1,6 @@
 import copy
 from collections.abc import Callable
+from functools import wraps
 from typing import TYPE_CHECKING
 
 from django import forms
@@ -8,7 +9,7 @@ if TYPE_CHECKING:
     from django_webix.contrib.admin.sites import AdminWebixSite
 from django.apps import apps
 from django.conf import settings
-from django.core.exceptions import FieldDoesNotExist
+from django.core.exceptions import FieldDoesNotExist, ImproperlyConfigured, PermissionDenied
 from django.db import models
 from django.db.models import Case, Field, QuerySet, When
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect
@@ -259,7 +260,8 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
     list_prefetch_related = []  #: M2M/reverse FK fields to prefetch_related in list queryset.
 
     # permission custom
-    only_superuser = False  #: Restrict access to superusers only.
+    only_superuser = False  #: Show the menu entry to superusers only.
+    only_superuser_views = False  #: Restrict every view of the admin to superusers only.
 
     def __init__(self, model: type[models.Model], admin_site: "AdminWebixSite"):
         """
@@ -393,6 +395,15 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
                 return True
             return False
         return super().has_module_permission(request)
+
+    def has_only_superuser_views_permission(self, request: HttpRequest) -> bool:
+        """
+        Checks the `only_superuser_views` restriction: when it is set, only a superuser passes.
+
+        The generated views call it before every permission check and `urls` applies it to every
+        URL of the admin, custom views and extra URLs of `get_urls` included.
+        """
+        return not self.only_superuser_views or request.user.is_superuser
 
     def get_field_traverse(self, path: str) -> Field | str:
         """
@@ -723,7 +734,11 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
                     try:
                         return _admin.dispatch(*args, **kwargs)
                     except Http404:
-                        return HttpResponseRedirect(self.get_url_list())
+                        # no list to go back to: the object is out of the queryset, keep the 404
+                        url_list = self.get_url_list()
+                        if url_list is None:
+                            raise
+                        return HttpResponseRedirect(url_list)
                 else:
                     return _admin.dispatch(*args, **kwargs)
 
@@ -735,7 +750,11 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
                     try:
                         return super(self.__class__, self).dispatch(request, *args, **kwargs)
                     except Http404:
-                        return HttpResponseRedirect(self.get_url_list())
+                        # no list to go back to: the object is out of the queryset, keep the 404
+                        url_list = self.get_url_list()
+                        if url_list is None:
+                            raise
+                        return HttpResponseRedirect(url_list)
                 else:
                     return super(self.__class__, self).dispatch(request, *args, **kwargs)
 
@@ -775,15 +794,23 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
         attrs["module_permission"] = _admin.module_permission
 
         def has_add_permission(self, request: HttpRequest) -> bool:
+            if not _admin.has_only_superuser_views_permission(request):
+                return False
             return _admin.has_add_permission(view=self, request=request)
 
         def has_change_permission(self, request: HttpRequest, obj: models.Model | None = None) -> bool:
+            if not _admin.has_only_superuser_views_permission(request):
+                return False
             return _admin.has_change_permission(view=self, request=request, obj=obj)
 
         def has_delete_permission(self, request: HttpRequest, obj: models.Model | None = None) -> bool:
+            if not _admin.has_only_superuser_views_permission(request):
+                return False
             return _admin.has_delete_permission(view=self, request=request, obj=obj)
 
         def has_view_permission(self, request: HttpRequest, obj: models.Model | None = None) -> bool:
+            if not _admin.has_only_superuser_views_permission(request):
+                return False
             return _admin.has_view_permission(view=self, request=request, obj=obj)
 
         attrs["has_add_permission"] = has_add_permission
@@ -1345,4 +1372,33 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
         Returns:
             list: A list of URL patterns.
         """
-        return self.get_urls()
+        if not self.only_superuser_views:
+            return self.get_urls()
+        # Each URL is wrapped, so custom views and extra URLs of get_urls are closed too
+        _urls = []
+        for url_pattern in self.get_urls():
+            # An include() shares its patterns with whoever includes them: it cannot be wrapped here
+            if not isinstance(url_pattern, URLPattern):
+                raise ImproperlyConfigured(
+                    "{}: only_superuser_views does not support include() in get_urls".format(type(self).__name__)
+                )
+            url_pattern.callback = self.only_superuser_views_required(url_pattern.callback)
+            _urls.append(url_pattern)
+        return _urls
+
+    def only_superuser_views_required(self, view: Callable[..., HttpResponse]) -> Callable[..., HttpResponse]:
+        """
+        Wraps a view of the admin with the `only_superuser_views` restriction.
+
+        The anonymous user is sent to the login as by the generated views, any other user
+        that is not a superuser gets PermissionDenied as a user without permission.
+        """
+
+        @wraps(view)
+        def wrapper(request: HttpRequest, *args, **kwargs) -> HttpResponse:
+            """Denies the request before the view runs."""
+            if not self.has_only_superuser_views_permission(request):
+                raise PermissionDenied(_("View permission is not allowed"))
+            return view(request, *args, **kwargs)
+
+        return script_login_required(wrapper)

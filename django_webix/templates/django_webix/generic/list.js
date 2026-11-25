@@ -7,20 +7,7 @@
 webix.ui([], $$("{{ webix_container_id }}"));
 {% endblock %}
 
-{% block history_url %}
-    {% webix_history_enable as history_enable %}
-    /*
-    function set_history_url(){
-    {% if history_enable %}
-        extra_url = '?state={{ request.get_full_path }}';
-        if ($$('main_content_right') != undefined) {
-        extra_url += '&tab=' + $$('main_content_right').getValue();
-        }
-       // history.pushState(null, null, extra_url);
-    {% endif %}
-    }
-    */
-{% endblock %}
+{% block history_url %}{% endblock %}
 
 {% if model %}
 initWebixFilterPrefix('{{ model|getattr:'_meta'|getattr:'app_label'}}.{{ model|getattr:'_meta'|getattr:'model_name'}}');
@@ -700,7 +687,7 @@ if (
                                         load_js(url_delete, undefined, undefined, undefined, undefined, undefined, undefined, abortAllPending=true);
                                     } else {
                                         webix.confirm({
-                                            title: msg['info_no_delete_permission'].join(', '),
+                                            title: webix.template.escape(msg['info_no_delete_permission'].join(', ')),
                                             ok: "{{_("Continue")|escapejs}}",
                                             cancel: "{{_("Undo")|escapejs}}",
                                         }).then(function(result){

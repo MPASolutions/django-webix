@@ -14,13 +14,11 @@ import json
 
 import pytest
 from django import forms
-from django.contrib.auth.models import AnonymousUser, User
+from django.contrib.auth.models import AnonymousUser
 from django.http import JsonResponse
-from django.test import RequestFactory
-from model_bakery import baker
-
 from django_webix.views import WebixFormView, WebixTemplateView
 from django_webix.views.generic.decorators import DynamicTemplateFormView, action_config
+from model_bakery import baker
 from tests.app_name.models import Book
 from tests.app_name.views import BookListView
 
@@ -60,18 +58,14 @@ class TestActionConfigValidation:
             pass
 
         with pytest.raises(Exception, match="No valid template_view"):
-            action_config(action_key="x", response_type="json", template_view=NotATemplateView)(
-                lambda s, r, q: None
-            )
+            action_config(action_key="x", response_type="json", template_view=NotATemplateView)(lambda s, r, q: None)
 
     def test_bad_form_view_raises(self):
         class NotAFormView:
             pass
 
         with pytest.raises(Exception, match="No valid form_view"):
-            action_config(action_key="x", response_type="json", form_view=NotAFormView)(
-                lambda s, r, q: None
-            )
+            action_config(action_key="x", response_type="json", form_view=NotAFormView)(lambda s, r, q: None)
 
     def test_allowed_permissions_default_empty(self):
         wrapped = action_config(action_key="x", response_type="json")(lambda s, r, q: None)
@@ -162,9 +156,7 @@ class TestTemplateViewBranch:
     def test_template_view_post_renders(self, author, rf):
         baker.make("app_name.Book", author=author, isbn="tv-1")
 
-        @action_config(
-            action_key="tv_test", response_type="script", template_view=_SimpleTemplateView
-        )
+        @action_config(action_key="tv_test", response_type="script", template_view=_SimpleTemplateView)
         def my_action(self, request, qs):
             return JsonResponse({"ok": True})
 
@@ -180,3 +172,31 @@ class TestDynamicTemplateFormView:
     def test_class_inherits_webix_form_view(self):
         # DynamicTemplateFormView extends WebixFormView; verify import
         assert issubclass(DynamicTemplateFormView, WebixFormView)
+
+
+@pytest.mark.django_db
+class TestDynamicBranch:
+    def _render(self, rf, author, all_value):
+        baker.make("app_name.Book", author=author, isbn="dy-1")
+
+        @action_config(action_key="dy_test", response_type="json", dynamic=True, form=_SimpleForm)
+        def my_action(self, request, qs, form):
+            return JsonResponse({"ok": True})
+
+        request = rf.post("/mymodel/list", {"dynamic": "true", "all": all_value})
+        request.user = AnonymousUser()
+        view = _bound_view(request)
+        response = my_action(view, request, Book.objects.all())
+        response.render()
+        return response
+
+    def test_all_is_written_as_javascript_boolean(self, author, rf):
+        response = self._render(rf, author, "true")
+        assert response.status_code == 200
+        assert response.context_data["all"] is True
+        assert b"'.split(','),\n                                    true," in response.content
+
+    def test_all_does_not_inject_code(self, author, rf):
+        response = self._render(rf, author, "alert(document.domain)")
+        assert b"alert(document.domain)" not in response.content
+        assert response.context_data["all"] is False

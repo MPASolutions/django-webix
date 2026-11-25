@@ -8,6 +8,7 @@ from collections import OrderedDict
 import magic
 import numpy as np
 import pandas as pd
+from django.conf import settings
 from django.contrib.gis import forms
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.db import models
@@ -65,7 +66,14 @@ ERR_MSG = {
     "ZIP_SHP": gettext_lazy(
         "The zip file is supported only if the following files are contained .shp, .dbf, .prj, .shx"
     ),
+    "ZIP_TOO_LARGE": gettext_lazy("The files of the zip are too large once extracted, the limit is {} bytes"),
+    "ZIP_BAD": gettext_lazy("The zip file is damaged or it is not a zip file"),
 }
+
+# files of a zipped shapefile written on disk, the others in the archive are ignored
+SHAPEFILE_EXTENSIONS = ["shp", "dbf", "prj", "shx", "cpg"]
+# default of WEBIX_VALIDATOR_ZIP_MAX_SIZE: bytes of those files once extracted
+ZIP_MAX_SIZE = 500 * 1024 * 1024
 
 
 class ValidationError(Exception):
@@ -540,26 +548,54 @@ class ImportValidator:
 
                     # decompress everything into temp dir and then read with geopandas
                     with tempfile.TemporaryDirectory() as tmpdir:
-                        # raise Exception(filepath_or_buffer, type(filepath_or_buffer), filepath_or_buffer.read())
-                        zp = zipfile.ZipFile(self.filepath_or_buffer)
                         core_file = ""
                         files_ext_necessary = ["shp", "dbf", "prj", "shx"]
                         files_ext = []
                         all_files = True
+                        bad_zip = False
+                        zip_max_size = (
+                            settings.WEBIX_VALIDATOR_ZIP_MAX_SIZE
+                            if hasattr(settings, "WEBIX_VALIDATOR_ZIP_MAX_SIZE")
+                            else ZIP_MAX_SIZE
+                        )
 
-                        for name in zp.namelist():
-                            ext_file = os.path.splitext(name)[-1].lower().lstrip(".")
-                            files_ext.append(ext_file)
-                            if ext_file == "shp":
-                                core_file = tmpdir + "/" + name
-                            zp.extract(name, tmpdir)
+                        # a file that is not a zip, or a member whose CRC does not match, is a validation error
+                        try:
+                            with zipfile.ZipFile(self.filepath_or_buffer) as zp:
+                                # only the files of the shapefile reach the disk, and only if their size stays under
+                                # the limit (a small archive can grow to fill the disk or the memory of the worker)
+                                members = [
+                                    info
+                                    for info in zp.infolist()
+                                    if os.path.splitext(info.filename)[-1].lower().lstrip(".") in SHAPEFILE_EXTENSIONS
+                                ]
+                                too_large = sum(info.file_size for info in members) > zip_max_size
 
-                        zp.close()
+                                for info in members:
+                                    ext_file = os.path.splitext(info.filename)[-1].lower().lstrip(".")
+                                    files_ext.append(ext_file)
+                                    if too_large:
+                                        continue
+                                    # extract cleans the name of the member ('..', absolute paths): the shapefile
+                                    # is read where it has been written, never at the raw name
+                                    extracted_file = zp.extract(info, tmpdir)
+                                    if ext_file == "shp":
+                                        core_file = extracted_file
+                        except zipfile.BadZipFile:
+                            bad_zip = True
+
                         for ex in files_ext_necessary:
                             if ex not in files_ext:
                                 all_files = False
+                        root = os.path.realpath(tmpdir)
+                        if core_file != "" and os.path.commonpath([os.path.realpath(core_file), root]) != root:
+                            core_file = ""
 
-                        if core_file != "" and all_files:
+                        if bad_zip:
+                            self.file_err.append(ERR_MSG["ZIP_BAD"])
+                        elif too_large:
+                            self.file_err.append(ERR_MSG["ZIP_TOO_LARGE"].format(zip_max_size))
+                        elif core_file != "" and all_files:
                             df_rows = geopandas.read_file(core_file)
                             self.srid = df_rows.crs.to_epsg()
                             str_csv = df_rows.to_csv(index=False)

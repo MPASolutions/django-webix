@@ -1,4 +1,4 @@
-{% load static i18n humanize send_methods_utils %}
+{% load static i18n humanize send_methods_utils django_webix_utils %}
 
 {% user_can_send as can_send %}
 
@@ -15,7 +15,7 @@
                     {
                         cols: [
                             {},
-                            {view: "label", label: "{{ recipient.representation }}", align: "center"},
+                            {view: "label", label: "{{ recipient.representation|escape_webix|escapejs }}", align: "center"},
                             {}
                         ]
                     },
@@ -47,7 +47,7 @@
                     }
                     return sender +
                         "<div style='max-width: 300px; margin: 5px 0; display: inline-block; float: " + item.position + "; border-radius: 15px; padding: 5px 10px; color: " + item.color + "; background-color: " + item.backgroundcolor + "'>" +
-                        item.body + "<br/>" +
+                        webix.template.escape(item.body) + "<br/>" +
                         "<span style='font-size: x-small; float: right'>" + item.creation_date + "</span>" +
                         "</div>";
                 },
@@ -67,11 +67,11 @@
                     {% for message in messages %}
                         {
                             id: "{{ message.id }}",
-                            sender: "{{ message.sender|default_if_none:'' }}",
+                            sender: "{{ message.sender|default_if_none:''|escape_webix|escapejs }}",
                             body: "{{ message.body|escapejs }}",
                             status: "{{ message.status }}",
                             creation_date: "{{ message.creation_date|naturaltime }}",
-                            user: "{{ message.user }}",
+                            user: "{{ message.user|escapejs }}",
                             position: "{{ message.position }}",
                             backgroundcolor: "{{ message.backgroundcolor }}",
                             color: "{{ message.color }}"
@@ -99,7 +99,7 @@
 
                                     var data = new FormData();
 
-                                    data.append('send_methods', "{{ send_method }}");
+                                    data.append('send_methods', "{{ send_method|escapejs }}");
                                     {% if typology_model.enabled %}
                                         data.append('typology', {{ typology.pk }});
                                     {% endif %}
@@ -119,7 +119,7 @@
                                         timeout: 600000,
                                         success: function (data) {
                                             $$('{{ webix_container_id }}').hideOverlay();
-                                            load_js("{% url 'dwsender.messages_chat' section='messages' %}?contenttype={{ contenttype }}&recipient={{ recipient.pk }}&send_method={{ send_method }}");
+                                            load_js("{% url 'dwsender.messages_chat' section='messages' %}?contenttype={{ contenttype }}&recipient={{ recipient.pk }}&send_method={{ send_method|urlencode:''|escapejs }}");
                                         },
                                         error: function () {
                                             $$('{{ webix_container_id }}').hideOverlay();
