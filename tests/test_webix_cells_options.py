@@ -414,6 +414,28 @@ def test_dropdown_options_escaped_by_the_server_read_as_before(page, view):
     assert shown == {"items": [ESCAPED_TEXT, OTHER], "first": ESCAPED_TEXT, "second": OTHER, "value": "2"}
 
 
+COMBO_TEXT = """(option) => {
+    const widget = webix.ui({view: "combo", options: [{id: "1", value: option}], value: "1"}, $$("content_right"));
+    webix.message({text: "<b>" + widget.getText() + "</b>"});
+    widget.$onBlur();
+    return [widget.getText(), widget.getValue()];
+}"""
+
+
+@pytest.mark.parametrize(
+    "option, text",
+    [
+        ("&lt;img src=x onerror=window.pwned=1//", "&lt;img src=x onerror=window.pwned=1//"),
+        (OTHER, OTHER),
+        (ESCAPED, ESCAPED_TEXT),
+    ],
+)
+def test_combo_text_put_in_html(page, option, text):
+    """Projects put getText() of a combo in HTML messages: an option typed as entities stays text there"""
+    assert page.evaluate(COMBO_TEXT, option) == [text, "1"]
+    injection.assert_text_only(injection.run(page, ""))
+
+
 def test_select_editor_options_escaped_by_the_server_read_as_before(page):
     """The select editor of a list shows the text of an option already escaped by the template"""
     shown = page.evaluate(

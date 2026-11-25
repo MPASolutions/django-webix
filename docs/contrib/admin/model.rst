@@ -304,7 +304,19 @@ Permission Attributes
      - Description
    * - ``only_superuser``
      - ``False``
-     - If ``True``, only superusers can access this model's admin views.
+     - If ``True``, the model is left out of the admin index for the users that are not
+       superusers. It hides the entry only: the views stay open to whoever has the Django
+       permissions of the model. The database menu (``WebixAdminMenu``) does not read it.
+   * - ``only_superuser_views``
+     - ``False``
+     - If ``True``, every view of the admin is closed to the users that are not superusers, even
+       with every Django permission on the model: the list (HTML, ``?json``, actions and row
+       update), create, update and delete views, the custom views set with ``list_view``,
+       ``create_view``, ``update_view`` or ``delete_view`` and the extra URLs added in
+       ``get_urls``. They answer ``403 Forbidden`` (``PermissionDenied``) as to a user without
+       permission, the anonymous user is sent to the login. An ``include()`` in ``get_urls`` is
+       refused with ``ImproperlyConfigured``. Set it together with ``only_superuser`` to hide the
+       entry too.
 
 
 GIS Attributes
@@ -458,6 +470,10 @@ Permission Methods
 
     def has_module_permission(self, request):
         """Return True if the model should appear in the admin menu."""
+
+    def has_only_superuser_views_permission(self, request):
+        """Return False if only_superuser_views is set and the user is not a superuser.
+        The generated views check it before every other permission."""
 
     def get_model_perms(self, request, view=None):
         """Return a dict of all permissions: {'add': bool, 'change': bool,

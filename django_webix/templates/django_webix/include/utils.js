@@ -11,6 +11,11 @@ if (!isListenerPopstateAdded) {
         const urlObj = new URL(window.location.href);
         const state = (event.state && event.state.lnk) || urlObj.searchParams.get('state');
         if (state && state !== 'null' && state !== 'undefined') {
+            // load_js runs the answer as a script: only a page of this site, the state can come from a link
+            if (new URL(state, window.location.href).origin !== window.location.origin) {
+                console.warn('popstate: state outside this site, ignored', state);
+                return;
+            }
             console.debug('popstate: browser navigated back/forward, restoring state from URL', state);
             // abort pending xhr so stale .done() callbacks won't run on widgets that are about to be replaced
             load_js(state, undefined, undefined, undefined, undefined, undefined, undefined, true);

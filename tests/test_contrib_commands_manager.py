@@ -121,3 +121,78 @@ def test_task_unexpected_error_is_raised(mocker):
         execute_command_task(ce.id)
     ce.refresh_from_db()
     assert ce.last_execution_state == "error"
+
+
+@pytest.fixture
+def echo_execution(settings):
+    """Execution of the test command echo_options, enabled in the manager"""
+    from django_webix.contrib.commands_manager.models import CommandExecution
+
+    settings.COMMANDS_MANAGER_ENABLED = ["clearsessions", "echo_options"]
+
+    def create(parameters):
+        """Execution with the parameters saved by the form"""
+
+        return CommandExecution.objects.create(description="Test", command_name="echo_options", parameters=parameters)
+
+    return create
+
+
+@pytest.mark.django_db
+def test_task_runs_the_positional_arguments_and_the_declared_options(echo_execution):
+    """Positional values, an option with a value, its short alias and a flag reach the command"""
+    from django_webix.contrib.commands_manager.tasks import execute_command_task
+
+    ce = echo_execution(
+        [
+            {"field_name": "names", "data_type": "string", "value": "a", "pos_id": 0},
+            {"field_name": "--days", "data_type": "string", "value": "3"},
+            {"field_name": "--flag", "data_type": "bool", "value": 1},
+        ]
+    )
+    execute_command_task(ce.id)
+    ce.refresh_from_db()
+    assert (ce.last_execution_state, ce.output) == ("finished", "names=['a'] days=3 flag=True verbosity=1\n")
+    ce.parameters = [{"field_name": "-d", "data_type": "string", "value": "4"}]
+    ce.save()
+    execute_command_task(ce.id)
+    ce.refresh_from_db()
+    assert (ce.last_execution_state, ce.output) == ("finished", "names=[] days=4 flag=False verbosity=1\n")
+
+
+@pytest.mark.django_db
+def test_task_refuses_a_command_removed_from_the_manager(echo_execution, settings):
+    """An execution saved while the command was enabled does not run once it is removed from the setting"""
+    from django_webix.contrib.commands_manager.tasks import execute_command_task
+
+    ce = echo_execution([])
+    settings.COMMANDS_MANAGER_ENABLED = ["clearsessions"]
+    execute_command_task(ce.id)
+    ce.refresh_from_db()
+    assert ce.last_execution_state == "error"
+    assert "names=" not in ce.output
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("field_name", ["--skip-checks", "--skip", "--verbosity", "--traceback"])
+def test_task_refuses_the_options_the_command_does_not_declare(echo_execution, field_name):
+    """The options every Django command has, hidden by the form, never come from the saved parameters"""
+    from django_webix.contrib.commands_manager.tasks import execute_command_task
+
+    ce = echo_execution([{"field_name": field_name, "data_type": "bool", "value": 1}])
+    execute_command_task(ce.id)
+    ce.refresh_from_db()
+    assert ce.last_execution_state == "error"
+    assert field_name in ce.output
+    assert "names=" not in ce.output
+
+
+@pytest.mark.django_db
+def test_task_keeps_a_positional_value_that_looks_like_an_option(echo_execution):
+    """A positional value is a value, also when it starts with '-'"""
+    from django_webix.contrib.commands_manager.tasks import execute_command_task
+
+    ce = echo_execution([{"field_name": "names", "data_type": "string", "value": "--flag", "pos_id": 0}])
+    execute_command_task(ce.id)
+    ce.refresh_from_db()
+    assert (ce.last_execution_state, ce.output) == ("finished", "names=['--flag'] days=None flag=False verbosity=1\n")

@@ -48,7 +48,7 @@ class UserAdmin(admin.ModelWebixAdmin):
         return False
 
     def get_queryset(self, view: WebixUpdateView | None = None, request: HttpRequest | None = None) -> QuerySet:
-        qs = super().get_queryset(request)
+        qs = super().get_queryset(view=view, request=request)
         qs = qs.annotate(userid=F("id"))
         return qs
 
@@ -229,7 +229,15 @@ class UserAdmin(admin.ModelWebixAdmin):
             enable_button_save_gotolist = _admin.enable_button_save_gotolist
 
             def get_queryset(self) -> QuerySet:
-                return _admin.get_queryset(self.request)
+                return _admin.get_queryset(view=self, request=self.request)
+
+            def has_view_permission(self, request: HttpRequest, obj: Model | None = None) -> bool:
+                """Delegates to the admin, so the permission rules of the projects apply to the password too."""
+                return _admin.has_view_permission(view=self, request=request, obj=obj)
+
+            def has_change_permission(self, request: HttpRequest, obj: Model | None = None) -> bool:
+                """Delegates to the admin, so the permission rules of the projects apply to the password too."""
+                return _admin.has_change_permission(view=self, request=request, obj=obj)
 
         return WebixAdminUpdateView
 
@@ -268,6 +276,7 @@ class LogEntryAdmin(admin.ModelWebixAdmin):
     ]
     enable_json_loading = True
     only_superuser = True
+    only_superuser_views = True
 
     enable_column_copy = False
     enable_column_delete = False

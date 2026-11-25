@@ -48,8 +48,8 @@ webix.ui({
                                 $$('{{ form.webix_id }}').showOverlay("<img src='{% static 'django_webix/loading.gif' %}'>");
                                 _{{ parent_view.get_view_prefix }}action_execute(
                                     '{{ action_key }}',
-                                    '{{ ids|default_if_none:'' }}'.split(','),
-                                    {{ all }},
+                                    '{{ ids|default_if_none:''|escapejs }}'.split(','),
+                                    {{ all|yesno:"true,false" }},
                                     '{{ response_type }}',
                                     '{{ short_description }}',
                                     '{{ modal_title }}',

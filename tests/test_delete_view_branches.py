@@ -4,21 +4,16 @@ Targets missing lines: get_json, dispatch json branch, permission denied,
 get_success_url/failure_url variants, response_valid/invalid, full POST
 delete flow with LogEntry path and signals.
 """
+
 import json
 
 import pytest
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Permission, User
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
-from django.http import HttpRequest
 from django.test import RequestFactory
 from django.urls import reverse
-from model_bakery import baker
-
 from django_webix.views.generic.delete import WebixDeleteView
-from django_webix.views.generic.signals import (
-    django_webix_view_post_delete,
-    django_webix_view_pre_delete,
-)
+from django_webix.views.generic.signals import django_webix_view_post_delete, django_webix_view_pre_delete
 from tests.app_name.models import Book
 
 
@@ -277,6 +272,55 @@ def test_dispatch_view_permission_denied(client, book):
     view.request = request
     with pytest.raises(PermissionDenied):
         view.dispatch(request, pk=book.pk)
+
+
+def _user_with_book_permissions(username, codenames):
+    """User with the given app_name permissions, reloaded to reset the permission cache."""
+    user = User.objects.create_user(username=username, password="x")
+    user.user_permissions.add(*Permission.objects.filter(content_type__app_label="app_name", codename__in=codenames))
+    return User.objects.get(pk=user.pk)
+
+
+class _CheckedBookDeleteView(WebixDeleteView):
+    """Book delete view with the default permission checks."""
+
+    model = Book
+
+
+def _dispatch_get_json(user, book):
+    """Dispatch GET ?json on the checked view for the given user."""
+    request = RequestFactory().get("/books/{}/delete/".format(book.pk), {"json": "true"})
+    request.user = user
+    view = _CheckedBookDeleteView()
+    view.kwargs = {"pk": book.pk}
+    view.request = request
+    return view.dispatch(request, pk=book.pk)
+
+
+@pytest.mark.django_db
+def test_dispatch_json_view_permission_denied(book):
+    """GET ?json without view permission → PermissionDenied, as the page."""
+    user = _user_with_book_permissions("u_json_noview", ["delete_book"])
+    with pytest.raises(PermissionDenied):
+        _dispatch_get_json(user, book)
+
+
+@pytest.mark.django_db
+def test_dispatch_json_with_view_permission(book):
+    """GET ?json with view permission → permission payload."""
+    user = _user_with_book_permissions("u_json_view", ["view_book", "delete_book"])
+    response = _dispatch_get_json(user, book)
+    assert response.status_code == 200
+    assert json.loads(response.content) == {"has_delete_permission": True, "info_no_delete_permission": []}
+
+
+@pytest.mark.django_db
+def test_dispatch_json_with_view_permission_without_delete(book):
+    """GET ?json with view and without delete permission → payload with the denial."""
+    user = _user_with_book_permissions("u_json_view_nodel", ["view_book"])
+    response = _dispatch_get_json(user, book)
+    assert response.status_code == 200
+    assert json.loads(response.content)["has_delete_permission"] is False
 
 
 @pytest.mark.django_db

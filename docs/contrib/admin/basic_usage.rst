@@ -352,7 +352,8 @@ Control access with permission methods:
 
     @admin.register(Product, site=site)
     class ProductAdmin(admin.ModelWebixAdmin):
-        only_superuser = False  # Set True to restrict to superusers only
+        only_superuser = False  # Set True to hide the menu entry to the users that are not superusers
+        only_superuser_views = False  # Set True to close every view to the users that are not superusers
 
         def has_add_permission(self, view, request):
             if not request.user.has_perm('myapp.add_product'):

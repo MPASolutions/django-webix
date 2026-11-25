@@ -9,6 +9,7 @@ import copy
 import datetime
 import json
 from unittest.mock import patch
+from urllib.parse import quote
 
 import pytest
 from django.contrib.auth.models import User
@@ -19,6 +20,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django_webix.contrib.sender import utils as sender_utils, views as sender_views
+from tests.test_webix_js_strings import TEXT, assert_strings
 
 pytestmark = pytest.mark.django_db
 
@@ -226,6 +228,28 @@ class TestSend:
         response = client.post(reverse("dwsender.send"), {"send_methods": "email", "recipients": "{"})
         assert response.status_code == 400
 
+    @pytest.mark.parametrize(
+        "recipients",
+        [
+            ["dwsender.customer"],  # not a dict
+            {"dwsendercustomer": [1]},  # key without the dot
+            {"dwsender.customer.x": [1]},
+            {"dwsender.unknown": [1]},  # unknown model
+            {"auth.user": [1]},  # not a DjangoWebixSender
+            {"dwsender.customer": 5},  # not a list
+            {"dwsender.customer": "12"},
+            {"dwsender.customer": ["abc"]},
+            {"dwsender.customer": [[1]]},
+        ],
+    )
+    def test_malformed_recipients_are_a_bad_request(self, client, conf, admin, customers, recipients):
+        """A payload the recipient list never sends is refused with a 400, not a server error"""
+
+        response = client.post(
+            reverse("dwsender.send"), {"send_methods": "email", "recipients": json.dumps(recipients)}
+        )
+        assert response.status_code == 400
+
     def test_invalid_scheduled_at(self, client, conf, admin):
         response = client.post(reverse("dwsender.send"), {"send_methods": "email", "scheduled_at": "domani"})
         assert response.status_code == 400
@@ -243,8 +267,18 @@ class TestSend:
             response = client.post(reverse("dwsender.send"), {"send_methods": "email", "scheduled_at": future})
         assert response.status_code == 501
 
-    def test_each_send_method_is_called(self, client, conf, admin):
-        recipients = {"dwsender.customer": [1, 2]}
+    def test_only_the_recipients_the_user_sees_are_sent(self, rf, conf, customers):
+        """The ids come from the client: a recipient outside the list of the user is dropped before the send"""
+        from django_webix.contrib.sender.models import Customer
+
+        request = rf.post("/")
+        request.user = User.objects.create_user("sender-user", "user@b.it", "x")
+        mine = Customer.objects.create(name="Mio", email="mio@b.it", user=request.user)
+        recipients = {"dwsender.customer": [mine.pk, customers[0].pk]}
+        assert sender_utils.get_visible_recipients(recipients, request) == {"dwsender.customer": [mine.pk]}
+
+    def test_each_send_method_is_called(self, client, conf, admin, customers):
+        recipients = {"dwsender.customer": [customers[0].pk, customers[1].pk]}
         future = (timezone.now() + datetime.timedelta(days=1)).isoformat()
         with patch("django_webix.contrib.sender.tasks.beat_available", return_value=True):
             with patch.object(sender_views, "send_mixin", side_effect=[({"ok": 1}, 200), ({"ko": 1}, 400)]) as send:
@@ -379,6 +413,34 @@ class TestChat:
             {"contenttype": "dwsender.customer", "recipient": customers[0].pk, "send_method": EMAIL_SEND_METHOD},
         )
         assert response.templates[0].name == "django_webix/sender/chat_messages.js"
+
+    def test_users_section_writes_the_name_as_text(self, client, conf, admin, customers):
+        customers[0].name = TEXT
+        customers[0].save()
+        message(admin, customers[0], body="Ciao")
+        js = client.get(self.url("users")).content.decode()
+        assert_strings(js, TEXT, before="representation:")
+
+    def test_messages_section_writes_names_as_text(self, client, conf, admin, customers):
+        customers[0].name = TEXT
+        customers[0].save()
+        message(User.objects.create_user(TEXT, "x@b.it", "x"), customers[0], body="Ciao", sender=TEXT)
+        js = client.get(
+            self.url("messages"),
+            {"contenttype": "dwsender.customer", "recipient": customers[0].pk, "send_method": EMAIL_SEND_METHOD},
+        ).content.decode()
+        assert_strings(js, TEXT, before="label:")
+        assert_strings(js, TEXT, before="sender:")
+        assert_strings(js, TEXT, before="user:")
+
+    def test_messages_section_writes_the_send_method_as_text(self, client, conf, admin, customers):
+        js = client.get(
+            self.url("messages"),
+            {"contenttype": "dwsender.customer", "recipient": customers[0].pk, "send_method": TEXT},
+        ).content.decode()
+        assert_strings(js, TEXT, before="data.append('send_methods',")
+        # in the url of the chat the send method is url encoded
+        assert "&send_method=" + quote(TEXT, safe="") + '");' in js
 
 
 @requires_postgres

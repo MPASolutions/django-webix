@@ -1,3 +1,5 @@
+{% load django_webix_utils %}
+
 webix.ui([], $$("{{ webix_container_id }}"));
 
 $$("{{ webix_container_id }}").addView({
@@ -66,14 +68,14 @@ $$("{{ webix_container_id }}").addView({
 {% for field in form %}
   {% for error in field.errors %}
 
-    $$('{{ form.webix_id }}').markInvalid("{{ field.name }}", "{{ error|safe }}");
-    $$("id_{{ field.name }}").define('bottomPadding', Math.ceil("{{ error|safe }}".length / 50) * 18);
+    $$('{{ form.webix_id }}').markInvalid("{{ field.name }}", "{{ error|escape_webix|escapejs }}");
+    $$("id_{{ field.name }}").define('bottomPadding', Math.ceil("{{ error|escape_webix|escapejs }}".length / 50) * 18);
   {% endfor %}
 {% endfor %}
 {% for error in form.non_field_errors %}
   webix.message({
     type: "error",
-    text: "{{ error|safe }}",
+    text: "{{ error|escape_webix|escapejs }}",
     expire: 10000
   });
 {% endfor %}

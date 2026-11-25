@@ -38,7 +38,7 @@ def excel_file(rows, name="autori.xlsx"):
     )
 
 
-def shapefile_zip(tmp_path, skip=None):
+def shapefile_zip(tmp_path, skip=None, extra=None):
     places = geopandas.GeoDataFrame({"name": ["Pozzo"]}, geometry=[Point(11.5, 45.25)], crs="EPSG:4326")
     places.to_file(tmp_path / "luoghi.shp")
     buffer = io.BytesIO()
@@ -46,7 +46,23 @@ def shapefile_zip(tmp_path, skip=None):
         for path in sorted(tmp_path.glob("luoghi.*")):
             if path.suffix != skip:
                 archive.write(path, path.name)
+        for name, content in (extra or {}).items():
+            archive.writestr(name, content)
     return SimpleUploadedFile("luoghi.zip", buffer.getvalue())
+
+
+@pytest.fixture
+def extracted(monkeypatch):
+    """Names written on disk by the validator"""
+    names = []
+    extract = zipfile.ZipFile.extract
+
+    def record(self, member, *args, **kwargs):
+        names.append(member.filename if isinstance(member, zipfile.ZipInfo) else member)
+        return extract(self, member, *args, **kwargs)
+
+    monkeypatch.setattr(zipfile.ZipFile, "extract", record)
+    return names
 
 
 def file_errors(result):
@@ -117,3 +133,26 @@ class TestZippedShapefile:
         assert file_errors(result) == [
             "The zip file is supported only if the following files are contained: .shp, .dbf, .prj, .shx"
         ]
+
+    def test_only_the_files_of_the_shapefile_are_extracted(self, tmp_path, extracted):
+        """Other files of the archive never reach the disk"""
+        upload = shapefile_zip(tmp_path, extra={"altro.bin": b"x" * 1000, "../fuori.txt": b"x"})
+        validator = ImportValidator(
+            filepath_or_buffer=upload, template=PlaceForm, field_names=["name", "geometry"], check_mimetype=False
+        )
+        assert validator.validate()["valid"] is True
+        assert sorted(extracted) == ["luoghi.cpg", "luoghi.dbf", "luoghi.prj", "luoghi.shp", "luoghi.shx"]
+
+    def test_too_large_once_extracted_is_refused(self, tmp_path, settings, extracted):
+        """A small archive that grows past WEBIX_VALIDATOR_ZIP_MAX_SIZE is refused before anything is written"""
+        settings.WEBIX_VALIDATOR_ZIP_MAX_SIZE = 100
+        validator = ImportValidator(
+            filepath_or_buffer=shapefile_zip(tmp_path),
+            template=PlaceForm,
+            field_names=["name", "geometry"],
+            check_mimetype=False,
+        )
+        result = validator.validate()
+        assert result["valid"] is False
+        assert file_errors(result) == ["The files of the zip are too large once extracted, the limit is 100 bytes"]
+        assert extracted == []

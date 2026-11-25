@@ -118,7 +118,7 @@
         else{
             {# the toString is needed so it do not send an array but a comma separated string #}
             {% if list_view_prefix %}
-                var model = '{{ model_filtered }}';
+                var model = '{{ model_filtered|escapejs }}';
                 {% with param='DjangoAdvancedWebixFilter'|request_filter_param %}
                     {% if param %}
                         setWebixFilter(model, "{{ param }}", ids.toString());
@@ -146,7 +146,7 @@
     } else {
         // if called from list
         {% if list_view_prefix %}
-        var model = '{{ model_filtered }}';
+        var model = '{{ model_filtered|escapejs }}';
         if(model in webixAppliedFilters){
             {% with param='DjangoAdvancedWebixFilter'|request_filter_param %}
                 {% if param %}
@@ -207,7 +207,7 @@
                                     'filter': JSON.stringify(o_filter),
                                     'model': model_name
                                 };
-                                load_js('{{ url_create }}', undefined, undefined, 'POST', data, undefined, undefined, abortAllPending = true);
+                                load_js('{{ url_create|escapejs }}', undefined, undefined, 'POST', data, undefined, undefined, abortAllPending = true);
                             } else {
                                 webix.alert('{{_("Invalid filter")|escapejs}}');
                             }
@@ -243,7 +243,7 @@
                     label: "{{_('Change temporary filter')|escapejs}}",
                     width: 150,
                     click: function () {
-                        var model = '{{ model_filtered }}';
+                        var model = '{{ model_filtered|escapejs }}';
                         var otf_filter = {{ list_view_prefix }}get_otf_filter();
                         if(otf_filter != undefined) {
                             var data = {
@@ -251,7 +251,7 @@
                                 'filter': JSON.stringify(otf_filter),
                                 'model': model
                             };
-                            load_js('{{ url_create }}', undefined, undefined, 'POST', data, undefined, undefined, abortAllPending = true);
+                            load_js('{{ url_create|escapejs }}', undefined, undefined, 'POST', data, undefined, undefined, abortAllPending = true);
                         }else{
                             webix.alert('{{_("Invalid filter")|escapejs}}');
                         }

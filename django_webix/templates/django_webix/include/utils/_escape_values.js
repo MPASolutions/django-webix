@@ -5,9 +5,11 @@ Webix writes the value of a datatable column without template, and the text of e
 multicombo, multiselect, select and of the "select" list editor, with innerHTML: a value like
 <img src=x onerror=...> ran in the session of whoever opened the list or the dropdown.
 
-- Cells: escape_datatable_columns gives the columns without template of the package lists a template that escapes the
-  value (or the text of its option). The data stay the real values: filters, sort, list editing and export read them.
-  A column with its own template, or with html: true, keeps its HTML under the control of who wrote it.
+- Cells: escape_datatable_columns gives the columns without template a template that escapes the value (or the text
+  of its option). The data stay the real values: filters, sort and list editing read them, and webix.toExcel, toCSV
+  and toPDF write them as without the escape (the export writes the output of the templates). A column with its
+  own template, or with html: true, keeps its HTML under the control of who wrote it. It runs on the columns of every
+  datatable and treetable, also the ones written by hand in a template, unless WEBIX_ESCAPE_DATATABLES is False.
 - Options: the list of a suggest with a list body shows its options with webix_escape_text. A suggest with its own
   body template, or with another body (tree, colorboard, dataview, datatable), keeps the template of that view.
   The text that goes into an input (combo, combo editor) is read back from that HTML as text.
@@ -19,6 +21,7 @@ before escaping, so they read as before ("dell'esca", not "dell&#x27;esca") and 
 The private names of webix are mangled in webix.min.js: only public names and the defaults of the views are used.
 call(-1) resolves a lazily defined view class without creating an instance.
 {% endcomment %}
+{% load django_webix_utils %}
 
 /**
  * Text of an HTML string, for an input value: tags dropped and entities decoded.
@@ -56,30 +59,60 @@ function webix_option_template(obj) {
 }
 
 /**
- * Cell template of a column without its own template: the value, or the text of its option, as text.
- * It does what webix does by default (format before, option text of a column with options) and escapes the result.
+ * Cell value of a column with options as webix gives it by default: the text of its option.
  */
-function escape_datatable_cell(obj, common, value, column) {
-    if (column.collection) {
-        var separator = typeof column.optionslist === "string" ? column.optionslist : ",";
-        var ids = column.optionslist ? (value ? value.toString().split(separator) : []) : [value];
-        value = ids.map(function (id) {
-            var option = column.collection.getItem(id);
-            return option && (option.value || option.value === 0) ? option.value : "";
-        }).join(", ");
-    }
-    return webix_escape_text(value);
+function datatable_option_text(obj, common, value, column) {
+    var separator = typeof column.optionslist === "string" ? column.optionslist : ",";
+    var ids = column.optionslist ? (value ? value.toString().split(separator) : []) : [value];
+    return ids.map(function (id) {
+        var option = column.collection.getItem(id);
+        return option && (option.value || option.value === 0) ? option.value : "";
+    }).join(", ");
+}
+
+{# while webix.toExcel, toCSV or toPDF build a file: the exported view (the last one whose columns webix read) and #}
+{# their rawValues option #}
+var datatable_export = {active: false, view: null, raw: false};
+
+/**
+ * Value written in the export file for a column escaped by the package: what webix writes for a column without
+ * template (format, option text, the number as a number), not the HTML of the cell.
+ * column is the column of the export, without format: the format is read from the column of the exported view.
+ */
+function datatable_export_value(obj, common, value, column) {
+    if (column.collection)
+        return datatable_option_text(obj, common, value, column);
+    var source = datatable_export.view.getColumnConfig(column.id);
+    return !datatable_export.raw && source && source.format ? source.format(value) : value;
 }
 
 /**
+ * Cell template of a column without its own template: the value, or the text of its option, as text.
+ * It does what webix does by default (format before, option text of a column with options) and escapes the result.
+ * In an export it gives the value instead: the export passes its own column, a cell drawn meanwhile (excelviewer
+ * shows each sheet it exports) passes the column of the view and stays escaped.
+ */
+function escape_datatable_cell(obj, common, value, column) {
+    if (datatable_export.active && datatable_export.view !== null && datatable_export.view.getColumnConfig(column.id) !== column)
+        return datatable_export_value(obj, common, value, column);
+    if (column.collection)
+        value = datatable_option_text(obj, common, value, column);
+    return webix_escape_text(value);
+}
+
+{% webix_escape_datatables as escape_datatables %}
+/**
  * Columns of a datatable with the values shown as text: a column without template gets escape_datatable_cell.
  * A column with its own template, or with html: true (its values are HTML on purpose), is left as it is.
+ * With WEBIX_ESCAPE_DATATABLES = False the columns are left as they are, also in the lists of the package.
  */
 function escape_datatable_columns(columns) {
+    {% if escape_datatables %}
     for (var i = 0; i < columns.length; i++) {
         if (columns[i] && !columns[i].html && !columns[i].template)
             columns[i].template = escape_datatable_cell;
     }
+    {% endif %}
     return columns;
 }
 
@@ -119,14 +152,15 @@ function escape_datatable_columns(columns) {
     });
 
     {# combo writes the option text in an input without its tags: the entities of the escape are decoded and the #}
-    {# tags dropped as webix does, so getText() gives what it gave before (projects put it in confirm messages) #}
+    {# tags dropped as webix does, so getText() gives what it gave before (projects put it in confirm messages). #}
+    {# A tag left open by the decoding (an option typed as &lt;img ...) stays an entity: getText() goes into HTML #}
     var combo = resolve(webix.ui.combo);
     var combo_set_value = combo.prototype.$setValue;
     combo.prototype.$setValue = function () {
         var result = combo_set_value.apply(this, arguments);
         var input = this.getInputNode();
         if (input && input.value !== undefined && this.config.text) {
-            this.config.text = webix_html_to_text(this.config.text).replace(/<[^>]*>/g, "");
+            this.config.text = webix_html_to_text(this.config.text).replace(/<[^>]*>/g, "").replace(/<(?=[a-zA-Z\/!?])/g, "&lt;");
             input.value = this.config.text;
         }
         return result;
@@ -213,4 +247,48 @@ function escape_datatable_columns(columns) {
         node.appendChild(select_node);
         return node;
     };
+
+    {# the export writes the output of the column templates: while webix builds the file, escape_datatable_cell #}
+    {# gives the values. Webix reads the columns of each exported view with getColumnConfig just before its rows #}
+    ["toExcel", "toCSV", "toPDF"].forEach(function (name) {
+        var to_file = webix[name];
+        webix[name] = function (id, options) {
+            var previous = webix.extend({}, datatable_export);
+            webix.extend(datatable_export, {active: true, view: null, raw: !!(options && options.rawValues)}, true);
+            try {
+                return to_file.apply(this, arguments);
+            } finally {
+                webix.extend(datatable_export, previous, true);
+            }
+        };
+    });
+    [webix.ui.datatable, webix.ui.treetable].forEach(function (ui) {
+        var view = resolve(ui);
+        var get_column_config = view.prototype.getColumnConfig;
+        view.prototype.getColumnConfig = function () {
+            if (datatable_export.active)
+                datatable_export.view = this;
+            return get_column_config.apply(this, arguments);
+        };
+    });
+
+    {% if escape_datatables %}
+    {# columns_setter and refreshColumns are the two ways a datatable or a treetable receives its columns #}
+    [webix.ui.datatable, webix.ui.treetable].forEach(function (ui) {
+        var view = resolve(ui);
+        var columns_setter = view.prototype.columns_setter;
+        view.prototype.columns_setter = function (value) {
+            return columns_setter.call(this, webix.isArray(value) ? escape_datatable_columns(value) : value);
+        };
+        var refresh_columns = view.prototype.refreshColumns;
+        view.prototype.refreshColumns = function (columns) {
+            {# without columns webix takes the ones of the config, which a project can change without columns_setter #}
+            if (webix.isArray(columns))
+                escape_datatable_columns(columns);
+            else if (!columns && webix.isArray(this.config.columns))
+                escape_datatable_columns(this.config.columns);
+            return refresh_columns.apply(this, arguments);
+        };
+    });
+    {% endif %}
 })();

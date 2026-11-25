@@ -16,9 +16,12 @@ $$('main_toolbar_navigation').addView({
         $.ajax(
             {
                 url: "{% url "dwcommands_manager.commandexecution.execute" pk=object.id %}",
-                method: 'GET',
+                method: 'POST',
                 success: function (risposta) {
                     webix.message({type: "success", text: "{{_("Started")|escapejs}}"});
+                },
+                error: function (xhr, textStatus) {
+                    webix_ajax_error_alert(xhr, textStatus);
                 }
             }
         );

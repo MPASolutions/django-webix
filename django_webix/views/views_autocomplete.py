@@ -19,6 +19,7 @@ from django.utils.decorators import method_decorator
 from django.utils.encoding import smart_str
 from django.views import View
 from django.views.decorators.cache import never_cache
+from django_webix.utils.lookups import is_password_lookup, is_protected_lookup, is_protected_model
 
 AUTOCOMPLETE_SEARCH_FIELDS = getattr(settings, "WEBIX_AUTOCOMPLETE_SEARCH_FIELDS", {})
 
@@ -45,14 +46,20 @@ class RelatedLookup(View):
             raise PermissionDenied
 
     def is_lookup_allowed(self, lookup: str) -> bool:
-        """The password hash must never be filtered on or returned, on any model and through any relation"""
+        """Filters and to_field never reach the password nor the models and fields of WEBIX_PROTECTED_LOOKUPS"""
 
-        return "password" not in lookup.split(LOOKUP_SEP)
+        model = getattr(self, "model", None)
+        if model is None:
+            return not is_password_lookup(lookup)
+        return not is_protected_lookup(model, lookup)
 
     def get_model(self) -> type[models.Model] | None:
         try:
             self.model = apps.get_model(self.GET["app_label"], self.GET["model_name"])
         except LookupError:
+            self.model = None
+        # tokens and sessions are never listed
+        if self.model is not None and is_protected_model(self.model):
             self.model = None
         return self.model
 

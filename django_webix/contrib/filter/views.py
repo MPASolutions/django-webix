@@ -6,7 +6,7 @@ from django.core.exceptions import FieldDoesNotExist, FieldError, PermissionDeni
 from django.db import models
 from django.db.models import Case, CharField, F, Func, QuerySet, Value, When
 from django.db.models.fields.reverse_related import ForeignObjectRel
-from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.urls import reverse
 from django.utils.encoding import force_str
 from django.utils.html import escapejs
@@ -37,9 +37,15 @@ class DjangoWebixFilterView(TemplateView):
 
 class FilterConfigView(View):
     def get(self, request: HttpRequest, *args, **kwargs) -> JsonResponse:
+        # fields and relations of a model: an anonymous request would map the schema
+        if not (request.user.is_active and request.user.is_authenticated):
+            raise PermissionDenied
         app_label = kwargs.get("app_label")
         model_name = kwargs.get("model_name")
-        model_class = apps.get_model(app_label=app_label, model_name=model_name)
+        try:
+            model_class = apps.get_model(app_label=app_label, model_name=model_name)
+        except LookupError:
+            raise Http404
         if not model_is_enabled(model_class):
             return JsonResponse({}, safe=False)
 
@@ -296,8 +302,15 @@ class WebixFilterList(WebixFilterMixin, ListView):
         context = super().get_context_data(**kwargs)
         context["config_check"] = check_config()[0]
         if self.kwargs.get("app_label") and self.kwargs.get("model_name"):
-            context["list_view_prefix"] = "{}_{}_".format(self.kwargs.get("app_label"), self.kwargs.get("model_name"))
-            context["model_filtered"] = "{}.{}".format(self.kwargs.get("app_label"), self.kwargs.get("model_name"))
+            # the prefix is written as JS code: it comes from the model, never from the URL
+            try:
+                model_class = apps.get_model(
+                    app_label=self.kwargs.get("app_label"), model_name=self.kwargs.get("model_name")
+                )
+            except LookupError:
+                raise Http404
+            context["list_view_prefix"] = "{}_{}_".format(model_class._meta.app_label, model_class._meta.model_name)
+            context["model_filtered"] = model_class._meta.label_lower
         return context
 
     def get_initial_queryset(self) -> QuerySet:

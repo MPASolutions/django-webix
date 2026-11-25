@@ -1,5 +1,8 @@
 #!/usr/bin/env python
 
+from django.contrib.auth.models import User
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
 from django.db import models
 from django.utils import timezone
 from django_webix.contrib.extra_fields.models_mixin import ExtraFieldsModel
@@ -210,3 +213,31 @@ class Magazine(ExtraFieldsModel):
 
     def __str__(self):
         return self.title
+
+
+class Profile(models.Model):
+    """Primary key that is a relation to the user"""
+
+    user = models.OneToOneField(User, primary_key=True, on_delete=models.CASCADE)
+
+
+class Staff(Profile):
+    """Multi-table child of the profile: its primary key is the parent link profile_ptr"""
+
+
+class AuthorProxy(Author):
+    """Proxy: it shares the table of the author"""
+
+    class Meta:
+        proxy = True
+
+
+class Ticket(models.Model):
+    """Reaches the user through a relation primary key, an author through its proxy, and holds a generic foreign key"""
+
+    author = models.ForeignKey(AuthorProxy, blank=True, null=True, on_delete=models.CASCADE)
+    profile = models.ForeignKey(Profile, blank=True, null=True, on_delete=models.CASCADE)
+    staff = models.ForeignKey(Staff, blank=True, null=True, on_delete=models.CASCADE)
+    content_type = models.ForeignKey(ContentType, blank=True, null=True, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField(blank=True, null=True)
+    content_object = GenericForeignKey("content_type", "object_id")

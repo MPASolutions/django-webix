@@ -11,7 +11,7 @@ $$("{{ webix_container_id }}").addView({
                 {
                     id: 'send_method',
                     view: 'combo',
-                    value: "{{ request.GET.send_method }}",
+                    value: "{{ request.GET.send_method|escapejs }}",
                     label: "{{_("Send method")|escapejs}}",
                     labelWidth: 130,
                     width: 400,
@@ -168,7 +168,7 @@ var marks_invoiced = function (datatable, id) {
                     'send_method': send_method
                 }
                 {% if request.GET.year %}
-                    data['year'] = "{{ request.GET.year }}";
+                    data['year'] = "{{ request.GET.year|escapejs }}";
                 {% endif %}
                 if (result) {
                     // TODO: segnare come fatturati

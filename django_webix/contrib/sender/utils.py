@@ -134,6 +134,29 @@ def get_config_from_settings(
     return config
 
 
+def get_visible_recipients(recipients: dict[str, list[int]], request: "HttpRequest") -> dict[str, list[int]]:
+    """
+    The ids of `recipients` that the user of the request finds in the recipient list (`get_filters_viewers`).
+    The ids sent by the client are not trusted: without this a user could write to recipients of others.
+    A payload that is not `{'<app_label>.<model>': [<id>, ...]}` raises LookupError, TypeError or ValueError.
+    """
+    if not isinstance(recipients, dict):
+        raise TypeError("Recipients must be a dict")
+    visible = {}
+    for key, value in recipients.items():
+        app_label, model = key.lower().split(".")
+        model_class = apps.get_model(app_label=app_label, model_name=model)
+        if not issubclass(model_class, DjangoWebixSender):
+            raise TypeError("{}.{} is not subclass of `DjangoWebixSender`".format(app_label, model))
+        # a string would be read one character at a time as a list of ids
+        if not isinstance(value, list):
+            raise TypeError("The ids of {}.{} must be a list".format(app_label, model))
+        queryset = model_class.objects.filter(pk__in=value)
+        queryset = queryset.filter(model_class.get_filters_viewers(request.user, request=request))
+        visible[key] = list(queryset.values_list("pk", flat=True))
+    return visible
+
+
 def _resolve_recipients_instances(recipients: dict[str, list[int]]) -> list:
     """Resolve the recipient instances (and their related contacts) from a
     `{'<app_label>.<model>': [<id>, ...]}` dict. No request needed, so it can run

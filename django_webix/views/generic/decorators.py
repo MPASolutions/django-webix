@@ -133,7 +133,7 @@ def action_config(
                     context.update(
                         {
                             "ids": request.POST.get("ids"),
-                            "all": request.POST.get("all"),
+                            "all": request.POST.get("all") == "true",
                             "action_key": action_key,
                             "response_type": response_type,
                             "short_description": short_description,

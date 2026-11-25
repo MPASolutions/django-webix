@@ -197,12 +197,18 @@ Execution Flow
    ``COMMANDS_MANAGER_ENABLED`` and configuring parameters via the UI.
 
 2. When the user clicks the execute button in the list view, the ``CommandExecute``
-   view dispatches the ``execute_command_task`` Celery task.
+   view dispatches the ``execute_command_task`` Celery task. The view answers only to ``POST`` and
+   only to a user with the ``change_commandexecution`` permission (403 otherwise).
 
 3. The Celery task:
 
    - Loads the ``CommandExecution`` record
-   - Builds positional and keyword arguments from the ``parameters`` JSON
+   - Refuses the command if it is no longer in ``COMMANDS_MANAGER_ENABLED`` (an execution saved before
+     the command was removed from the setting does not run)
+   - Builds positional and keyword arguments from the ``parameters`` JSON. Only the options declared
+     by the parser of the command are passed; the options every Django command has (``--verbosity``,
+     ``--skip-checks``, ``--traceback``, ...) are refused, as any option the command does not declare.
+     The positional values are passed after ``--``, so a value starting with ``-`` stays a value.
    - Calls ``django.core.management.call_command()``
    - Captures stdout/stderr output
    - Updates ``last_execution_date``, ``last_execution_state``, and ``output``
@@ -223,4 +229,6 @@ The module provides four standard CRUD views:
   Read-only fields show last execution date, state, and captured output.
 - ``CommandExecutionDeleteView`` - Deletes a command configuration.
 
-All views require authentication via ``@login_required``.
+All views require authentication via ``@login_required``. The parameters view describes only the
+commands of ``COMMANDS_MANAGER_ENABLED`` (404 otherwise); the execute view requires ``POST`` and the
+``change_commandexecution`` permission.
