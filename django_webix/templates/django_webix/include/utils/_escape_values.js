@@ -277,9 +277,19 @@ function escape_datatable_columns(columns) {
     [webix.ui.datatable, webix.ui.treetable].forEach(function (ui) {
         var view = resolve(ui);
         var columns_setter = view.prototype.columns_setter;
-        view.prototype.columns_setter = function (value) {
-            return columns_setter.call(this, webix.isArray(value) ? escape_datatable_columns(value) : value);
-        };
+        if (columns_setter) {
+            view.prototype.columns_setter = function (value) {
+                return columns_setter.call(this, webix.isArray(value) ? escape_datatable_columns(value) : value);
+            };
+        } else {
+            {# webix 10 has no columns_setter: the datatable keeps the columns of the config as they are #}
+            var init = view.prototype.$init;
+            view.prototype.$init = function (config) {
+                if (config && webix.isArray(config.columns))
+                    escape_datatable_columns(config.columns);
+                return init.apply(this, arguments);
+            };
+        }
         var refresh_columns = view.prototype.refreshColumns;
         view.prototype.refreshColumns = function (columns) {
             {# without columns webix takes the ones of the config, which a project can change without columns_setter #}
