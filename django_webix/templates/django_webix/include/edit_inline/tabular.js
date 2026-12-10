@@ -46,6 +46,8 @@
             id: '{{ inline.prefix|safe }}-form',
             borderless: true,
             type: 'clean',
+            {# the headings lay out the rows: fields that fit their options keep the width of their column #}
+            dw_tabular: true,
             {% if inline.nested %}
             {# what the rows can do, read by dw_nested_rows and dw_nested_add: it travels with the copies of the block #}
             dw_rows: {sortable_field: '{{ inline.sortable_field|default_if_none:""|safe }}', step: 10, per_page: {{ inline.rows_per_page|default:0 }}, panel: {% if inline.panel_fields %}true{% else %}false{% endif %}},

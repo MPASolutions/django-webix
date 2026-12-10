@@ -15,6 +15,12 @@ The format is based on KeepAChangelog_ and this project adheres to SemanticVersi
 
 Added
 ~~~~~
+* ``fitOptions`` on a ``richselect``, ``combo`` or ``select``: the field is as wide as its longest option or
+  placeholder in the language of the page, within ``minWidth`` and ``maxWidth``. It gives that width to the layout
+  as ``maxWidth``; a spacer with ``gravity: 0.001`` next to it leaves it all the room it needs. Narrower than its text
+  it shows the chosen option whole in the tooltip. It does not resize while the user types in its row or a popup is
+  open. A width given to the field, the rows of a tabular inline and the lists that search on the server keep their
+  behaviour. Off by default.
 * Wizard: steps of forms in sequence, one page per step, each step with its own form, model and inlines
   (``WebixWizardView``, ``WebixWizardStep``, ``WebixWizardTemplateStep``, ``WebixWizardSummaryStep``).
   By default the steps are kept in the session and Finish validates all of them, then writes them in one
