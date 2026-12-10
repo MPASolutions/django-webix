@@ -2,6 +2,12 @@
     display: none;
 }
 
+/* The messages open at the bottom right (utils.js): the margin keeps them above the toolbar with the buttons of the
+   form, so they cover only content. */
+.webix_message_area {
+    margin-bottom: 40px;
+}
+
 .deleted-inline {
     background: #d8b91b !important;
     opacity: .5;
@@ -36,4 +42,95 @@
    of its own. */
 .dw_inline_pager {
     background: transparent;
+}
+
+/* Number of a wizard step in a circle before its name, a check when the step is done. The circle is not taller
+   than the text line, so the tabs keep their height, and it follows the state of its tab: ringed and blue on the
+   selected one, grey on the disabled ones. */
+.dw_wizard_step_number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    margin-right: 2px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #4a4a4a;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 1;
+}
+
+.dw_wizard_step_number.dw_wizard_step_done {
+    background: #27ae60;
+    color: #ffffff;
+}
+
+.webix_item_tab.webix_selected .dw_wizard_step_number {
+    box-shadow: 0 0 0 2px #ffffff;
+}
+
+.webix_item_tab.webix_selected .dw_wizard_step_number:not(.dw_wizard_step_done):not(.dw_wizard_step_skipped):not(.dw_wizard_step_to_check):not(.dw_wizard_step_error) {
+    background: #3498db;
+    color: #ffffff;
+}
+
+.webix_item_tab.webix_disabled .dw_wizard_step_number {
+    border: 1px solid #aaaaaa;
+    background: transparent;
+    color: #aaaaaa;
+}
+
+/* A step that stopped Finish is to check: its number in red, also on the selected tab. */
+.dw_wizard_step_number.dw_wizard_step_error,
+.webix_item_tab.webix_selected .dw_wizard_step_number.dw_wizard_step_error {
+    background: #e74c3c;
+    color: #ffffff;
+}
+
+.webix_icon.dw_wizard_step_error {
+    color: #e74c3c;
+}
+
+/* A skipped step: a grey circle with the mark of the skip, the tab still opens it. */
+.dw_wizard_step_number.dw_wizard_step_skipped {
+    background: #95a5a6;
+    color: #ffffff;
+}
+
+.webix_icon.dw_wizard_step_skipped {
+    color: #95a5a6;
+}
+
+/* A step to check: a step before it changed after it was filled. An orange circle with an exclamation mark, not the
+   red of the errors, also on the selected tab; the line under the bar says which step changed. */
+.dw_wizard_step_number.dw_wizard_step_to_check,
+.webix_item_tab.webix_selected .dw_wizard_step_number.dw_wizard_step_to_check {
+    background: #f39c12;
+    color: #ffffff;
+}
+
+.webix_icon.dw_wizard_step_to_check,
+.dw_wizard_step_to_check_notice .fa-exclamation-triangle {
+    color: #f39c12;
+}
+
+/* Second level of stacked inlines, inside the panel of a row: indented, with lighter and lower headers, so the two
+   levels never look alike. */
+.dw_nested_stacked {
+    margin-left: 24px;
+}
+
+.dw_nested_stacked .webix_accordionitem_header {
+    background: #e8eef5 !important;
+    color: #2c3e50 !important;
+    font-size: 13px;
+    height: 28px !important;
+    line-height: 28px !important;
+}
+
+.dw_nested_stacked .webix_accordionitem_header .webix_accordionitem_button {
+    color: #2c3e50 !important;
 }

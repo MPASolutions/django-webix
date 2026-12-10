@@ -7,8 +7,8 @@ from django_webix.forms.formsets_generic import BaseGenericWebixInlineFormSet, W
 
 
 def has_model_fields(model: type[models.Model]) -> bool:
-    """Se per il modello non e' definito nessun campo extra l'inline dei valori resta vuoto per
-    costruzione, e la maschera guadagna una scheda che l'utente non puo' riempire.
+    """Without extra fields defined for the model the inline of the values is empty by
+    construction, and the form gains a tab the user cannot fill in.
     """
     return ModelField.objects.filter(content_type=ContentType.objects.get_for_model(model)).exists()
 

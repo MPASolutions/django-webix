@@ -183,7 +183,7 @@ class AutocompleteWebixLookup(RelatedLookup):
 
     def get_queryset(self) -> QuerySet:
 
-        qs = super(AutocompleteWebixLookup, self).get_queryset()
+        qs = super().get_queryset()
         qs = self.get_filtered_queryset(qs)
         qs = self.get_searched_queryset(qs)
 

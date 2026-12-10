@@ -2,7 +2,7 @@ import datetime
 import json
 import logging
 
-from django.conf import settings
+from django.apps import apps
 from django.db import transaction
 from django.utils import timezone
 
@@ -40,13 +40,8 @@ def beat_available() -> bool:
     `PeriodicTask` + `ClockedSchedule`, so without it scheduling must be refused while
     immediate send keeps working.
     """
-    if "django_celery_beat" not in settings.INSTALLED_APPS:
-        return False
-    try:
-        import django_celery_beat.models  # noqa: F401
-    except ImportError:
-        return False
-    return True
+    # INSTALLED_APPS can name the application or its AppConfig: the registry knows both
+    return apps.is_installed("django_celery_beat")
 
 
 def schedule_message(message_sent) -> None:
@@ -103,7 +98,7 @@ def send_scheduled_message(message_sent_id) -> dict:
     from django_webix.contrib.sender.models import MessageSent
     from django_webix.contrib.sender.utils import deliver_message
 
-    if "django_webix.contrib.sender" not in settings.INSTALLED_APPS:
+    if not apps.is_installed("django_webix.contrib.sender"):
         raise Exception("Django Webix Sender is not in INSTALLED_APPS")
 
     with transaction.atomic():

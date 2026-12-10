@@ -12,16 +12,16 @@ class WebixDetailView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, Deta
     def get_object(self, queryset: QuerySet | None = None) -> Model:
         if getattr(self, "object", None) is not None:
             return self.object
-        return super(WebixDetailView, self).get_object(queryset=queryset)
+        return super().get_object(queryset=queryset)
 
     def dispatch(self, *args, **kwargs) -> HttpResponse:
         self.object = self.get_object()
         if not self.has_view_permission(request=self.request, obj=self.object):
             raise PermissionDenied(_("View permission is not allowed"))
-        return super(WebixDetailView, self).dispatch(*args, **kwargs)
+        return super().dispatch(*args, **kwargs)
 
     def get_context_data(self, **kwargs) -> dict:
-        context = super(WebixDetailView, self).get_context_data(**kwargs)
+        context = super().get_context_data(**kwargs)
         context.update(self.get_context_data_webix_permissions(request=self.request, obj=self.object))
         context.update(self.get_context_data_webix_url(request=self.request, obj=self.object))
         context.update(self.get_context_data_webix_base(request=self.request))

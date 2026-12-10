@@ -456,6 +456,17 @@ DwView.prototype.hide = function () { this._hidden = true; };
 DwView.prototype.getNode = function () { return this.$view; };
 DwView.prototype.setHTML = function (html) { this.html = html; };
 DwView.prototype.setValue = function (value) { this.value = value; };
+DwView.prototype.getValue = function () { return this.value === undefined ? "" : this.value; };
+DwView.prototype.queryView = function (match) {
+    var found = [];
+    for (var i = 0; i < this._children.length; i++) {
+        if (match(this._children[i])) {
+            found.push(this._children[i]);
+        }
+        found = found.concat(this._children[i].queryView(match));
+    }
+    return found;
+};
 DwView.prototype.attachEvent = function (name, handler) {
     this._events[name] = this._events[name] || [];
     this._events[name].push(handler);

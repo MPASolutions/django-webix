@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-12-16 10:49+0100\n"
+"POT-Creation-Date: 2026-11-26 12:29+0100\n"
 "PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,83 +17,82 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: contrib/tutorial/apps.py:9
+#: apps.py:9
 msgid "Django Webix Tutorial"
 msgstr "Django Webix Tutorial"
 
-#: contrib/tutorial/models.py:11 contrib/tutorial/models.py:23
-#: contrib/tutorial/views.py:45
+#: models.py:11 models.py:23 views.py:45
 msgid "Name"
 msgstr "Name"
 
-#: contrib/tutorial/models.py:14
+#: models.py:14
 msgid "Tutorial area"
 msgstr "Tutorial area"
 
-#: contrib/tutorial/models.py:15
+#: models.py:15
 msgid "Tutorial areas"
 msgstr "Tutorial areas"
 
-#: contrib/tutorial/models.py:24 contrib/tutorial/views.py:56
+#: models.py:24 views.py:56
 msgid "Description"
 msgstr "Description"
 
-#: contrib/tutorial/models.py:27
+#: models.py:27
 msgid "Tutorial type"
 msgstr "Tutorial type"
 
-#: contrib/tutorial/models.py:27
+#: models.py:27
 msgid "PDF"
 msgstr "PDF"
 
-#: contrib/tutorial/models.py:27
+#: models.py:27
 msgid "Video"
 msgstr "Video"
 
-#: contrib/tutorial/models.py:30
+#: models.py:30
 msgid "Type of opening file"
 msgstr "Type of opening file"
 
-#: contrib/tutorial/models.py:32
+#: models.py:32
 msgid "Modal with iframe"
 msgstr "Modal with iframe"
 
-#: contrib/tutorial/models.py:32
+#: models.py:32
 msgid "Same window"
 msgstr "Same window"
 
-#: contrib/tutorial/models.py:32
+#: models.py:32
 msgid "New tab"
 msgstr "New tab"
 
-#: contrib/tutorial/models.py:35
+#: models.py:35
 msgid "Area"
 msgstr "Area"
 
-#: contrib/tutorial/models.py:37
+#: models.py:37
 msgid "Visible from"
 msgstr "Visible from"
 
-#: contrib/tutorial/models.py:38
+#: models.py:38
 msgid "Visible to"
 msgstr "Visible to"
 
-#: contrib/tutorial/models.py:41
+#: models.py:41
 msgid "Tutorial item"
 msgstr "Tutorial item"
 
-#: contrib/tutorial/models.py:42
+#: models.py:42
 msgid "Tutorial items"
 msgstr "Tutorial items"
 
-#: contrib/tutorial/templates/django_webix/tutorial/list.js:25
+#: templates/django_webix/tutorial/list.js:25
 msgid "Video tutorial"
 msgstr "Video tutorial"
 
-#: contrib/tutorial/templates/django_webix/tutorial/list.js:53
+#: templates/django_webix/tutorial/list.js:53
 msgid "PDF tutorial"
 msgstr "PDF tutorial"
 
-#: contrib/tutorial/views.py:14
+#: views.py:14
 msgid "Video instructions and manuals"
 msgstr "Video instructions and manuals"

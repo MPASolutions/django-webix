@@ -18,8 +18,9 @@
             webix.ui({
                 id: 'popup_query_builder',
                 view: "window",
-                height: 500,
-                width: 1100,
+                {# on the page: a fixed height cuts the rules of the filter on a 1280x720 screen #}
+                height: Math.round(window.innerHeight * 0.9),
+                width: Math.min(1100, Math.round(window.innerWidth * 0.9)),
                 modal: true,
                 move: true,
                 resize: true,
@@ -85,7 +86,7 @@
 
 {% block extrajs_post %}{{ block.super }}
 
-    {# modifica di datatable e di grafica #}
+    {# changes to the datatable and its graphics #}
     $$('{{ view_prefix }}datatable').define('scheme', {
         $change: function (item) {
             if (item.checkbox_action)
@@ -95,13 +96,13 @@
         }
     });
 
-    {# per togliere il titolo senza rompere tutto  #}
+    {# hides the title without breaking the page #}
     $$('{{ view_prefix }}main_toolbar_navigation').hide();
-    $$("{{ view_prefix }}_addnew").define('label', "{{_("Create new filter")|escapejs}}"); {# ha deciso leo su crea #}
+    $$("{{ view_prefix }}_addnew").define('label', "{{_("Create new filter")|escapejs}}");
     $$("{{ view_prefix }}_addnew").refresh();
     $$('{{ view_prefix }}datatable').showColumn("checkbox_action");
 
-    // azione sul check dei filtri salvati
+    // action on the check of the saved filters
     $$('{{ view_prefix }}datatable').attachEvent('onCheck', function () {
         var ids = [];
         $$("{{ view_prefix }}datatable").eachRow(function (id) {

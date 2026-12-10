@@ -1,11 +1,12 @@
-"""Celery app placeholder per test.
+"""Celery app placeholder for the tests.
 
-django_webix.contrib.commands_manager.tasks importa
-DJANGO_WEBIX_COMMANDS_MANAGER_APP_CELERY a module-level con importlib.
-Senza un modulo reale puntato dalla setting, l'import crasha.
+django_webix.contrib.commands_manager.tasks imports
+DJANGO_WEBIX_COMMANDS_MANAGER_APP_CELERY at module level with importlib.
+Without a real module named by the setting, the import fails.
 
-Esponiamo un oggetto ``app`` no-op compatibile con l'uso che ne fa la lib.
+This module exposes a no-op ``app`` object, compatible with the use the package makes of it.
 """
+
 from unittest.mock import MagicMock
 
 app = MagicMock()

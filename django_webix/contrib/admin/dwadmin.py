@@ -394,7 +394,13 @@ class LogEntryAdmin(admin.ModelWebixAdmin):
     def _get_objects_datatable_values(self, view: WebixUpdateView, qs: QuerySet) -> list[dict]:
         data = super(view.__class__, view)._get_objects_datatable_values(qs)
         for item, value in zip(qs, data):
-            value.update({"url": self.admin_site.get_object_url(item.content_type, object_pk=item.object_id)})
+            value.update(
+                {
+                    "url": self.admin_site.get_object_url(item.content_type, object_pk=item.object_id),
+                    # The message is stored as JSON, untranslated: the list shows it as the Django admin history does
+                    "change_message": item.get_change_message(),
+                }
+            )
         return data
 
 

@@ -24,8 +24,9 @@
 ==========================================================================
 {% endcomment %}
 
+{# The inlines are drawn before this file is run: what they register while the page is built must be kept. #}
 var dw_inline_pages = {};
-var dw_inline_rows_config = {};
+var dw_inline_rows_config = dw_inline_rows_config || {};
 {# Open panels, kept apart by inline: closing "the others" must not reach across. #}
 var dw_known_panels = {};
 {# The row being dragged. Not in the drag context of webix, which replaces that context #}
@@ -58,6 +59,26 @@ function dw_rows_of(layout) {
 
 function dw_each_row(layout, callback) {
     dw_rows_of(layout).forEach(callback);
+}
+
+/**
+ * True when a row has data: a saved row, or a new row with a visible field filled.
+ * Without the count of the saved rows in the page every row is taken as saved.
+ */
+function dw_row_filled(prefix, row) {
+    var initial = $$("id_" + prefix + "-INITIAL_FORMS");
+    if (initial === undefined) {
+        return true;
+    }
+    if (parseInt(dw_row_base(row.config.id).substring(prefix.length + 1)) < parseInt(initial.getValue())) {
+        return true;
+    }
+    return row.queryView(function (view) {
+        return view.config.name !== undefined && !view.config.hidden;
+    }, "all").some(function (view) {
+        var value = view.getValue();
+        return value !== "" && value !== null && value !== undefined;
+    });
 }
 
 /** Where a view sits among the children of its layout, or -1. */
@@ -166,6 +187,7 @@ function dw_bind_row_drag(layout_id, row_id, order_field, step) {
         dw_unbind_row_drag(handle.$view, row.$view);
     });
     dw_bind_delete_renumber(layout_id, row_id, order_field, step);
+    dw_bind_fill_renumber(layout_id, row_id, order_field, step);
     webix.DragControl.addDrop(row.$view, {
         $dragIn: function (source, target) {
             if (dw_dragging_row === null || dw_dragging_row === row_id) {
@@ -233,6 +255,24 @@ function dw_bind_delete_renumber(layout_id, row_id, order_field, step) {
     });
 }
 
+/** An extra row filled without Add or a drag takes its position as soon as it has data. */
+function dw_bind_fill_renumber(layout_id, row_id, order_field, step) {
+    var row = $$(row_id);
+    var ordering = $$("id_" + dw_row_base(row_id) + "-" + order_field);
+    if (row === undefined || ordering === undefined) {
+        return;
+    }
+    row.queryView(function (view) {
+        return view.config.name !== undefined && view !== ordering;
+    }, "all").forEach(function (view) {
+        view.attachEvent("onChange", function () {
+            if (ordering.getValue() === "" || ordering.getValue() === null) {
+                dw_renumber_rows(layout_id, order_field, step);
+            }
+        });
+    });
+}
+
 /** True when the row was marked for deletion, so it must not take a position. */
 function dw_row_is_deleted(row) {
     var node = row.getNode();
@@ -250,9 +290,15 @@ function dw_renumber_rows(layout_id, order_field, step) {
     if (layout === undefined) {
         return;
     }
+    var prefix = layout_id.replace(/-form$/, "");
     var position = 0;
     dw_rows_of(layout).forEach(function (row) {
         if (dw_row_is_deleted(row)) {
+            return;
+        }
+        // An extra row left empty is not saved: a position would be a value, which
+        // turns its rules on and refuses the save over a row nobody asked for.
+        if (!row.config.dw_added && !dw_row_filled(prefix, row)) {
             return;
         }
         position += step;
@@ -275,6 +321,7 @@ function dw_paginate_inline(layout_id, per_page, label_id) {
     if (layout === undefined || !per_page) {
         return;
     }
+    dw_inline_pages = dw_inline_pages || {};
     dw_register_inline_rows(layout_id, per_page, label_id);
     var rows = dw_rows_of(layout);
     var pages = Math.max(1, Math.ceil(rows.length / per_page));
@@ -345,6 +392,7 @@ function dw_toggle_pager(label, pages) {
 {% endcomment %}
 
 function dw_register_inline_rows(layout_id, per_page, label_id) {
+    dw_inline_rows_config = dw_inline_rows_config || {};
     dw_inline_rows_config[layout_id] = {per_page: per_page || 0, label_id: label_id || ""};
 }
 

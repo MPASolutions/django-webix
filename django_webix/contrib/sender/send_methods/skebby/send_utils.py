@@ -1,8 +1,7 @@
 from typing import TYPE_CHECKING
 
 import phonenumbers
-import six
-from django.conf import settings
+from django.apps import apps
 from django.utils.translation import gettext_lazy as _
 from django_webix.contrib.sender.send_methods.skebby.enums import SkebbyBoolean
 from django_webix.contrib.sender.send_methods.skebby.exceptions import SkebbyException
@@ -190,7 +189,7 @@ def send(
     from django_webix.contrib.sender.models import MessageRecipient, MessageSent
     from django_webix.contrib.sender.utils import get_config_from_settings
 
-    if "django_webix.contrib.sender" not in settings.INSTALLED_APPS:
+    if not apps.is_installed("django_webix.contrib.sender"):
         raise Exception("Django Webix Sender is not in INSTALLED_APPS")
 
     # Check the correctness of parameters
@@ -204,7 +203,7 @@ def send(
         or not isinstance(recipients["invalids"], list)
     ):
         raise Exception("`recipients` must be a dict")
-    if not isinstance(body, six.string_types):
+    if not isinstance(body, str):
         raise Exception("`body` must be a string")
     if not isinstance(message_sent, MessageSent):
         raise Exception("`message_sent` must be MessageSent instance")
@@ -256,7 +255,7 @@ def send(
             message_sent=message_sent,
             recipient=recipient,
             sent_number=sent_per_recipient,
-            status="unknown" if result["status"] == "success" else "failed",  # Sconosciuto se con successo
+            status="unknown" if result["status"] == "success" else "failed",  # Unknown when successful
             recipient_address=recipient_address,
         )
         message_recipient.save()
@@ -287,7 +286,7 @@ def send(
         )
         message_recipient.save()
 
-    # Merge (non sovrascrivere): extra contiene già il contesto persistito alla creazione
+    # Merge (do not overwrite): extra already holds the context stored at creation
     message_sent.extra = {**(message_sent.extra or {}), **result}
     message_sent.save()
 
@@ -297,7 +296,7 @@ def send(
 def recipients_clean(recipients_instance: list, recipients: dict, request: "HttpRequest | None" = None):
     from django_webix.contrib.sender.utils import get_config_from_settings, get_extra_context
 
-    # TODO: negli invii schedulati (request None) la region resta quella della config di default
+    # TODO: on scheduled sends (request None) the region stays the one of the default config
     config_skebby = get_config_from_settings(
         "skebby", user=getattr(request, "user", None), context=get_extra_context(request)
     )

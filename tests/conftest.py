@@ -4,15 +4,47 @@ The tests/ directory is configured as both a Django settings package and a
 pytest collection root. ``pyproject.toml`` points DJANGO_SETTINGS_MODULE to
 ``tests.settings`` and pytest discovers tests under ``tests/``.
 
-Fixture autouse ``_reset_dal_context_params`` evita context bleed tra test:
-``django_dal`` setta state thread-local durante richieste HTTP ma non lo
-ripulisce a teardown. Vedi commento in dj/testapp/tests/conftest.py:5-19
-del POC che adotta lo stesso pattern.
+The autouse fixture ``_reset_dal_context_params`` keeps the context from bleeding
+between tests: ``django_dal`` sets thread-local state during HTTP requests but does
+not clear it on teardown.
 """
+
+import os
+import sys
+from pathlib import Path
 
 import pytest
 from django.contrib.auth.models import User
+from django.utils import translation
 from model_bakery import baker
+
+
+def pytest_sessionstart(session: pytest.Session) -> None:
+    """With DJANGO_WEBIX_TEST_BROWSER_REQUIRED (make test-browser) a missing prerequisite of the browser tests stops
+    the run with what is missing and how to fix it, instead of skipping those tests"""
+    if not os.environ.get("DJANGO_WEBIX_TEST_BROWSER_REQUIRED"):
+        return
+    try:
+        from playwright.sync_api import Error, sync_playwright
+    except ImportError:
+        pytest.exit("playwright is not installed in this environment. Run: make setup", returncode=1)
+    webix = os.environ.get("DJANGO_WEBIX_TEST_WEBIX", "")
+    for name in ["webix.min.js", "webix.min.css", "skins/compact.min.css"]:
+        if not webix or not (Path(webix) / name).is_file():
+            pytest.exit(
+                f"DJANGO_WEBIX_TEST_WEBIX={webix!r} has no {name}. Point it to the codebase folder of Webix PRO, "
+                "e.g. export DJANGO_WEBIX_TEST_WEBIX=/path/to/webix/codebase",
+                returncode=1,
+            )
+    with sync_playwright() as p:
+        try:
+            p.chromium.launch().close()
+        except Error as e:
+            pytest.exit(
+                f"playwright cannot start chromium ({e.message.splitlines()[0]}). "
+                f"Run: {sys.executable} -m playwright install --only-shell chromium",
+                returncode=1,
+            )
 
 
 @pytest.fixture(autouse=True)
@@ -24,8 +56,8 @@ def _reset_dal_context_params():
     not use HTTP runs, it inherits the previous test's user and may fail
     permission checks. Reset on yield to enforce isolation.
 
-    Eccezioni durante il reset vengono loggate (non swallowed silenziosamente):
-    se la API di django_dal cambia, il segnale resta visibile.
+    Exceptions during the reset are logged (never swallowed): if the API of
+    django_dal changes, the signal stays visible.
     """
     import logging
     import warnings
@@ -41,7 +73,16 @@ def _reset_dal_context_params():
         warnings.warn(f"DAL context reset failed: {exc}", stacklevel=2)
 
 
-# -------- Auth fixtures (riusate da test portati dal POC) -------- #
+@pytest.fixture
+def english(settings):
+    """The package in its own language: tests that read the texts of a page do not depend on LANGUAGE_CODE, the
+    setting covers the thread of the live server of the browser tests"""
+    settings.LANGUAGE_CODE = "en"
+    with translation.override("en"):
+        yield
+
+
+# -------- Auth fixtures -------- #
 
 
 @pytest.fixture
@@ -66,7 +107,7 @@ def regular_client(client, regular_user):
     return client
 
 
-# -------- Domain fixtures (mirror minimal di dj/testapp/tests/conftest.py) -------- #
+# -------- Domain fixtures -------- #
 
 
 @pytest.fixture

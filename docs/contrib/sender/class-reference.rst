@@ -53,7 +53,7 @@ Views
 
 Utils
 -----
-.. autofunction:: django_webix.contrib.sender.utils.my_import
+.. autofunction:: django_webix.contrib.sender.utils.get_config_from_settings
 .. autofunction:: django_webix.contrib.sender.utils.send_mixin
 
 

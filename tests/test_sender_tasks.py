@@ -1,7 +1,7 @@
 """Tests for the scheduled send of django_webix.contrib.sender.tasks: the clocked PeriodicTask of django_celery_beat
 that delivers a message later, its cancel, and the task that delivers it only while it is still scheduled.
 
-django_celery_beat is not installed in the test environment: where the task reads its models they are replaced by a
+django_celery_beat is not in the INSTALLED_APPS of the tests: where the task reads its models they are replaced by a
 fake module, so the tests check the values passed to PeriodicTask and ClockedSchedule."""
 
 import copy
@@ -12,6 +12,7 @@ from types import ModuleType, SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
+from django.apps import AppConfig
 from django.contrib.auth.models import User
 from django_webix.contrib.sender import tasks, utils as sender_utils
 
@@ -47,10 +48,10 @@ def beat():
     models.PeriodicTask = MagicMock()
     models.ClockedSchedule.objects.get_or_create.return_value = ("orologio", True)
     module.models = models
-    installed = SimpleNamespace(INSTALLED_APPS=["django_webix.contrib.sender", "django_celery_beat"])
+    is_installed = tasks.apps.is_installed
     with (
         patch.dict(sys.modules, {"django_celery_beat": module, "django_celery_beat.models": models}),
-        patch.object(tasks, "settings", installed),
+        patch.object(tasks.apps, "is_installed", lambda name: name == "django_celery_beat" or is_installed(name)),
     ):
         yield models
 
@@ -74,13 +75,20 @@ class TestBeatAvailable:
     def test_not_installed(self):
         assert tasks.beat_available() is False
 
-    def test_installed_but_not_importable(self):
-        installed = SimpleNamespace(INSTALLED_APPS=["django_celery_beat"])
-        with patch.object(tasks, "settings", installed), patch.dict(sys.modules, {"django_celery_beat": None}):
-            assert tasks.beat_available() is False
-
     def test_installed(self, beat):
         assert tasks.beat_available() is True
+
+    @pytest.mark.parametrize("entry", ["django_celery_beat", "django_celery_beat.apps.BeatConfig"])
+    def test_installed_by_name_or_by_app_config(self, entry):
+        """INSTALLED_APPS can name the application or its AppConfig: the registry has the application either way.
+
+        The registry gets the config without loading the application again, which would register its admin in the
+        admin site of the other tests.
+        """
+        pytest.importorskip("django_celery_beat")
+        configs = {**tasks.apps.app_configs, "django_celery_beat": AppConfig.create(entry)}
+        with patch.object(tasks.apps, "app_configs", configs):
+            assert tasks.beat_available() is True
 
 
 class TestScheduleMessage:
@@ -145,7 +153,7 @@ class TestSendScheduledMessage:
         assert "MessageSent 999 does not exist" in caplog.text
 
     def test_sender_not_installed_is_refused(self, scheduled):
-        with patch.object(tasks, "settings", SimpleNamespace(INSTALLED_APPS=[])):
+        with patch("django.apps.apps.is_installed", return_value=False):
             with pytest.raises(Exception, match="Django Webix Sender is not in INSTALLED_APPS"):
                 tasks.send_scheduled_message(scheduled.pk)
 

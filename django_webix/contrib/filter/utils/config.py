@@ -18,7 +18,7 @@ def _get_config_new(model_class: type[models.Model]) -> dict:
     )
     # Iterate through model fields excluding relations and adds it to model configuration dict
     for field in get_enable_field(model_class):
-        # da escludere questi campi
+        # fields to exclude
         if issubclass(type(field), GenericForeignKey):
             continue
         if issubclass(type(field), models.ForeignKey):
@@ -201,7 +201,7 @@ def get_enable_field(model: type[models.Model] | None) -> list[Field]:
     else:
         pre_result = field_def
 
-    # check delle FK
+    # check of the FKs
     for field in pre_result:
         next_model = None
         if issubclass(type(field), models.ForeignKey):

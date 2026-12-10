@@ -39,6 +39,12 @@ Formsets
     :members:
 .. autoclass:: django_webix.forms.formsets.WebixTabularInlineFormSet
     :members:
+.. autoclass:: django_webix.forms.formsets.NestedInlinesFactoryMixin
+    :members:
+.. autoclass:: django_webix.forms.formsets.NestedInlinesFormSetMixin
+    :members:
+.. autoclass:: django_webix.forms.formsets.InlinePermissionsFormSetMixin
+    :members:
 
 Views
 -----
@@ -55,6 +61,17 @@ Views
 .. autoclass:: django_webix.views.WebixTemplateView
     :members:
 .. autoclass:: django_webix.views.WebixTemplateListView
+    :members:
+
+Wizard
+------
+.. autoclass:: django_webix.views.WebixWizardView
+    :members:
+.. autoclass:: django_webix.views.WebixWizardStep
+    :members:
+.. autoclass:: django_webix.views.WebixWizardTemplateStep
+    :members:
+.. autoclass:: django_webix.views.WebixWizardSummaryStep
     :members:
 
 View Mixins

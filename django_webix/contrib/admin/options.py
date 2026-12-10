@@ -18,9 +18,11 @@ from django.utils.decorators import method_decorator
 from django.utils.html import escapejs
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
+from django.views.generic import View
 from django_webix.utils.decorators import script_login_required
 from django_webix.utils.layers import get_layers
 from django_webix.views.generic.base import WebixPermissionsBaseMixin
+from django_webix.views.generic.wizard import WebixWizardView
 
 
 class FieldDisplayConfig:
@@ -186,8 +188,8 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
     """
 
     # WEBIX VIEWS (for fully override)
-    create_view = None  #: Custom view for creating objects.
-    update_view = None  #: Custom view for updating objects.
+    create_view = None  #: Custom view for creating objects: a wizard gets the urls and permissions of the admin.
+    update_view = None  #: Custom view for updating objects: a wizard gets the urls and permissions of the admin.
     delete_view = None  #: Custom view for deleting objects.
     list_view = None  #: Custom view for listing objects.
 
@@ -1132,6 +1134,15 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
         Returns:
             View: The view for creating objects.
         """
+        if self.create_view is not None and issubclass(self.create_view, WebixWizardView):
+            # Once the first step saves the root, the next steps open on the update url: it must open a wizard
+            if self.create_view.save_each_step and (
+                not self.enable_url_update or not issubclass(self.get_change_view(), WebixWizardView)
+            ):
+                raise ImproperlyConfigured(
+                    f"{type(self).__name__}: a wizard that saves at every step needs a wizard on the update url"
+                )
+            return self.get_wizard_view(self.create_view)
         if self.create_view is not None:
             return self.create_view
 
@@ -1157,6 +1168,8 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
         Returns:
             View: The view for updating objects.
         """
+        if self.update_view is not None and issubclass(self.update_view, WebixWizardView):
+            return self.get_wizard_view(self.update_view)
         if self.update_view is not None:
             return self.update_view
 
@@ -1174,6 +1187,39 @@ class ModelWebixAdmin(ModelWebixAdminPermissionsMixin):
         WebixAdminUpdateView = type("WebixAdminUpdateView", (WebixUpdateView,), attrs)
         WebixAdminUpdateView = method_decorator(script_login_required, name="dispatch")(WebixAdminUpdateView)
         return WebixAdminUpdateView
+
+    def get_wizard_view(self, wizard_view: type) -> type:
+        """
+        Retrieves the wizard view of the create or update url, with the url names, the permissions and the
+        queryset of the admin.
+
+        Args:
+            wizard_view (type): The WebixWizardView subclass set in create_view or update_view.
+
+        Returns:
+            View: The wizard view.
+        """
+        _admin = self
+        attrs: dict = {}
+        attrs.update(self._build_dispatch_attrs(has_history_redirect=True))
+        attrs.update(self._build_common_view_attrs())
+        attrs.update(self._build_url_override_attrs())
+        # Finish goes where the wizard says: get_success_url and response_valid of the admin are written for a view
+        # with one object, the steps keep their own
+        attrs.pop("get_success_url", None)
+        attrs.pop("response_valid", None)
+
+        def get_step_extra_context(self, view: View) -> dict:
+            """Namespace and extra context of the admin on the page of every step"""
+            context = {"urls_namespace": _admin.admin_site.urls_namespace}
+            context.update(_admin.get_extra_context(view=view, request=view.request))
+            return context
+
+        attrs["get_step_extra_context"] = get_step_extra_context
+
+        WebixAdminWizardView = type("WebixAdminWizardView", (wizard_view,), attrs)
+        WebixAdminWizardView = method_decorator(script_login_required, name="dispatch")(WebixAdminWizardView)
+        return WebixAdminWizardView
 
     def get_delete_view(self) -> type:
         """

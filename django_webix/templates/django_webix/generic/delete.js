@@ -92,7 +92,7 @@
                     type: "form",
                     align: "right",
                     id: "delete",
-                    label: "{{_("Confirm cancellation")|escapejs}}",
+                    label: "{{_("Confirm deletion")|escapejs}}",
                     width: 200,
                     click: function () {
                         {% if multiple_delete_confirmation == True %}

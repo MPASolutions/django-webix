@@ -1,14 +1,13 @@
 """Tests for bulk operations on Book queryset.
 
-Riusa fixture `admin_user`/`admin_client` dal conftest.py globale.
-La fixture `author` locale e' intenzionalmente distinta da conftest.author
-("Bulk Author" vs "Italo Calvino") per separare i dataset di test bulk.
+Reuses the `admin_user`/`admin_client` fixtures of the global conftest.py.
+The local `author` fixture is deliberately different from conftest.author
+("Bulk Author" vs "Italo Calvino") to keep the bulk datasets apart.
 """
 
 import pytest
 from django.urls import reverse
 from model_bakery import baker
-
 from tests.app_name.models import Book
 
 
@@ -49,9 +48,7 @@ def test_bulk_delete(books_10):
 
 @pytest.mark.django_db
 def test_bulk_create(author):
-    Book.objects.bulk_create(
-        [Book(title=f"Bulk {i}", author=author, isbn=f"bc-{i}") for i in range(5)]
-    )
+    Book.objects.bulk_create([Book(title=f"Bulk {i}", author=author, isbn=f"bc-{i}") for i in range(5)])
     assert Book.objects.filter(title__startswith="Bulk").count() == 5
 
 

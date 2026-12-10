@@ -10,22 +10,41 @@
 # All configuration values have a default; values that are commented out
 # serve to show the default.
 
+import importlib.util
 import os
 import sys
 
-import django_webix
+# The repository root goes first on sys.path, before django_webix is imported: otherwise autodoc documents
+# a django_webix installed elsewhere in the environment instead of this checkout.
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+import django  # noqa: E402
+import django_webix  # noqa: E402
 
 # noinspection PyUnresolvedReferences
 # import sphinx_rtd_theme
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "tests.settings")
 
-# If extensions (or modules to document with autodoc) are in another directory,
-# add these directories to sys.path here. If the directory is relative to the
-# documentation root, use os.path.abspath to make it absolute, like shown here.
-# sys.path.insert(0, os.path.abspath('.'))
+# django-dal and django-filtersmerger are on a private GitLab and feincms serves only the tests: Read the Docs has none
+# of them. Where they are missing autodoc mocks them, and Django starts without the apps whose models cannot be
+# defined on a mock: those are documented from their mocked bases, apart from the forms and views of contrib.filter.
+autodoc_mock_imports = [
+    name for name in ["django_dal", "django_filtersmerger", "feincms"] if importlib.util.find_spec(name) is None
+]
+if autodoc_mock_imports:
+    from django.conf import settings  # noqa: E402
+    from tests import settings as test_settings  # noqa: E402
 
-sys.path.insert(0, os.path.abspath(".."))
+    not_loadable = set(autodoc_mock_imports)
+    if "django_dal" in not_loadable:
+        not_loadable |= {"django_webix.contrib.admin", "django_webix.contrib.filter"}
+    settings.configure(**{name: getattr(test_settings, name) for name in dir(test_settings) if name.isupper()})
+    settings.INSTALLED_APPS = [app for app in settings.INSTALLED_APPS if app not in not_loadable]
+    settings.MIDDLEWARE = [item for item in settings.MIDDLEWARE if not item.startswith("django_dal.")]
+
+# Without the app registry every module that defines or imports a model fails to import, and autodoc leaves it out
+django.setup()
 
 
 # -- General configuration -----------------------------------------------------

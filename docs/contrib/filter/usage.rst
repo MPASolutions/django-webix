@@ -9,9 +9,29 @@ and can be shared between users with configurable visibility.
 Installation
 ------------
 
+.. image:: /static/screens/contrib_filter.png
+   :alt: A list of books in the demo with the Advanced filter button over the columns, which opens the query builder and the saved filters
+
+In the demo (menu Contrib, Saved filters) the list of the books gets the filters by its own url:
+
+.. literalinclude:: ../../../demo/library/examples/contrib_filter.py
+   :language: python
+   :start-after: # [start-list]
+   :end-before: # [end-list]
+
+
 .. code-block:: bash
 
-    $ pip install django-webix[filter]
+    $ pip install "django-webix[filter]"
+
+The ``filter`` extra requires ``django-dal>=26.10.0`` (its models and managers): install it first from the MPA
+Solutions repository (see :doc:`/ref/configuration`), since the package with the same name on PyPI is an unrelated
+older release that does not work with current Django.
+``django-filtersmerger`` (the filters applied to the lists) is a dependency of ``django-webix``. Add ``'django_dal'``
+and ``'django_filtersmerger'`` to ``INSTALLED_APPS``.
+
+The filters use ``django.contrib.postgres``: the database must be PostgreSQL. The extra installs its driver,
+``psycopg[binary]>=3.3``; a project that installs ``psycopg`` built from source can keep it.
 
 
 Configuration
@@ -103,8 +123,12 @@ Settings Reference
      - Description
    * - ``models``
      - Dictionary of models that can be filtered. Each key is ``app_label.model_name``.
-       ``fields`` lists the filterable fields. ``initial`` controls whether the model
-       is pre-selected.
+       ``fields`` lists the filterable fields, ``exclude`` the fields to leave out; with both
+       or neither, every field is offered. ``initial: False`` removes the model from the list
+       a new filter starts from, while it stays reachable through relations; by default it
+       is listed. A relation is offered only if its target model is in ``models`` too.
+   * - ``AUTOCOMPLETE_LIMITS``
+     - Number of suggestions shown by the autocomplete of the filter values. Default ``30``.
    * - ``visibility``
      - Per-group configuration for filter visibility. ``default`` sets the initial visibility
        when creating a filter. ``choices`` limits the available visibility options.

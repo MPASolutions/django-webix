@@ -1,5 +1,6 @@
 import datetime
 import json
+import zoneinfo
 
 from dateutil.parser import parse
 from dateutil.relativedelta import relativedelta
@@ -9,12 +10,6 @@ from django.core.exceptions import FieldDoesNotExist
 from django.db import models
 from django.db.models import DateTimeField, Q
 from django.db.models.fields.reverse_related import ForeignObjectRel
-
-try:
-    import zoneinfo
-except ImportError:
-    # noinspection PyUnresolvedReferences
-    from backports import zoneinfo
 
 try:
     from django.contrib.postgres.fields import ArrayField
@@ -84,11 +79,7 @@ def from_dict_to_qset(data: dict, model: type[models.Model]) -> Q:
                             pass  # there are no others field
 
                 # cast value to the correct type
-                if (
-                    isinstance(_curr_field, models.BooleanField)
-                    or isinstance(_curr_field, models.NullBooleanField)
-                    or data_qset.get("path").endswith("__isnull")
-                ):
+                if isinstance(_curr_field, models.BooleanField) or data_qset.get("path").endswith("__isnull"):
                     # force boolean value
                     data_qset["val"] = str(data_qset.get("val")).lower() != "false"
                 elif (

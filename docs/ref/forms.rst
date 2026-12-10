@@ -116,7 +116,8 @@ These class-level attributes control the rendering behavior of the form. They ar
      - Width in pixels of the label for each field.
    * - ``label_width_mobile``
      - ``120``
-     - Width in pixels of the label on mobile devices (requires ``django-user-agents``).
+     - Width in pixels of the label on mobile devices (requires ``django_user_agents.middleware.UserAgentMiddleware``,
+       see :doc:`/ref/configuration`).
    * - ``suggest_width``
      - ``None``
      - Width of the suggest/autocomplete dropdown. ``None`` means it inherits the parent width.
@@ -124,19 +125,29 @@ These class-level attributes control the rendering behavior of the form. They ar
    * - ``label_align``
      - ``'left'``
      - Alignment for field labels. Options: ``'left'``, ``'center'``, ``'right'``.
-   * - ``autocomplete_fields``
-     - ``[]``
-     - List of field names that should use autocomplete (suggest) widgets. Automatically populated
-       for ``ModelChoiceField`` and ``ModelMultipleChoiceField`` whose queryset exceeds
-       ``min_count_suggest``.
-   * - ``autocomplete_fields_exclude``
-     - ``[]``
-     - List of field names that should **never** use autocomplete, even if their queryset count
-       exceeds ``min_count_suggest``.
-   * - ``readonly_fields``
-     - ``[]``
-     - List of field names that should be rendered as read-only (disabled). Automatically set to
-       all fields when the user lacks change permission.
+   * - ``three_state_booleans``
+     - ``False``
+     - Render boolean fields as a three-state radio, so an unanswered field differs from "No".
+       ``True`` applies to every boolean field, a list or tuple only to the named ones. A field
+       whose model field has ``blank=False`` must be answered; with ``null=True`` the empty answer
+       is saved as ``None``, otherwise as ``False``.
+   * - ``help_text_template``
+     - an info icon
+     - HTML appended to the label of every field that has a ``help_text``. The help text itself
+       is shown as the tooltip of the field.
+
+Three more attributes change the widgets of single fields: ``autocomplete_fields`` (fields that
+always use an autocomplete widget), ``autocomplete_fields_exclude`` (fields that never use it,
+even above ``min_count_suggest``) and ``readonly_fields`` (fields rendered disabled, whose posted
+value is dropped in ``clean``). ``__init__`` resets all three to ``[]``, so a class attribute
+is ignored. Set them in ``__init__`` after ``super().__init__()``, as the admin does. Without
+``autocomplete_fields``, a ``ModelChoiceField`` or ``ModelMultipleChoiceField`` whose queryset
+counts more than ``min_count_suggest`` rows switches to autocomplete anyway.
+
+``readonly_fields`` is already read while ``__init__`` prepares the posted data and replaces the
+read-only fields. To have it in effect during those steps too, override ``get_readonly_fields()``
+instead. The base method returns every field when ``has_change_permission`` is ``False`` (see
+`Permissions and Request`_).
 
 **Example:**
 
@@ -147,11 +158,20 @@ These class-level attributes control the rendering behavior of the form. They ar
         min_count_suggest = 50
         label_width = 250
         label_align = 'left'
+        three_state_booleans = ['is_organic']
 
         class Meta:
             model = Product
             fields = '__all__'
             localized_fields = '__all__'
+
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.autocomplete_fields = ['supplier']
+            self.autocomplete_fields_exclude = ['category']
+
+        def get_readonly_fields(self):
+            return super().get_readonly_fields() + ['code']
 
 
 ``get_elements``
@@ -227,20 +247,17 @@ one per row. You can organize fields into rows (``cols``), sections, and tabs.
 
 **Section headers:**
 
-Use ``"type": "section"`` for a bold section divider or ``"type": "header"`` for a smaller header:
+Use ``"type": "section"`` for a bold section divider or ``"type": "header"`` for a smaller header. The form of the
+books in the demo, with two sections and two fields per row; a file field is a block (``<name>_block``) with the
+input, the link and the clear command:
 
-.. code-block:: python
+.. literalinclude:: ../../demo/library/examples/form_books.py
+   :language: python
+   :start-after: # [start-form]
+   :end-before: # [end-form]
 
-    def get_fieldsets(self, **kwargs):
-        fs = self.get_elements
-        return [
-            {'template': 'Personal Information', 'type': 'section'},
-            {'cols': [fs[self.add_prefix('first_name')], fs[self.add_prefix('last_name')]]},
-            {'cols': [fs[self.add_prefix('birth_date')], {}]},
-
-            {'template': 'Contact Details', 'type': 'section'},
-            {'cols': [fs[self.add_prefix('email')], fs[self.add_prefix('phone')]]},
-        ]
+.. image:: /static/screens/generic_create.png
+   :alt: The form of a new book in the demo: the sections Book and Edition, two fields per row, the cover and the description
 
 **Tab layout with tabbar + multiview:**
 
@@ -296,6 +313,62 @@ For complex forms, use the tab layout (requires ``template_style = 'tabs'`` on t
                 {'cols': [fs[self.add_prefix('approved_by')], fs[self.add_prefix('approved_date')]]}
             )
         return rows
+
+**File and image fields:**
+
+A ``FileField`` or ``ImageField`` is not a single widget: ``get_elements`` builds a block with the
+upload button, the preview and the delete checkbox, and stores it under the field name followed by
+``_block``. ``fs[self.add_prefix('cover')]`` raises ``KeyError``; use
+``fs[self.add_prefix('cover') + '_block']``, which is ``fs['cover_block']`` on a form without
+prefix:
+
+.. code-block:: python
+
+    def get_fieldsets(self, **kwargs):
+        fs = self.get_elements
+        return [
+            {'cols': [fs[self.add_prefix('title')], fs[self.add_prefix('isbn')]]},
+            {'cols': [fs[self.add_prefix('cover') + '_block'], {}]},
+        ]
+
+**Inline forms: keep the elements you do not place:**
+
+The form of an inline row carries elements that a layout written by hand tends to forget: the
+hidden ``id``, the hidden foreign key to the parent, the hidden ``DELETE`` checkbox and the delete
+button stored as ``<prefix>-DELETE-icon``. Hidden is not absent: they must stay in the layout to
+be posted with the row and wired by the inline template. An element left out of ``get_fieldsets``
+is lost without an error: the delete button disappears, and the browser console shows
+``Config field error`` for every field the template looks for and does not find. The default
+``get_fieldsets`` returns every element, so the problem appears only with a custom layout, most
+often on stacked inlines.
+
+Place the visible fields, then append every element you did not place:
+
+.. code-block:: python
+
+    class AttachmentInlineForm(WebixModelForm):
+        class Meta:
+            model = Attachment
+            fields = ['title', 'kind', 'file']
+
+        def get_fieldsets(self, **kwargs):
+            fs = self.get_elements
+            placed = [
+                self.add_prefix('title'),
+                self.add_prefix('kind'),
+                self.add_prefix('file') + '_block',
+            ]
+            rows = [
+                {'cols': [fs[placed[0]], fs[placed[1]]]},
+                fs[placed[2]],
+            ]
+            # id, the foreign key to the parent, DELETE and its delete button
+            rows += [el for name, el in fs.items() if name not in placed]
+            return rows
+
+Appending what is left, instead of naming ``id`` or ``DELETE``, also keeps the layout valid when
+one of them does not exist (a formset with ``can_delete=False`` has no ``DELETE``) and when the
+inline adds elements of its own.
 
 
 ``get_tabular_fields_header``
@@ -370,17 +443,29 @@ before the save proceeds.
 Permissions and Request
 -----------------------
 
-The form's ``__init__`` receives the ``request`` object and permission flags from the view.
-These are available inside ``get_elements`` and ``get_fieldsets`` for conditional rendering:
+The form's ``__init__`` receives the ``request`` object and the permissions from the view.
+They are available inside ``get_elements`` and ``get_fieldsets`` for conditional rendering:
 
 .. code-block:: python
 
     # Available in form methods:
     self.request                 # The current HttpRequest
-    self.has_add_permission      # bool - user can add
-    self.has_change_permission   # bool - user can change
-    self.has_delete_permission   # bool - user can delete
+    self.has_add_permission      # user can add
+    self.has_change_permission   # user can change
+    self.has_delete_permission   # user can delete
     self.parent_model            # The parent model (for inlines)
+
+The permissions do not have the same type everywhere:
+
+- In the main form of a create or update view they are the **bound methods** of the view:
+  ``has_add_permission(request)``, ``has_change_permission(request, obj=None)`` and
+  ``has_delete_permission(request, obj=None)``. Call them to get the answer.
+- In the forms of an inline they are **booleans**, computed by the inline.
+- In a form built outside these views they are ``None``.
+
+``get_readonly_fields()`` makes every field read-only only when ``has_change_permission is
+False``. This happens in inline forms; in the main form a method is never ``False``, and the
+update view refuses the save with a 403 instead.
 
 **Example: conditionally hiding a field based on permissions:**
 
@@ -389,9 +474,10 @@ These are available inside ``get_elements`` and ``get_fieldsets`` for conditiona
     @property
     def get_elements(self):
         elements = super().get_elements
-        if not self.has_change_permission:
-            # The base mixin already makes all fields readonly when
-            # has_change_permission is False, but you can add extra logic:
+        can_change = self.has_change_permission
+        if callable(can_change):  # main form: bound method of the view
+            can_change = can_change(self.request, obj=self.instance)
+        if can_change is False:
             elements[self.add_prefix('price')].update({'hidden': True})
         return elements
 

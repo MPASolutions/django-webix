@@ -79,8 +79,8 @@ Override these to use custom JavaScript templates:
      - ``None``
      - Custom template for the logout page.
    * - ``dashboard_template``
-     - ``None``
-     - Custom JavaScript template for the dashboard view.
+     - ``'django_webix/admin/dashboard.js'``
+     - JavaScript template for the dashboard view.
    * - ``password_change_template``
      - ``None``
      - Custom template for the password change form.
@@ -125,20 +125,6 @@ Form Attributes
      - ``None``
      - Default label width for all admin forms.
 
-GIS Attributes
-~~~~~~~~~~~~~~
-
-.. list-table::
-   :header-rows: 1
-   :widths: 30 20 50
-
-   * - Attribute
-     - Default
-     - Description
-   * - ``webgis_template``
-     - ``None``
-     - Template for WebGIS (Leaflet) map initialization.
-
 URL Configuration
 ~~~~~~~~~~~~~~~~~
 
@@ -179,9 +165,6 @@ A production-ready site configuration:
 
         # Templates
         dashboard_template = 'myapp/dashboard.js'
-
-        # GIS
-        webgis_template = 'webgis_leaflet/init.js'
 
         @method_decorator(never_cache)
         def login(self, request, extra_context=None):
@@ -308,11 +291,14 @@ Menu System
 -----------
 
 The admin generates its navigation menu from the ``WebixAdminMenu`` database model (MPTT tree).
-The ``get_menu_list()`` method builds the menu, checking:
+The ``get_menu_list()`` method builds the menu. A superuser sees every item, disabled ones
+included. For any other user an item is shown when:
 
-1. Whether the user has ``has_module_permission`` for each registered model
-2. Whether the menu item is ``enabled``
-3. Whether the user belongs to an allowed ``group`` (when ``active_all=False``)
+1. The menu item is ``enabled``
+2. The item has ``active_all=True``, or the user belongs to one of its ``groups``
+3. For an item linked to a model, the user has the Django permission
+   ``<app_label>.view_<model>``. The menu does not call ``has_module_permission`` of the
+   ``ModelWebixAdmin``, nor read ``only_superuser``.
 
 The menu is rendered as either a horizontal menu bar (``webix_menu_type='menu'``) or a
 collapsible sidebar (``webix_menu_type='sidebar'``).

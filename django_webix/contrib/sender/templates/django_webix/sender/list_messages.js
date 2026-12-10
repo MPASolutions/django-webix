@@ -25,7 +25,7 @@
                   head:{
                     view:"toolbar", cols:[
                       {},
-                      { view:"button", label: 'Chiudi', width: 100, align: 'left', click:function(){ if ($$('pdfviewer_window')) $$('pdfviewer_window').close(); }}
+                      { view:"button", label: "{{ _("Close")|escapejs }}", width: 100, align: 'left', click:function(){ if ($$('pdfviewer_window')) $$('pdfviewer_window').close(); }}
                     ]
                   },
                   body:{
@@ -50,17 +50,17 @@
             }
           }else {
             webix.alert({
-              title: "{{ _("File mancante")|escapejs }}",
+              title: "{{ _("Missing file")|escapejs }}",
               ok: "{{ _("Ok")|escapejs }}",
-              text: "{{ _("File ancora non presente.")|escapejs }}",
+              text: "{{ _("The file is not available yet.")|escapejs }}",
             });
           }
         },
         error: function (text, data, XmlHttpRequest) {
           webix.alert({
-            title: "{{ _("File mancante")|escapejs }}",
+            title: "{{ _("Missing file")|escapejs }}",
             ok: "{{ _("Ok")|escapejs }}",
-            text: "{{ _("File ancora non presente.")|escapejs }}",
+            text: "{{ _("The file is not available yet.")|escapejs }}",
           });
         },
       });

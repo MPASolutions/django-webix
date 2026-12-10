@@ -15,6 +15,7 @@ $$("{{ webix_container_id }}").addView({
                     modelStart: "myapp.book",
                     filtersUrl: "{% url 'dwfilter.filter_config' app_label='app_label' model_name='model_name' %}",
                     suggestUrl: "{% url 'dwfilter.suggest_exact' field='field' %}",
+                    labels: {field: "{{ _("Field")|escapejs }}", operator: "{{ _("Operator")|escapejs }}"},
                     limit_suggest: {{ limit_suggest }},
                     autocomplete_always: "{{ autocomplete_always }}",
                     icons: {

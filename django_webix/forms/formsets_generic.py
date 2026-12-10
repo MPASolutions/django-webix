@@ -1,15 +1,22 @@
 from django.contrib.contenttypes.forms import BaseGenericInlineFormSet
-from django.core.exceptions import ValidationError
 from django.forms.formsets import INITIAL_FORM_COUNT, MAX_NUM_FORM_COUNT, MIN_NUM_FORM_COUNT, TOTAL_FORM_COUNT
 from django.utils.functional import cached_property
 from django.utils.text import capfirst
-from django.utils.translation import gettext_lazy as _
 from django_webix.forms import WebixModelForm
-from django_webix.forms.formsets import WebixManagementForm
+from django_webix.forms.formsets import (
+    InlinePermissionsFormSetMixin,
+    NestedInlinesFactoryMixin,
+    NestedInlinesFormSetMixin,
+    WebixManagementForm,
+)
 from extra_views.generic import GenericInlineFormSetFactory
 
 
-class BaseGenericWebixInlineFormSet(BaseGenericInlineFormSet):
+class BaseGenericWebixInlineFormSet(
+    InlinePermissionsFormSetMixin, NestedInlinesFormSetMixin, BaseGenericInlineFormSet
+):
+    """Generic inline formset drawn by Webix"""
+
     def __init__(self, **kwargs):
         self.parent_model = kwargs.pop("parent_model", None)
         self.request = kwargs.pop("request", None)
@@ -45,6 +52,7 @@ class BaseGenericWebixInlineFormSet(BaseGenericInlineFormSet):
         result = {}
         for form in self.initial_forms:
             result.update(form.get_rules())
+        result.update(self.get_nested_rules())
         return result
 
     def get_rules_template(self) -> dict:
@@ -55,6 +63,7 @@ class BaseGenericWebixInlineFormSet(BaseGenericInlineFormSet):
         rules_new = {}
         for key in rules_old:
             rules_new["{}-__prefix__-{}".format(self.prefix, key)] = rules_old[key]
+        rules_new.update(self.get_nested_rules_template())
         return rules_new
 
     def get_name(self) -> str:
@@ -64,17 +73,31 @@ class BaseGenericWebixInlineFormSet(BaseGenericInlineFormSet):
             return capfirst(self.model._meta.verbose_name_plural)
         return ""  # pragma: no cover
 
+    def get_rows_count(self) -> int:
+        """
+        Rows of the inline with data, for the badge of its tab: the saved rows and the new rows with initial data, or,
+        on a form sent back with its errors, the saved rows and the new rows filled, without the rows marked for
+        deletion
+        """
+        if not self.is_bound:
+            extra_forms = self.total_form_count() - self.initial_form_count()
+            return self.initial_form_count() + min(len(self.initial_extra or []), extra_forms)
+        count = 0
+        for index, form in enumerate(self.forms):
+            if "DELETE" in form.fields and form["DELETE"].value():
+                continue
+            if index < self.initial_form_count() or form.has_changed():
+                count += 1
+        return count
+
     @cached_property
     def management_form(self) -> WebixManagementForm:
         """Returns the ManagementForm instance for this FormSet."""
 
         if self.is_bound:
             form = WebixManagementForm(self.data, auto_id=self.auto_id, prefix=self.prefix)
-            if not form.is_valid():
-                raise ValidationError(
-                    _("ManagementForm data is missing or has been tampered with"),
-                    code="missing_management_form",
-                )
+            # Missing or tampered data: full_clean() of the formset reports it among its errors, as in Django
+            form.full_clean()
         else:
             form = WebixManagementForm(
                 auto_id=self.auto_id,
@@ -98,7 +121,9 @@ class BaseGenericWebixInlineFormSet(BaseGenericInlineFormSet):
             return self.webix_id() + "-container"  # default
 
 
-class WebixGenericInlineFormSet(GenericInlineFormSetFactory):
+class WebixGenericInlineFormSet(NestedInlinesFactoryMixin, GenericInlineFormSetFactory):
+    """Generic inline of a Webix form: builds its formset for the view"""
+
     template_name = None
 
     formset_kwargs = None  # its mutable!!! so not set to {}
@@ -155,6 +180,7 @@ class WebixGenericInlineFormSet(GenericInlineFormSetFactory):
                 "accordion_collapsed": getattr(self, "accordion_collapsed", False),
                 "initial": self.initial,
                 "name": getattr(self, "name", None),
+                **self.get_nested_formset_kwargs(),
             }
         )
         return _formset_kwargs
@@ -196,7 +222,10 @@ class WebixGenericStackedInlineFormSet(WebixGenericInlineFormSet):
 
     def __init__(self, parent_model, request, instance, view_kwargs=None, view=None, initial=None):
         super().__init__(parent_model, request, instance, view_kwargs, view, initial)
-        self.form_class = type(str("WebixGenericStackedModelForm"), (self.form_class,), {"style": self.style})
+        # Without form_class the rows are WebixModelForm, as in get_form_class()
+        self.form_class = type(
+            str("WebixGenericStackedModelForm"), (self.form_class or WebixModelForm,), {"style": self.style}
+        )
 
 
 class WebixGenericTabularInlineFormSet(WebixGenericInlineFormSet):
@@ -205,4 +234,7 @@ class WebixGenericTabularInlineFormSet(WebixGenericInlineFormSet):
 
     def __init__(self, parent_model, request, instance, view_kwargs=None, view=None, initial=None):
         super().__init__(parent_model, request, instance, view_kwargs, view, initial)
-        self.form_class = type(str("WebixGenericTabularModelForm"), (self.form_class,), {"style": self.style})
+        # Without form_class the rows are WebixModelForm, as in get_form_class()
+        self.form_class = type(
+            str("WebixGenericTabularModelForm"), (self.form_class or WebixModelForm,), {"style": self.style}
+        )

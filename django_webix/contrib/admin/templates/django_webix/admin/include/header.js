@@ -47,13 +47,16 @@
         {% endif %}
         {% endblock %}
         {% if user.is_staff %}
+        {% url 'admin:index' as admin_index_url %}
+        {% if admin_index_url %}
         {
             view: "icon", align: "right", icon: "fas fa-cogs", on: {
                 onItemClick: function (id, e) {
-                    window.open('/admin/');
+                    window.open('{{ admin_index_url }}');
                 }
             }
         },
+        {% endif %}
         {% endif %}
         {% if is_hijack_enable %}
         {% if request.user.is_hijacked %}

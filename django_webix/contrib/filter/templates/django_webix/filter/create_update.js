@@ -44,6 +44,7 @@
             modelStart: $$('id_model').getValue(),
             filtersUrl: "{% url 'dwfilter.filter_config' app_label='app_label' model_name='model_name' %}",
             suggestUrl: "{% url 'dwfilter.suggest_exact' field='field' %}",
+            labels: {field: "{{ _("Field")|escapejs }}", operator: "{{ _("Operator")|escapejs }}"},
             limit_suggest: {{ limit_suggest }},
             webgis_enable: $$('map') != undefined,
             icons: {
@@ -73,6 +74,7 @@
             modelStart: $$('id_model').getValue(),
             filtersUrl: "{% url 'dwfilter.filter_config' app_label='app_label' model_name='model_name' %}",
             suggestUrl: "{% url 'dwfilter.suggest_exact' field='field' %}",
+            labels: {field: "{{ _("Field")|escapejs }}", operator: "{{ _("Operator")|escapejs }}"},
             limit_suggest: {{ limit_suggest }},
             webgis_enable: $$('map') != undefined,
             icons: {
@@ -141,7 +143,7 @@
     }
 
 {% if is_popup %}
-// TODO: da inserire anche un disattiva semplice
+// TODO: add a plain disable too
 $$('main_toolbar_form').addView({
     id: 'otf_filter_apply',
     view: "tootipButton",

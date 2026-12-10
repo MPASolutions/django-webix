@@ -1,4 +1,4 @@
-{# l'avviso puo' essere gia' aperto dal gestore onAjaxError di ajax.js #}
+{# the notice can already be open, shown by the onAjaxError handler of ajax.js #}
 if (!window.webix_login_required) {
     window.webix_login_required = true;
     webix.modalbox({

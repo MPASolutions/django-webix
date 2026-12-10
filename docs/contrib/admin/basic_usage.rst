@@ -11,7 +11,7 @@ Quick Start
 
 .. code-block:: bash
 
-    $ pip install django-webix[admin]
+    $ pip install django-webix
 
 2. Create a site instance (``myproject/dwadmin.py``):
 
@@ -84,6 +84,9 @@ The simplest admin registration with a list view:
 With ``enable_json_loading = True``, data is loaded asynchronously with server-side
 pagination and filtering.
 
+.. image:: /static/screens/admin_list.png
+   :alt: The list of the books in the admin of the demo: a filter under every column header, paging, Advanced filter and the actions of the selected rows
+
 
 Custom Form
 -----------
@@ -130,6 +133,9 @@ Different Forms for Create and Update
     class ProductAdmin(admin.ModelWebixAdmin):
         form_create = ProductCreateForm
         form_update = ProductUpdateForm
+
+To split the add or change page into steps, set ``create_view``, ``update_view`` or both to a ``WebixWizardView``
+subclass: see :doc:`/ref/wizard`.
 
 
 Custom List Columns
@@ -193,6 +199,17 @@ For full control over list columns, use dictionaries with ``datalist_column``:
             },
         ]
 
+A column that is not a field of the model, computed by the queryset of the admin, gets its header in
+``list_display_header`` and its path in ``list_lookup_paths``, so that it can be filtered and sorted:
+
+.. literalinclude:: ../../../demo/library/examples/admin_authors.py
+   :language: python
+   :start-after: # [start-author]
+   :end-before: # [end-author]
+
+.. image:: /static/screens/admin_authors.png
+   :alt: The authors in the admin of the demo, with the column Books computed by the queryset
+
 Values as text, HTML on purpose
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -250,30 +267,16 @@ The ``extra_header`` attribute provides a simpler alternative for customizing co
 Inlines
 -------
 
-Add inline formsets for related models:
+Add inline formsets for related models in ``inlines``. The books of the demo (:doc:`/demo_and_tests`, menu Admin,
+Books) use the form and the inlines of its generic views:
 
-.. code-block:: python
+.. literalinclude:: ../../../demo/library/examples/admin_books.py
+   :language: python
+   :start-after: # [start-admin]
+   :end-before: # [end-admin]
 
-    from django_webix.forms import (
-        WebixModelForm,
-        WebixTabularInlineFormSet,
-        WebixStackedInlineFormSet,
-    )
-
-    class OrderItemForm(WebixModelForm):
-        class Meta:
-            model = OrderItem
-            fields = ['product', 'quantity', 'unit_price']
-            localized_fields = '__all__'
-
-    class OrderItemInline(WebixTabularInlineFormSet):
-        model = OrderItem
-        form_class = OrderItemForm
-
-    @admin.register(Order, site=site)
-    class OrderAdmin(admin.ModelWebixAdmin):
-        form = OrderForm
-        inlines = [OrderItemInline]
+.. image:: /static/screens/admin_form.png
+   :alt: A book in the admin of the demo: the fields of the book, then the chapters and the reviews as inlines in two tabs
 
 Dynamic inlines based on view type or instance state:
 
@@ -329,6 +332,8 @@ Add list actions (see :doc:`/ref/actions` for full action documentation):
 Dynamically add or remove actions:
 
 .. code-block:: python
+
+    from django_webix.views.generic.list import get_action_dict
 
     @admin.register(Product, site=site)
     class ProductAdmin(admin.ModelWebixAdmin):

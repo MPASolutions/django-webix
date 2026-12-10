@@ -7,7 +7,7 @@
     {% endblock %}
 
     {% block toolbar_navigation %}
-        {% include "django_webix/include/toolbar_navigation.js" %}
+        {% if webix_wizard %}{% include "django_webix/include/toolbar_navigation.js" with model=webix_wizard.model object=webix_wizard.root layers=webix_wizard.layers pk_field_name=webix_wizard.pk_field_name %}{% include "django_webix/include/wizard_steps.js" %}{% else %}{% include "django_webix/include/toolbar_navigation.js" %}{% endif %}
     {% endblock %}
 
     {% if failure_add_blocking_objects %}
@@ -34,8 +34,9 @@
         {% endif %}
 
         {% block toolbar_form %}
-            {% include "django_webix/include/toolbar_form.js" %}
+            {% if webix_wizard %}{% include "django_webix/include/toolbar_form_wizard.js" %}{% else %}{% include "django_webix/include/toolbar_form.js" %}{% endif %}
         {% endblock %}
+        {% if webix_wizard %}{% include "django_webix/include/wizard_form.js" %}{% endif %}
 
         {% block extrajs_post %}{% endblock %}
     {% endif %}

@@ -1,12 +1,11 @@
 import copy
 import datetime
-import os
+import sys
 from collections import OrderedDict, defaultdict
 from json import dumps, loads
 from uuid import uuid4
 
 import django
-import six
 from django import forms
 from django.apps import apps
 from django.conf import settings
@@ -15,16 +14,19 @@ from django.core.serializers.json import DjangoJSONEncoder
 from django.db import connection, models
 from django.forms.fields import JSONField
 from django.forms.forms import DeclarativeFieldsMetaclass
+from django.forms.formsets import DELETION_FIELD_NAME
 from django.forms.models import ModelFormMetaclass
 from django.forms.utils import ErrorList
 from django.http import QueryDict
 from django.urls import reverse
 from django.utils import formats
 from django.utils.datastructures import MultiValueDict
+from django.utils.encoding import force_str
 from django.utils.http import urlencode
 from django.utils.text import capfirst
 from django.utils.timezone import is_naive, make_naive
 from django.utils.translation import gettext_lazy as _
+from django_webix.forms.files import get_file_states
 from django_webix.utils.escape import escape_webix
 from django_webix.utils.layers import get_layers
 
@@ -32,11 +34,6 @@ try:
     from sorl.thumbnail import get_thumbnail
 except ImportError:
     get_thumbnail = None
-
-try:
-    from django.utils.encoding import force_text as force_str
-except ImportError:
-    from django.utils.encoding import force_str
 
 try:
     from phonenumber_field.formfields import PhoneNumberField
@@ -225,8 +222,12 @@ class BaseWebixMixin:
                 self.initial[readonly_field] = value
 
     def webix_extra_clean(self, cleaned_data: dict[str, str]) -> dict[str, str]:
+        # the delete toggle on a required file field empties it: refused as any required field left empty
+        for name, state in get_file_states(self).items():
+            if state.empties() and self.fields[name].required:
+                self.add_error(name, self.fields[name].error_messages["required"])
         for key, value in cleaned_data.items():
-            if isinstance(value, six.string_types):
+            if isinstance(value, str):
                 cleaned_data[key] = value.strip()
         for _readonly_field in self.get_readonly_fields():
             cleaned_data.pop(_readonly_field, None)
@@ -385,11 +386,15 @@ class BaseWebixMixin:
         joined with pk__in, so a queryset with joins on multi valued relations does not
         repeat it. Called before rendering and before validation, when the queryset is
         final: subclasses narrow it in their __init__ after BaseWebixModelForm.__init__.
+        The values returned by :meth:`get_saved_choices_excluded` stay out.
         """
         for name, values in getattr(self, "_saved_choices", {}).items():
             field = self.fields.get(name)
             if not isinstance(field, forms.models.ModelChoiceField):
                 continue
+            excluded = self.get_saved_choices_excluded(name)
+            if excluded:
+                values = [value for value in values if value not in excluded]
             # already done on this queryset: a queryset assigned later is a new object
             if field.queryset is self._saved_choices_querysets.get(name):
                 continue
@@ -409,6 +414,16 @@ class BaseWebixMixin:
             else:
                 self._saved_choices_added.discard(name)
             self._saved_choices_querysets[name] = field.queryset
+
+    def get_saved_choices_excluded(self, name: str) -> set:
+        """
+        Saved values of a relation that :meth:`_add_saved_choices` must not put back.
+
+        For a subclass that leaves a value out of the choices on purpose, for example one
+        always applied and added back by its own clean: put back, it would show up again
+        among the choices. The values use the lookup of the field (``to_field_name`` or pk).
+        """
+        return set()
 
     def _get_saved_choices_present(
         self, name: str, field: forms.models.ModelChoiceField, lookup: str, values: list
@@ -504,11 +519,11 @@ class BaseWebixMixin:
             if isinstance(field, forms.EmailField):
                 rules[self.add_prefix(name)].append({"rule": "isEmail"})
             elif isinstance(field, forms.FloatField):
-                rules[self.add_prefix(name)].append({"rule": "isNumber", "min": -six.MAXSIZE, "max": six.MAXSIZE})
+                rules[self.add_prefix(name)].append({"rule": "isNumber", "min": -sys.maxsize, "max": sys.maxsize})
             elif isinstance(field, forms.DecimalField):
-                rules[self.add_prefix(name)].append({"rule": "isNumber", "min": -six.MAXSIZE, "max": six.MAXSIZE})
+                rules[self.add_prefix(name)].append({"rule": "isNumber", "min": -sys.maxsize, "max": sys.maxsize})
             elif isinstance(field, forms.IntegerField):
-                rules[self.add_prefix(name)].append({"rule": "isInteger", "min": -six.MAXSIZE, "max": six.MAXSIZE})
+                rules[self.add_prefix(name)].append({"rule": "isInteger", "min": -sys.maxsize, "max": sys.maxsize})
             elif isinstance(field, forms.CharField) and (
                 SimpleArrayField is not None and not isinstance(field, SimpleArrayField)
             ):
@@ -557,11 +572,13 @@ class BaseWebixMixin:
                     }
                 )
 
-            # Get initial value
-            if hasattr(self, "cleaned_data"):
+            # Get initial value: a read only field shows its record, never the data sent
+            if name in self.get_readonly_fields():
+                initial = self.initial.get(name, field.initial)
+            elif hasattr(self, "cleaned_data"):
                 if isinstance(field, (forms.models.ModelMultipleChoiceField, forms.MultipleChoiceField)):
                     initial = self.data.getlist(self.add_prefix(name), field.initial)
-                elif connection.vendor == "postgresql" and isinstance(field, JSONField):
+                elif isinstance(field, JSONField):
                     initial = self.data.get(self.add_prefix(name), None)
                     if initial is not None and initial != "":
                         try:
@@ -570,6 +587,9 @@ class BaseWebixMixin:
                             _json_invalid = True
                     else:
                         initial = field.initial
+                elif isinstance(field, forms.FileField):
+                    # a file field shows its state (get_file_states): a name sent with the data is never shown
+                    initial = self.initial.get(name, field.initial)
                 else:
                     initial = self.data.get(self.add_prefix(name), field.initial)
             else:
@@ -607,7 +627,7 @@ class BaseWebixMixin:
             elif isinstance(field, forms.TimeField):
                 el.update({"view": "datepicker", "type": "time", "stringResult": True, "editable": True})
                 if initial is not None:
-                    if isinstance(initial, six.string_types):
+                    if isinstance(initial, str):
                         if "7.0.0" <= settings.WEBIX_VERSION < "8.0.0":
                             el.update(
                                 {
@@ -638,9 +658,10 @@ class BaseWebixMixin:
                             el.update({"value": "{}".format(initial.strftime("%H,%M"))})
             # DateField
             elif isinstance(field, forms.DateField):
-                el.update({"view": "datepicker", "format": "%d/%m/%Y", "stringResult": True, "editable": True})
+                # no format: the day is shown in the language of the user and sent in the Webix parse format
+                el.update({"view": "datepicker", "stringResult": True, "editable": True})
                 if initial not in [None, ""]:
-                    if isinstance(initial, six.string_types):
+                    if isinstance(initial, str):
                         for DATE_INPUT_FORMAT in settings.DATE_INPUT_FORMATS:
                             try:
                                 initial = datetime.datetime.strptime(initial, DATE_INPUT_FORMAT).date()
@@ -651,7 +672,7 @@ class BaseWebixMixin:
                     if callable(initial):
                         # noinspection PyCallingNonCallable
                         initial = initial()
-                    if isinstance(initial, six.string_types):
+                    if isinstance(initial, str):
                         el.update({"value": "{}".format(initial)})
                     else:
                         el.update({"value": "{}".format(initial.strftime("%Y,%m,%d"))})
@@ -660,14 +681,13 @@ class BaseWebixMixin:
                 el.update(
                     {
                         "view": "datepicker",
-                        "format": "%d/%m/%Y %H:%i",
                         "stringResult": True,
                         "timepicker": True,
                         "editable": True,
                     }
                 )
                 if initial not in [None, ""]:
-                    if isinstance(initial, six.string_types):
+                    if isinstance(initial, str):
                         for DATETIME_INPUT_FORMAT in settings.DATETIME_INPUT_FORMATS:
                             try:
                                 initial = datetime.datetime.strptime(initial, DATETIME_INPUT_FORMAT)
@@ -682,10 +702,10 @@ class BaseWebixMixin:
                     # raw string that no DATETIME_INPUT_FORMAT could parse:
                     # is_naive() on str raises AttributeError. Mirror the
                     # defensive branch already present in DateField above.
-                    if not isinstance(initial, six.string_types):
+                    if not isinstance(initial, str):
                         if not is_naive(initial):
                             initial = make_naive(initial)
-                    if isinstance(initial, six.string_types):
+                    if isinstance(initial, str):
                         el.update({"value": "{}".format(initial)})
                     else:
                         el.update({"value": "{}".format(initial.strftime("%Y,%m,%d,%H,%M"))})
@@ -725,11 +745,11 @@ class BaseWebixMixin:
                             "options": _options,
                         }
                     )
-                    if initial is True or (isinstance(initial, six.string_types) and initial.lower() == "true"):
+                    if initial is True or (isinstance(initial, str) and initial.lower() == "true"):
                         el.update({"value": "True"})
-                    elif initial is False or (isinstance(initial, six.string_types) and initial.lower() == "false"):
+                    elif initial is False or (isinstance(initial, str) and initial.lower() == "false"):
                         el.update({"value": "False"})
-                    elif isinstance(initial, six.string_types) and initial.lower() == "none":
+                    elif isinstance(initial, str) and initial.lower() == "none":
                         # String "None" from POST data (re-render after save/validation error)
                         el.update({"value": "None"})
                     elif initial is None and has_null:
@@ -752,8 +772,8 @@ class BaseWebixMixin:
                     if initial is not None:
                         if (
                             (isinstance(initial, bool) and initial)
-                            or (isinstance(initial, six.string_types) and initial.lower() == "true")
-                            or (isinstance(initial, six.string_types) and initial == "2")
+                            or (isinstance(initial, str) and initial.lower() == "true")
+                            or (isinstance(initial, str) and initial == "2")
                             or (isinstance(initial, int) and initial == 2)
                         ):
                             el.update({"value": "2"})
@@ -769,6 +789,10 @@ class BaseWebixMixin:
                     el.update({"value": initial})
             # Image
             elif "image" in str(type(field)).lower():
+                # the saved file or the kept ones, never a name sent with the data
+                state = get_file_states(self)[name]
+                shown = ", ".join(state.get_names())
+                saved_url = state.get_saved_url()
                 if initial is not None:
                     el.update({"value": None})
                 el.update(
@@ -778,7 +802,7 @@ class BaseWebixMixin:
                         "multiple": False,
                         "width": 150,
                         "height": 50,
-                        "label": _("Upload new image") if not initial else _("Change image"),
+                        "label": _("Upload new image") if not shown else _("Change image"),
                         "labelAlign": self.get_label_align(),
                         "on": {
                             "onAfterFileAdd": (
@@ -794,30 +818,44 @@ class BaseWebixMixin:
                                 " }"
                                 "}; "
                                 "reader.readAsDataURL(file);"
+                                # the new image replaces the one removed with the trash: the trash goes off
+                                "if ($$('" + self[name].auto_id + "_clean').getValue() == 1) { "
+                                " $$('" + self[name].auto_id + "_clean').setValue(0); "
+                                " delete_attachment('block_"
+                                + self[name].auto_id
+                                + "', '"
+                                + self[name].auto_id
+                                + "_clean'); "
+                                "}"
                                 "}} )"
                             )
                         },
                     }
                 )
-                delete_hidden = True
-                if initial:
-                    if get_thumbnail is not None:
-                        img_small = get_thumbnail(initial, "150x100", quality=85)
-                        img_big = get_thumbnail(initial, "500x400", quality=85)
-                        key = uuid4().hex
-                        _template_file = "<img src=\"{}\"  onclick=\"image_modal('{}',{},{},'{}')\">".format(
-                            img_small.url, img_big.url, 500, 400, str(key)
-                        )
-                        delete_hidden = False
-                    else:
-                        _template_file = f'<img src="{initial.url}" style="height: 150px; width: 100px;" >'
+                # a removal sent before (the page drawn again on its data, a kept step) is drawn with the trash on
+                removed = state.removed
+                delete_hidden = shown == ""
+                # only the saved file has an address, and a thumbnail when it is in its storage: a file kept by the
+                # wizard shows its name, its storage is not public
+                download = "window.open('{}','_blank') ".format(saved_url) if saved_url is not None else ""
+                thumbnail_file = state.get_thumbnail_file() if saved_url is not None and get_thumbnail else None
+                if saved_url is not None and get_thumbnail is None:
+                    _template_file = f'<img src="{saved_url}" style="height: 150px; width: 100px;" >'
+                elif thumbnail_file is not None:
+                    img_small = get_thumbnail(thumbnail_file, "150x100", quality=85)
+                    img_big = get_thumbnail(thumbnail_file, "500x400", quality=85)
+                    key = uuid4().hex
+                    _template_file = "<img src=\"{}\"  onclick=\"image_modal('{}',{},{},'{}')\">".format(
+                        img_small.url, img_big.url, 500, 400, str(key)
+                    )
                 else:
-                    _template_file = ""
+                    _template_file = escape_webix(shown)
 
                 elements.update(
                     {
                         "{}_block".format(self[name].html_name): {
                             "id": "block_" + self[name].auto_id,
+                            "css": "deleted-inline" if removed else "",
                             "label": label,  # used for tabular inline header
                             "cols": [
                                 {
@@ -829,10 +867,12 @@ class BaseWebixMixin:
                                     "labelVisibility": {"tabular": False},
                                     "height": 30,
                                     "width": self.get_label_width(),
-                                    # attenzione qui non funziona il labelAlign perche non è un input ma è un template
+                                    # careful: labelAlign does not work here because this is a template, not an input
                                     "css": {
                                         "background-color": "transparent !important",
                                         "text-align": self.get_label_align(),
+                                        # the template pads its text 5px, the label of an input 2px: same start
+                                        "text-indent": "-3px",
                                     },
                                 },
                                 {
@@ -859,31 +899,12 @@ class BaseWebixMixin:
                                                     "view": "button",
                                                     "type": "icon",
                                                     "icon": "fas fa-download",
-                                                    "tooltip": escape_webix(
-                                                        os.path.basename(
-                                                            initial if isinstance(initial, str) else initial.name
-                                                        )
-                                                        if initial
-                                                        else ""
-                                                    ),
+                                                    "tooltip": escape_webix(shown),
                                                     "width": 75,
                                                     "height": 50,
                                                     "css": "webix_primary",
                                                     "hidden": delete_hidden,
-                                                    "on": {
-                                                        "onItemClick": (
-                                                            "(function (id, e) {{ "
-                                                            "window.open('{url}','_blank') "
-                                                            "}})"
-                                                        ).format(
-                                                            url=(
-                                                                initial.url
-                                                                if initial
-                                                                and not isinstance(initial, six.string_types)
-                                                                else str(initial)
-                                                            )
-                                                        )
-                                                    },
+                                                    "on": {"onItemClick": "(function (id, e) { " + download + "})"},
                                                 },
                                                 {
                                                     "id": self[name].auto_id + "_clean",
@@ -894,17 +915,12 @@ class BaseWebixMixin:
                                                     "onIcon": "fas fa-trash-alt",
                                                     "offLabel": "",
                                                     "onLabel": _("Deleted"),
-                                                    "tooltip": escape_webix(
-                                                        os.path.basename(
-                                                            initial if isinstance(initial, str) else initial.name
-                                                        )
-                                                        if initial
-                                                        else ""
-                                                    ),
+                                                    "tooltip": escape_webix(shown),
                                                     "width": 75,
                                                     "height": 50,
                                                     "css": "webix_danger",
                                                     "hidden": delete_hidden,
+                                                    "value": 1 if removed else 0,
                                                     "disabled": el.get("disabled", False),
                                                     "click": "delete_attachment('block_{}', '{}_clean')".format(
                                                         self[name].auto_id, self[name].auto_id
@@ -922,6 +938,10 @@ class BaseWebixMixin:
                 _pass = True
             # FileField
             elif isinstance(field, forms.FileField):
+                # the saved file or the kept ones, never a name sent with the data
+                state = get_file_states(self)[name]
+                shown = ", ".join(state.get_names())
+                saved_url = state.get_saved_url()
                 if initial is not None:
                     el.update({"value": None})
                 el.update(
@@ -932,7 +952,7 @@ class BaseWebixMixin:
                         "directory": False,
                         "width": 150,
                         "heigth": 40,
-                        "label": _("Upload file") if not initial else _("Change file"),
+                        "label": _("Upload file") if not shown else _("Change file"),
                         "on": {
                             "onAfterFileAdd": (
                                 """
@@ -949,6 +969,11 @@ class BaseWebixMixin:
                                 if (!$$(id + "_download").isVisible()) {{
                                     $$(id + "_download").show();
                                     $$(id + "_clean").show();
+                                }}
+                                // the new file replaces the one removed with the trash: the trash goes off
+                                if ($$(id + "_clean").getValue() == 1) {{
+                                    $$(id + "_clean").setValue(0);
+                                    delete_attachment("block_" + id, id + "_clean");
                                 }}
                                 if ($$("block_name_" + id) != undefined) {{
                                     $$("block_name_" + id).setHTML(file_name);
@@ -973,16 +998,19 @@ class BaseWebixMixin:
                     )
 
                     if directory:
-                        el.update({"label": _("Upload folder") if not initial else _("Change folder")})
+                        el.update({"label": _("Upload folder") if not shown else _("Change folder")})
                     elif multiple and not directory:
-                        el.update({"label": _("Upload files") if not initial else _("Change files")})
+                        el.update({"label": _("Upload files") if not shown else _("Change files")})
 
-                delete_hidden = True
-                if initial:
-                    delete_hidden = False
+                # a removal sent before (the page drawn again on its data, a kept step) is drawn with the trash on
+                removed = state.removed
+                delete_hidden = shown == ""
+                # only the saved file has an address: a file kept by the wizard has none before Finish
+                download = "window.open('{}','_blank') ".format(saved_url) if saved_url is not None else ""
 
                 _data = {
                     "id": "block_" + self[name].auto_id,
+                    "css": "deleted-inline" if removed else "",
                     "label": label,  # used for tabular inline header
                     "cols": [
                         {
@@ -1001,6 +1029,8 @@ class BaseWebixMixin:
                                     "css": {
                                         "background-color": "transparent !important",
                                         "text-align": self.get_label_align(),
+                                        # the template pads its text 5px, the label of an input 2px: same start
+                                        "text-indent": "-3px",
                                     },
                                 },
                                 {
@@ -1009,13 +1039,7 @@ class BaseWebixMixin:
                                     "id": "block_name_" + self[name].auto_id,
                                     "borderless": True,
                                     "view": "template",
-                                    # initial may be a FieldFile (has .name) or a str (model
-                                    # field with default="some/path"). Handle both.
-                                    "template": escape_webix(
-                                        os.path.basename(initial if isinstance(initial, str) else initial.name)
-                                        if initial
-                                        else ""
-                                    ),
+                                    "template": escape_webix(shown),
                                     "height": 40,
                                     # attention labelAlign here not works because input is not a template
                                     "css": {
@@ -1041,26 +1065,12 @@ class BaseWebixMixin:
                                             "view": "button",
                                             "type": "icon",
                                             "icon": "fas fa-download",
-                                            "tooltip": escape_webix(
-                                                os.path.basename(initial if isinstance(initial, str) else initial.name)
-                                                if initial
-                                                else ""
-                                            ),
+                                            "tooltip": escape_webix(shown),
                                             "css": "webix_primary",
                                             "hidden": delete_hidden,
                                             "width": 75,
                                             "height": 40,
-                                            "on": {
-                                                "onItemClick": (
-                                                    "(function (id, e) {{ " "window.open('{url}','_blank') " "}})"
-                                                ).format(
-                                                    url=(
-                                                        initial.url
-                                                        if initial and not isinstance(initial, six.string_types)
-                                                        else str(initial)
-                                                    )
-                                                )
-                                            },
+                                            "on": {"onItemClick": "(function (id, e) { " + download + "})"},
                                         },
                                         {
                                             "id": self[name].auto_id + "_clean",
@@ -1071,15 +1081,12 @@ class BaseWebixMixin:
                                             "onIcon": "fas fa-trash-alt",
                                             "offLabel": "",
                                             "onLabel": _("Deleted"),
-                                            "tooltip": escape_webix(
-                                                os.path.basename(initial if isinstance(initial, str) else initial.name)
-                                                if initial
-                                                else ""
-                                            ),
+                                            "tooltip": escape_webix(shown),
                                             "width": 75,
                                             "height": 40,
                                             "css": "webix_danger",
                                             "hidden": delete_hidden,
+                                            "value": 1 if removed else 0,
                                             "disabled": el.get("disabled", False),
                                             "click": "delete_attachment('block_{}', '{}_clean')".format(
                                                 self[name].auto_id, self[name].auto_id
@@ -1323,7 +1330,7 @@ class BaseWebixMixin:
 
                         # Default if is required and there are only one option
                         if field.required and initial is None and count == 1:
-                            # TODO attenzione da rivedere perche puo dare problemi su inlines
+                            # TODO careful, to review: it can cause problems on inlines
                             el.update(
                                 {"value": "{}".format(getattr(field.queryset.first(), field.to_field_name or "pk"))}
                             )
@@ -1331,7 +1338,7 @@ class BaseWebixMixin:
                         el.update(
                             {
                                 "view": "combo",
-                                "placeholder": _("Write and select"),  # scrivi e seleziona
+                                "placeholder": _("Write and select"),
                                 "suggest": {
                                     "id": el["id"] + "__suggest",
                                     "view": "suggest",
@@ -1388,8 +1395,8 @@ class BaseWebixMixin:
                     _choices = list(field.choices)
                 if field.required and initial is None and len(_choices) == 1:
                     el.update({"value": "{}".format(_choices[0][0])})
-            # JSONField (postgresql)
-            elif connection.vendor == "postgresql" and isinstance(field, JSONField):
+            # JSONField
+            elif isinstance(field, JSONField):
                 if isinstance(field.widget, forms.widgets.Textarea):
                     el.update({"view": "textarea"})
                 if initial is not None:
@@ -1503,10 +1510,10 @@ class BaseWebixMixin:
                     model = self.get_model()
                     if model is not None:
                         if hasattr(self, "get_layers"):
-                            # nel WebixModelForm puo essere definita get_layers specifica
+                            # the WebixModelForm can define its own get_layers
                             layers = self.get_layers(name)  # name is geo field name
                         else:
-                            # altrimenti usa get_layers generica perchè non conosce la definzione della view
+                            # otherwise the generic get_layers, since the form does not know the definition of the view
                             layers = get_layers(model, getattr(self, "qxs_layers", None))
                         if getattr(self.instance, name, None) is None:
                             _mode = "draw"
@@ -1767,6 +1774,59 @@ class BaseWebixMixin:
         """Id of the button that opens the panel of this row."""
         return "{}-panel-toggle".format(self.add_prefix("row"))
 
+    def row_nested_id(self) -> str:
+        """Prefix of the button and of the window of the nested rows of this row."""
+        return "{}-nested".format(self.add_prefix("row"))
+
+    def row_add_label(self) -> str:
+        """
+        Label of the Add button of the inline of this row, with the name of the row: the Add of the nested rows and
+        the one of their rows are one above the other.
+        """
+        model = getattr(getattr(self, "_meta", None), "model", None)
+        if model is None:
+            return _("Add")
+        return _("Add {name}").format(name=model._meta.verbose_name)
+
+    def get_nested_names(self) -> dict:
+        """
+        Prefixes and names of the nested inlines of this row: the page counts their rows again with them, when a
+        nested row is added or deleted and when the window is closed.
+        """
+        nested = getattr(self, "nested", ())
+        return {
+            "nested_prefixes": [nested_formset.prefix for nested_formset in nested],
+            "nested_names": [escape_webix(nested_formset.get_name()) for nested_formset in nested],
+        }
+
+    def as_webix_nested_names(self) -> str:
+        """``get_nested_names`` as keys of a Webix js object."""
+        return dumps(self.get_nested_names(), cls=DjangoJSONEncoder)[1:-1]
+
+    def nested_count_label(self) -> str:
+        """Rows of every nested inline of this row, as the page writes them: "2 Paragraphs, 1 Notes"."""
+        names = self.get_nested_names()["nested_names"]
+        return ", ".join(
+            "{} {}".format(nested_formset.get_rows_count(), name) for nested_formset, name in zip(self.nested, names)
+        )
+
+    def get_nested_button(self) -> dict:
+        """The button that opens the window of the nested rows, with their number."""
+        nested_names = self.get_nested_names()
+        return {
+            "view": "button",
+            "id": "{}-button".format(self.row_nested_id()),
+            "value": "<i class='fas fa-pen'></i> {}".format(self.nested_count_label()),
+            "header": ", ".join(nested_names["nested_names"]),
+            "width": 160,
+            "click": "dw_nested_window_open('{}')".format(self.row_nested_id()),
+            **nested_names,
+        }
+
+    def as_webix_nested_button(self) -> str:
+        """Webix js format of the button of the nested rows, for a stacked row that has no columns."""
+        return dumps(self.get_nested_button(), cls=DjangoJSONEncoder)
+
     def _panel_element_names(self, elements: OrderedDict[str, dict]) -> set[str]:
         """
         Which keys of ``elements`` the inline asked to move into the panel.
@@ -1786,6 +1846,10 @@ class BaseWebixMixin:
         at the end. Declared here and not in the template because the tabular header is
         built from these very elements, and one added there would shift every heading.
         """
+        if self.style != "tabular":
+            # A stacked row is neither dragged nor split into a panel: the handle and the button would only narrow
+            # it, as the delete icon did, and the ordering field stays a field the user writes
+            return elements
         panel_names = self._panel_element_names(elements)
         for field_name in panel_names:
             # Read by the template, which renders these apart from the row, and
@@ -1840,6 +1904,19 @@ class BaseWebixMixin:
                     }
                 }
             )
+
+        if getattr(self, "nested", ()) and self.style == "tabular":
+            # A tabular row has no room for its nested rows: the server allows them only in a window, opened by a
+            # column of the row before the delete icon
+            button = self.get_nested_button()
+            decorated = OrderedDict()
+            for name, el in elements.items():
+                if name.endswith("-DELETE-icon"):
+                    decorated[button["id"]] = button
+                decorated[name] = el
+            if button["id"] not in decorated:
+                decorated[button["id"]] = button
+            elements = decorated
         return elements
 
     def get_panel_elements(self, elements: OrderedDict[str, dict] | None = None) -> OrderedDict[str, dict]:
@@ -2003,7 +2080,17 @@ class BaseWebixMixin:
                     row.append(el)
             return row
 
-        return fs.values()
+        # Every element is a line of its own, and Webix caps the width of a
+        # column of lines at its narrowest one: the delete icon, 28 pixels wide,
+        # would narrow the panel and the page around it. A spacer before it lets
+        # the line stretch and keeps the icon on the right. Hidden, it takes no
+        # room and stays as it is.
+        rows = []
+        for field, el in fs.items():
+            if field.endswith("-DELETE-icon") and not el.get("hidden"):
+                el = {"cols": [{}, el]}
+            rows.append(el)
+        return rows
 
 
 class BaseWebixForm(forms.BaseForm, BaseWebixMixin):
@@ -2056,7 +2143,7 @@ class BaseWebixForm(forms.BaseForm, BaseWebixMixin):
         if getattr(self, "qxs_layers", None) is None and "qxs_layers" in kwparams:
             self.qxs_layers = kwparams.get("qxs_layers")
 
-        super(BaseWebixForm, self).__init__(
+        super().__init__(
             data,
             files,
             auto_id,
@@ -2080,11 +2167,13 @@ class BaseWebixForm(forms.BaseForm, BaseWebixMixin):
                     self.fields_orig[field].queryset.model.objects.get_filter()
                 )
 
-        # Set localization fields
-        if settings.USE_L10N is True:
-            for field in self.fields:
-                self.fields[field].localize = True
-                self.fields[field].widget.is_localized = True
+        # Set localization fields (always on since Django 5.0, which removed USE_L10N)
+        for field in self.fields:
+            self.fields[field].localize = True
+            self.fields[field].widget.is_localized = True
+            if isinstance(self.fields[field], forms.DateField):
+                # the datepicker sends the day in the Webix parse format, the same in every language
+                self.fields[field].input_formats = [*self.fields[field].input_formats, "%Y-%m-%d %H:%M:%S"]
 
         # TODO: check if it works with all field types on create and update action
         self.set_readonly_fields()
@@ -2093,7 +2182,7 @@ class BaseWebixForm(forms.BaseForm, BaseWebixMixin):
         self._setup_three_state_booleans()
 
     def clean(self) -> dict:
-        cleaned_data = super(BaseWebixForm, self).clean()
+        cleaned_data = super().clean()
         cleaned_data = self.webix_extra_clean(cleaned_data)
         return cleaned_data
 
@@ -2148,33 +2237,19 @@ class BaseWebixModelForm(forms.BaseModelForm, BaseWebixMixin):
         if getattr(self, "qxs_layers", None) is None and "qxs_layers" in kwargs:
             self.qxs_layers = kwargs.get("qxs_layers")
 
-        if django.VERSION > (2, 0):
-            super(BaseWebixModelForm, self).__init__(
-                data,
-                files,
-                auto_id,
-                prefix,
-                initial,
-                error_class,
-                label_suffix,
-                empty_permitted,
-                instance,
-                use_required_attribute,
-                renderer,
-            )
-        else:
-            super(BaseWebixModelForm, self).__init__(
-                data,
-                files,
-                auto_id,
-                prefix,
-                initial,
-                error_class,
-                label_suffix,
-                empty_permitted,
-                instance,
-                use_required_attribute,
-            )
+        super().__init__(
+            data,
+            files,
+            auto_id,
+            prefix,
+            initial,
+            error_class,
+            label_suffix,
+            empty_permitted,
+            instance,
+            use_required_attribute,
+            renderer,
+        )
 
         if not hasattr(self, "fields_orig"):
             self.fields_orig = copy.deepcopy(self.fields)
@@ -2186,11 +2261,13 @@ class BaseWebixModelForm(forms.BaseModelForm, BaseWebixMixin):
                     self.fields_orig[field].queryset.model.objects.get_filter()
                 )
 
-        # Set localization fields
-        if settings.USE_L10N is True:
-            for field in self.fields:
-                self.fields[field].localize = True
-                self.fields[field].widget.is_localized = True
+        # Set localization fields (always on since Django 5.0, which removed USE_L10N)
+        for field in self.fields:
+            self.fields[field].localize = True
+            self.fields[field].widget.is_localized = True
+            if isinstance(self.fields[field], forms.DateField):
+                # the datepicker sends the day in the Webix parse format, the same in every language
+                self.fields[field].input_formats = [*self.fields[field].input_formats, "%Y-%m-%d %H:%M:%S"]
 
         # TODO: check if it works with all field types on create and update action
         self.set_readonly_fields()
@@ -2246,7 +2323,7 @@ class BaseWebixModelForm(forms.BaseModelForm, BaseWebixMixin):
         super().full_clean()
 
     def clean(self) -> dict:
-        cleaned_data = super(BaseWebixModelForm, self).clean()
+        cleaned_data = super().clean()
         cleaned_data = self.webix_extra_clean(cleaned_data)
         return cleaned_data
 
@@ -2288,9 +2365,29 @@ class BaseWebixModelForm(forms.BaseModelForm, BaseWebixMixin):
         return capfirst(model._meta.verbose_name.strip())
 
 
-class WebixForm(six.with_metaclass(DeclarativeFieldsMetaclass, BaseWebixForm)):
-    pass
+class WebixForm(BaseWebixForm, metaclass=DeclarativeFieldsMetaclass):
+    """Form rendered as Webix elements, with its fields declared on the class"""
 
 
-class WebixModelForm(six.with_metaclass(ModelFormMetaclass, BaseWebixModelForm)):
-    pass
+class WebixModelForm(BaseWebixModelForm, metaclass=ModelFormMetaclass):
+    """Model form rendered as Webix elements, with its fields taken from Meta"""
+
+    def has_changed(self) -> bool:
+        """
+        Changed also when only its nested rows are: a new row with only them filled is validated and saved.
+        A new nested row trashed before saving is not a change: an empty new row holding only it stays empty.
+        """
+        if super().has_changed():
+            return True
+        for nested_formset in getattr(self, "nested", ()):
+            for i, form in enumerate(nested_formset.forms):
+                # Read from the posted data: has_changed runs before cleaning, cleaned_data is not there yet
+                if (
+                    i >= nested_formset.initial_form_count()
+                    and nested_formset.can_delete
+                    and form[DELETION_FIELD_NAME].data
+                ):
+                    continue
+                if form.has_changed():
+                    return True
+        return False

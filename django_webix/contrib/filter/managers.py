@@ -12,13 +12,15 @@ class WebixFilterQueryset(DALQuerySet):
 class WebixFilterManager(DALManager.from_queryset(WebixFilterQueryset)):
     def get_filter(self, relations_limit: int | None = None) -> Q:
         """
-        Public: all
-        Private: all only if there is no owner
-                 users in the same groups as the owner if shared_edit_group
-        Restricted: owner
-                    all only if there is no owner
-                    users in selected groups
-                    users in the same groups as the owner if
+        Who sees a filter, by its visibility:
+
+        - Public: all
+        - Private: all only if there is no owner;
+          users in the same groups as the owner if shared_edit_group
+        - Restricted: owner;
+          all only if there is no owner;
+          users in selected groups;
+          users in the same groups as the owner if
         """
         if cxpr.user is None:
             return Q(

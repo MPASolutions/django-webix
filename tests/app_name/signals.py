@@ -1,8 +1,8 @@
-"""Signal handlers mirror minimal di dj/testapp/signals.py.
+"""Signal handlers of the test app.
 
-Auto-populate Book.slug da title quando lo slug e' vuoto. Necessario per
-i test portati che si aspettano il comportamento del POC testapp.
+Auto-populate Book.slug from the title when the slug is empty, as some tests expect.
 """
+
 from django.db.models.signals import pre_save
 from django.dispatch import receiver
 from django.utils.text import slugify

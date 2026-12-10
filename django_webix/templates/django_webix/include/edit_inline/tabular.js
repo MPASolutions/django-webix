@@ -2,10 +2,14 @@
 
 {% block webix_content %}
 
-$$('{{ inline.get_container_id|default_if_none:inline.get_container_id }}').addView({
+{# A nested inline is drawn by dw_nested_block, which keeps the one of the empty row for the rows added #}
+{% if inline.nested %}dw_nested_block('{{ form.webix_id }}', '{{ inline.get_container_id }}', {% else %}$$('{{ inline.get_container_id|default_if_none:inline.get_container_id }}').addView({% endif %}{
     rows: [
-        {% if inline|length > 0 and inline.0.get_tabular_header %}
+        {# an inline without rows takes its headings from the empty row: the rows added go under them #}
+        {% if inline|length > 0 %}
         {{ inline.0.get_tabular_header|safe }},
+        {% else %}
+        {{ inline.empty_form.get_tabular_header|safe }},
         {% endif %}
         {% if inline.rows_per_page %}
         {# Every row is still built and still posted: this only decides how many are on screen together. #}
@@ -15,6 +19,11 @@ $$('{{ inline.get_container_id|default_if_none:inline.get_container_id }}').addV
             css: "dw_inline_pager",
             height: 34,
             cols: [
+                {% if inline.nested %}
+                {# a nested inline is copied as JSON, which drops the functions #}
+                {view: "button", type: "icon", icon: "fas fa-chevron-left", width: 34, click: "dw_inline_page_step('{{ inline.prefix|safe }}-form', {{ inline.rows_per_page }}, '{{ inline.prefix|safe }}-pager-label', -1)"},
+                {view: "button", type: "icon", icon: "fas fa-chevron-right", width: 34, click: "dw_inline_page_step('{{ inline.prefix|safe }}-form', {{ inline.rows_per_page }}, '{{ inline.prefix|safe }}-pager-label', 1)"},
+                {% else %}
                 {
                     view: "button", type: "icon", icon: "fas fa-chevron-left", width: 34,
                     click: function () {
@@ -27,6 +36,7 @@ $$('{{ inline.get_container_id|default_if_none:inline.get_container_id }}').addV
                         dw_inline_page_step('{{ inline.prefix|safe }}-form', {{ inline.rows_per_page }}, '{{ inline.prefix|safe }}-pager-label', 1);
                     }
                 },
+                {% endif %}
                 {view: "label", id: '{{ inline.prefix|safe }}-pager-label', label: ""},
                 {}
             ]
@@ -36,6 +46,10 @@ $$('{{ inline.get_container_id|default_if_none:inline.get_container_id }}').addV
             id: '{{ inline.prefix|safe }}-form',
             borderless: true,
             type: 'clean',
+            {% if inline.nested %}
+            {# what the rows can do, read by dw_nested_rows and dw_nested_add: it travels with the copies of the block #}
+            dw_rows: {sortable_field: '{{ inline.sortable_field|default_if_none:""|safe }}', step: 10, per_page: {{ inline.rows_per_page|default:0 }}, panel: {% if inline.panel_fields %}true{% else %}false{% endif %}},
+            {% endif %}
             rows: [
                 {{ inline.management_form.as_webix|safe }},
                 {% for inline_form in inline %}
@@ -127,14 +141,25 @@ $$('{{ inline.get_container_id|default_if_none:inline.get_container_id }}').addV
                     view: "tootipButton",
                     type: "form",
                     align: "right",
+                    {% if inline.nested or inline.nested_inlines %}
+                    {# two levels of rows, two Add one above the other: each one says what it adds #}
+                    label: '{{ inline.empty_form.row_add_label|escapejs }}',
+                    autowidth: true,
+                    minWidth: 150,
+                    {% else %}
                     label: '{{_("Add")|escapejs}}',
                     width: 150,
+                    {% endif %}
+                    {% if inline.nested %}
+                    {# a nested inline is copied as JSON, which drops the functions #}
+                    click: "dw_nested_add('{{ inline.prefix }}')"
+                    {% else %}
                     on: {
                         onBeforeRender: function () {
                             var totalForms = $$("id_{{ inline.prefix }}-TOTAL_FORMS");
                             var maxNumForms = $$("id_{{ inline.prefix }}-MAX_NUM_FORMS");
                             var showAddButton = maxNumForms.getValue() === '' || (maxNumForms.getValue() - totalForms.getValue()) > 0;
-                            // TODO: non funziona nel caso in cui non ci siano inlines (0 inlines). Non entra proprio in questo evento
+                            // TODO: does not work when there are no inlines (0 inlines). This event is never reached
                             if (showAddButton) {
                                 this.show();
                             } else {
@@ -185,6 +210,7 @@ $$('{{ inline.get_container_id|default_if_none:inline.get_container_id }}').addV
 
                         }
                     }
+                    {% endif %}
                 },
                 {}
             ]
@@ -193,14 +219,19 @@ $$('{{ inline.get_container_id|default_if_none:inline.get_container_id }}').addV
     ]
 });
 
+{# The nested inline of the empty row is only kept: its rows are wired when a row is added #}
+{% if "__prefix__" not in inline.prefix %}
 {# Delete trigger on all inlines #}
 {% block trigger %}
 {% for row in inline %}
 delete_trigger("{{ row.prefix }}");
 {% block extra_trigger_init %}
+{# the prefix of a nested inline is not the name of a function #}
+{% if not inline.nested %}
 if (typeof trigger_{{inline.prefix}} === "function") {
     trigger_{{inline.prefix}}("{{ row.prefix }}");
 }
+{% endif %}
 {% endblock %}
 {% endfor %}
 {% endblock %}
@@ -217,6 +248,10 @@ add_rule("{{ field.auto_id }}");
 
 {# Rows that can be dragged, paged, or hide part of themselves behind a button #}
 {% block inline_rows_behaviour %}
+{% if inline.nested %}
+{# the same for the nested inline of a row added: dw_nested_create calls it on the copy #}
+dw_nested_rows('{{ inline.prefix|safe }}');
+{% else %}
 {% if inline.sortable_field %}
 dw_make_sortable('{{ inline.prefix|safe }}-form', '{{ inline.sortable_field|safe }}', 10);
 {% endif %}
@@ -228,6 +263,13 @@ dw_register_inline_rows('{{ inline.prefix|safe }}-form', {{ inline.rows_per_page
 {% if inline.rows_per_page %}
 dw_paginate_inline('{{ inline.prefix|safe }}-form', {{ inline.rows_per_page }}, '{{ inline.prefix|safe }}-pager-label');
 {% endif %}
+{% endif %}
 {% endblock %}
+{% endif %}
+
+{% if inline.nested_inlines %}
+{% for inline_form in inline %}{% include "django_webix/include/edit_inline/nested.js" with row=inline_form %}{% endfor %}
+{% include "django_webix/include/edit_inline/nested.js" with row=inline.empty_form %}
+{% endif %}
 
 {% endblock %}

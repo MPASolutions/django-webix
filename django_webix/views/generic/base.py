@@ -269,7 +269,7 @@ class WebixPermissionsMixin(WebixPermissionsBaseMixin):
         Args:
             request (HttpRequest): The HTTP request object.
             obj (Model, optional): The model instance to check permissions for.
-            **kwargs: Additional keyword arguments.
+            ``**kwargs``: Additional keyword arguments.
 
         Returns:
             dict: A dictionary containing permission-related context data.
@@ -461,7 +461,7 @@ class WebixUrlMixin(WebixUrlUtilsMixin):
         Args:
             request (HttpRequest): The HTTP request object.
             obj (Model, optional): The model instance.
-            **kwargs: Additional keyword arguments.
+            ``**kwargs``: Additional keyword arguments.
 
         Returns:
             dict: A dictionary containing URL-related context data.
@@ -545,7 +545,7 @@ class WebixTemplateView(WebixBaseMixin, TemplateView):
     content_type = "text/html"
 
     def get_context_data(self, **kwargs) -> dict[str, str | bool | None]:
-        context = super(WebixTemplateView, self).get_context_data(**kwargs)
+        context = super().get_context_data(**kwargs)
         context.update(self.get_context_data_webix_base(request=self.request))
         return context
 
@@ -586,7 +586,7 @@ class WebixFormView(WebixTemplateView, WebixUrlUtilsMixin, BaseFormView):
         return self.__module__
 
     def get_context_data(self, **kwargs) -> dict[str, str | bool | None]:
-        context = super(WebixFormView, self).get_context_data(**kwargs)
+        context = super().get_context_data(**kwargs)
         context.update(
             {
                 "response_datatype": "script",

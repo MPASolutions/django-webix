@@ -227,7 +227,7 @@ div.webix_ss_header input[type='checkbox'] {
 }
 
 /**
-* stile usato per action toolbar con stile come bototni
+* style of the action toolbar drawn as buttons
 */
 
 .actionToolbar {
@@ -282,7 +282,7 @@ div.webix_ss_header input[type='checkbox'] {
 }
 
 /**
-* stile per eventuale action toolbar con stile come bottoni
+* style of an action toolbar drawn as buttons
 */
 .webix_menu-x.actionToolbarButtons .webix_list_item {
     margin: 3px 3px 1px 3px;

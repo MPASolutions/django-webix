@@ -5,6 +5,7 @@ from django.apps import apps
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 from django.db.models import Model, QuerySet
+from django.forms import BaseForm
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.utils.translation import gettext as _
 from django.views.generic import DeleteView
@@ -12,14 +13,11 @@ from django_webix.views.generic.base import WebixBaseMixin, WebixPermissionsMixi
 from django_webix.views.generic.signals import django_webix_view_post_delete, django_webix_view_pre_delete
 from django_webix.views.generic.utils import NestedObjectsWithLimit, tree_formatter
 
-try:
-    from django.utils.encoding import force_text as force_str
-except ImportError:
-    from django.utils.encoding import force_str
-
 
 class WebixDeleteView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, DeleteView):
     logs_enable = True
+    # True once delete() is running: form_valid then deletes instead of calling it again
+    delete_called = False
     exclude_models = None
     only_models = None
 
@@ -34,7 +32,7 @@ class WebixDeleteView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, Dele
     def get_object(self, queryset: QuerySet | None = None) -> Model:
         if getattr(self, "object", None) is not None:
             return self.object
-        return super(WebixDeleteView, self).get_object(queryset=queryset)
+        return super().get_object(queryset=queryset)
 
     def get_json(self) -> JsonResponse:
         context = self.get_context_data(object=self.object)
@@ -55,10 +53,10 @@ class WebixDeleteView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, Dele
         else:
             if not self.has_delete_permission(request=self.request, obj=self.object):
                 raise PermissionDenied(_("Delete permission is not allowed"))
-        return super(WebixDeleteView, self).dispatch(*args, **kwargs)
+        return super().dispatch(*args, **kwargs)
 
     def get_context_data(self, **kwargs) -> dict:
-        context = super(WebixDeleteView, self).get_context_data(**kwargs)
+        context = super().get_context_data(**kwargs)
         context.update(self.get_context_data_webix_permissions(request=self.request, obj=self.object))
         context.update(self.get_context_data_webix_url(request=self.request, obj=self.object))
         context.update(self.get_context_data_webix_base(request=self.request))
@@ -122,28 +120,33 @@ class WebixDeleteView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, Dele
     def response_invalid(self, failure_url: str | None = None, **kwargs) -> HttpResponseRedirect:
         return HttpResponseRedirect(failure_url)
 
-    def form_valid(self, form) -> HttpResponseRedirect:
-        return self.delete(request=self.request)
+    def form_valid(self, form: BaseForm | None) -> HttpResponse:
+        """
+        Deletes the record, as Django does since 4.0: refused when related records stop it, otherwise logged and
+        deleted between the pre and post delete signals. A view that still redefines delete() keeps it: delete() is
+        called instead, and super().delete() comes back here to delete
+        """
+        if type(self).delete is not WebixDeleteView.delete and not self.delete_called:
+            return self.delete(self.request)
 
-    def delete(self, request: HttpRequest, *args, **kwargs) -> HttpResponseRedirect:
         self.object = self.get_object()
         self.copied_object = copy.deepcopy(self.object)
 
-        # noinspection PyCallingNonCallable
-        anonymous = request.user.is_anonymous() if callable(request.user.is_anonymous) else request.user.is_anonymous
-        if len(self.get_failure_delete_related_objects(request=request, obj=self.object)) > 0:
+        if len(self.get_failure_delete_related_objects(request=self.request, obj=self.object)) > 0:
             return self.response_invalid(failure_url=self.get_failure_url())
 
-        if self.logs_enable is True and not anonymous and apps.is_installed("django.contrib.admin"):
+        if (
+            self.logs_enable is True
+            and not self.request.user.is_anonymous
+            and apps.is_installed("django.contrib.admin")
+        ):
             from django.contrib.admin.models import DELETION, LogEntry
-            from django.contrib.contenttypes.models import ContentType
 
-            LogEntry.objects.create(
-                user_id=request.user.id,
-                content_type_id=ContentType.objects.get_for_model(self.object).pk,
-                object_id=self.object.pk,
-                object_repr=force_str(self.object)[:200],
+            LogEntry.objects.log_actions(
+                user_id=self.request.user.pk,
+                queryset=[self.object],
                 action_flag=DELETION,
+                single_object=True,
             )
 
         self.pre_delete_valid()
@@ -153,3 +156,8 @@ class WebixDeleteView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, Dele
         self.post_delete_valid()
 
         return self.response_valid(success_url=success_url)
+
+    def delete(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
+        """The DELETE request, and super().delete() of the views that redefine it: the deletion of form_valid"""
+        self.delete_called = True
+        return self.form_valid(form=None)

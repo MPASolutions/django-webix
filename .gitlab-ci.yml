@@ -11,12 +11,12 @@ stages:
   before_script:
     - apt-get update && apt-get install -y --no-install-recommends binutils libproj-dev gdal-bin libgdal-dev libgeos-dev
     - python -m pip install --upgrade pip setuptools wheel
-    # The dev extra pins django-dal/django-filtersmerger to ssh:// URLs (see pyproject.toml:
-    # explicit URLs are needed because PyPI hosts unrelated abandoned packages of the same
-    # name at 1.0.0, which use the removed ugettext and break on Django 5.2 and later). Runners have no
-    # SSH key, so rewrite those URLs to https + CI_JOB_TOKEN for the duration of the job;
-    # developers keep cloning over SSH unchanged.
+    # django-dal and django-filtersmerger come from their repositories before the package (see pyproject.toml:
+    # PyPI hosts unrelated abandoned packages of the same name at 1.0.0, which use the removed ugettext and
+    # break on Django 5.2 and later). Runners have no SSH key, so rewrite those URLs to https + CI_JOB_TOKEN
+    # for the duration of the job; developers keep cloning over SSH unchanged.
     - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.mpasol.it/".insteadOf "ssh://git@gitlab.mpasol.it:11222/"
+    - pip install "git+ssh://git@gitlab.mpasol.it:11222/devel/django-dal.git" "git+ssh://git@gitlab.mpasol.it:11222/devel/django-filtersmerger.git"
     - pip install -e ".[dev]"
     - pip install "django>=6.0,<6.1"
   script:
@@ -45,6 +45,9 @@ build-sphinx:
     - python3 -m venv venv
     - . venv/bin/activate
     - pip install -U sphinx django sphinx-jsonschema
+    # django-dal and django-filtersmerger from their repositories, as in the test job
+    - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.mpasol.it/".insteadOf "ssh://git@gitlab.mpasol.it:11222/"
+    - pip install "git+ssh://git@gitlab.mpasol.it:11222/devel/django-dal.git" "git+ssh://git@gitlab.mpasol.it:11222/devel/django-filtersmerger.git"
     - pip install .
     - sphinx-build -b html ./docs public
   pages: true

@@ -1,10 +1,10 @@
 import re
 from typing import TYPE_CHECKING
 
-import six
-from django.conf import settings
+from django.apps import apps
 from django.core.mail import EmailMultiAlternatives, get_connection
 from django.utils.html import strip_tags
+from django.utils.translation import gettext
 
 if TYPE_CHECKING:
     from django.http import HttpRequest
@@ -28,7 +28,7 @@ def send(
     from django_webix.contrib.sender.models import MessageRecipient, MessageSent
     from django_webix.contrib.sender.utils import get_config_from_settings
 
-    if "django_webix.contrib.sender" not in settings.INSTALLED_APPS:
+    if not apps.is_installed("django_webix.contrib.sender"):
         raise Exception("Django Webix Sender is not in INSTALLED_APPS")
 
     # Check the correctness of parameters
@@ -42,9 +42,9 @@ def send(
         or not isinstance(recipients["invalids"], list)
     ):
         raise Exception("`recipients` must be a dict")
-    if not isinstance(subject, six.string_types):
+    if not isinstance(subject, str):
         raise Exception("`subject` must be a string")
-    if not isinstance(body, six.string_types):
+    if not isinstance(body, str):
         raise Exception("`body` must be a string")
     if not isinstance(message_sent, MessageSent):
         raise Exception("`message_sent` must be MessageSent instance")
@@ -73,7 +73,11 @@ def send(
         try:
             email.send()
 
-            _extra = {"status": "Email {} ({}) inviata con successo".format(recipient_address, recipient)}
+            _extra = {
+                "status": gettext("Email {address} ({recipient}) sent successfully").format(
+                    address=recipient_address, recipient=recipient
+                )
+            }
             _status = "success"
         except Exception as e:
             _extra = {"status": "{}".format(e)}
@@ -96,7 +100,7 @@ def send(
             sent_number=0,
             status="invalid",
             recipient_address=recipient_address or "",
-            extra={"status": "Email non presente ({}) e quindi non inviata".format(recipient)},
+            extra={"status": gettext("Email address missing ({recipient}), not sent").format(recipient=recipient)},
         )
         message_recipient.save()
 
@@ -108,7 +112,7 @@ def send(
             sent_number=0,
             status="duplicate",
             recipient_address=recipient_address or "",
-            extra={"status": "Email duplicata {}".format(recipient)},
+            extra={"status": gettext("Duplicate email {recipient}").format(recipient=recipient)},
         )
         message_recipient.save()
 

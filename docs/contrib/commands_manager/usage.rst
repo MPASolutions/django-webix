@@ -9,9 +9,16 @@ configurations in the database, set parameters, and trigger execution from the W
 Installation
 ------------
 
+.. image:: /static/screens/contrib_commands_manager.png
+   :alt: The command executions in the demo: the report command with its description, last date, state and the play button
+
+
 .. code-block:: bash
 
-    $ pip install django-webix[commands_manager]
+    $ pip install "django-webix[commands_manager]"
+
+The ``commands_manager`` extra installs Celery: the project provides the Celery app (see
+``DJANGO_WEBIX_COMMANDS_MANAGER_APP_CELERY`` below).
 
 
 Configuration
@@ -58,11 +65,12 @@ Settings
         'cleanup_expired',
     ]
 
-    # Dotted path to your Celery app module
+    # Dotted path to your Celery app module (required)
     DJANGO_WEBIX_COMMANDS_MANAGER_APP_CELERY = 'myproject.celery_init'
 
-    # Alternative: the module is also checked under this key
-    # CELERY_APP = 'myproject.celery_init'
+``DJANGO_WEBIX_COMMANDS_MANAGER_APP_CELERY`` is required: the app raises an exception at startup
+without it. When ``CELERY_APP`` is also set, the execution task imports the Celery app from
+``CELERY_APP`` instead.
 
 .. warning::
 
@@ -142,7 +150,7 @@ The ``parameters`` JSON field stores a list of parameter definitions:
         },
         {
             "field_name": "input_file",
-            "data_type": "str",
+            "data_type": "string",
             "value": "/data/import.csv",
             "pos_id": 0
         }
@@ -159,7 +167,11 @@ Each parameter dict supports:
    * - ``field_name``
      - The argument name (e.g., ``--verbose``, ``input_file``).
    * - ``data_type``
-     - Type: ``str``, ``bool``, ``date``.
+     - Type: ``string``, ``int``, ``choice`` (with an ``options`` list), ``bool`` or ``date``.
+       The form reads the type from the command parser: ``choice`` for arguments with
+       ``choices``, ``int`` for required integers (optional ones are ``string``), ``bool`` for
+       ``store_true`` and ``store_false``. A ``date`` value is passed to the command as
+       ``MM/DD/YYYY``.
    * - ``value``
      - The value to pass. For ``bool``, ``1`` means include the flag.
    * - ``pos_id``

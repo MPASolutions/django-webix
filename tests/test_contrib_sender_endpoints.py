@@ -23,9 +23,7 @@ def reset_dal_context(db):
 
 @pytest.fixture
 def auth_client(client, db):
-    user = User.objects.create_superuser(
-        username="sender-http", password="x", email="h@b.it"
-    )
+    user = User.objects.create_superuser(username="sender-http", password="x", email="h@b.it")
     client.force_login(user)
     return client
 
@@ -60,8 +58,8 @@ def test_sender_url_reversal_messages_list():
 def test_sender_message_unread_endpoint(auth_client):
     """GET /dwsender/message_unread: upstream may try to reverse
     'dwsender.attachment_download' which is not in this POC's urls.
-    Marcato xfail per gap documentato: il test resta utile per rilevare
-    il giorno in cui la lib gestisce questo caso senza errori.
+    Marked xfail for a documented gap: the test stays useful to notice
+    the day the package handles this case without errors.
     """
     import logging
 

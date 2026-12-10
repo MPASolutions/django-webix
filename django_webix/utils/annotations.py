@@ -5,14 +5,14 @@ from django.db.models import Case, CharField, Model, Value, When
 def annotate_display(model: type[Model], field_name: str) -> Case:
     """
     map field choices with display name, usefull in queryset annotate
-    NB: con lazy string importante usare str(v)
+    NB: with lazy strings str(v) is required
     :param model: the model class which refer the field
     :param field_name: model field name
     :return: django case expressions
     """
 
     return Case(
-        *[When(**{field_name: k}, then=Value(str(v))) for k, v in model._meta.get_field(field_name).choices],
+        *[When(**{field_name: k}, then=Value(str(v))) for k, v in model._meta.get_field(field_name).flatchoices],
         default=Value(""),
         output_field=CharField(),
     )

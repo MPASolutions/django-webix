@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-13 17:10+0200\n"
+"POT-Creation-Date: 2026-11-26 12:29+0100\n"
 "PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: Stefano Menegon <dallago@mpasol.it>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,289 +18,291 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Translated-Using: django-rosetta 0.10.0\n"
 
-#: contrib/admin/apps.py:12
+#: apps.py:12
 msgid "Administration"
 msgstr "Verwaltung"
 
-#: contrib/admin/django_admin_utils.py:59 contrib/admin/forms.py:183
+#: django_admin_utils.py:59 forms.py:182
 msgid "Groups"
 msgstr "Gruppen"
 
-#: contrib/admin/dwadmin.py:78 contrib/admin/dwadmin.py:293
-#: contrib/admin/templates/django_webix/admin/include/menu.js:38
+#: dwadmin.py:78 dwadmin.py:302
+#: templates/django_webix/admin/include/menu.js:38
 msgid "User"
 msgstr "Benutzer"
 
-#: contrib/admin/dwadmin.py:91
+#: dwadmin.py:91
 msgid "Email"
 msgstr "Email"
 
-#: contrib/admin/dwadmin.py:104
+#: dwadmin.py:104
 msgid "Name"
 msgstr "Name"
 
-#: contrib/admin/dwadmin.py:117
+#: dwadmin.py:117
 msgid "Surname"
 msgstr "Nachname"
 
-#: contrib/admin/dwadmin.py:132
+#: dwadmin.py:132
 msgid "Staff"
 msgstr "Staff"
 
-#: contrib/admin/dwadmin.py:147
+#: dwadmin.py:147
 msgid "Superuser"
 msgstr "Superuser"
 
-#: contrib/admin/dwadmin.py:162
+#: dwadmin.py:162
 msgid "Active"
 msgstr "Aktiv"
 
-#: contrib/admin/dwadmin.py:175
+#: dwadmin.py:175
 msgid "Group"
 msgstr "Gruppe"
 
-#: contrib/admin/dwadmin.py:307
+#: dwadmin.py:316
 msgid "ID"
 msgstr "ID"
 
-#: contrib/admin/dwadmin.py:321
+#: dwadmin.py:330
 msgid "Object ID"
 msgstr "Objekt-ID"
 
-#: contrib/admin/dwadmin.py:334
+#: dwadmin.py:343
 msgid "Data type"
 msgstr "Datentyp"
 
-#: contrib/admin/dwadmin.py:349
+#: dwadmin.py:358
 msgid "Object"
 msgstr "Objekt"
 
-#: contrib/admin/dwadmin.py:366
+#: dwadmin.py:375
 msgid "Action"
 msgstr "Aktion"
 
-#: contrib/admin/dwadmin.py:379
+#: dwadmin.py:388
 msgid "Informations"
 msgstr "Persönliche Informationen"
 
-#: contrib/admin/forms.py:25 contrib/admin/forms.py:150
-#: contrib/admin/forms.py:159
+#: forms.py:24 forms.py:149 forms.py:158
 msgid "Available permissions"
 msgstr "Verfügbare Berechtigungen"
 
-#: contrib/admin/forms.py:26 contrib/admin/forms.py:151
-#: contrib/admin/forms.py:160
+#: forms.py:25 forms.py:150 forms.py:159
 msgid "Selected"
 msgstr "Ausgewählt"
 
-#: contrib/admin/forms.py:59
+#: forms.py:58
 msgid "The two password fields didn't match."
 msgstr "Die beiden Passwortfelder stimmen nicht überein."
 
-#: contrib/admin/forms.py:65
-#: contrib/admin/templates/django_webix/admin/login.html:46
+#: forms.py:64 templates/django_webix/admin/login.html:46
 msgid "Password"
 msgstr "Passwort"
 
-#: contrib/admin/forms.py:71
+#: forms.py:70
 msgid "Password confirmation"
 msgstr "Passwort Bestätigung"
 
-#: contrib/admin/forms.py:74
+#: forms.py:73
 msgid "Enter the same password as before, for verification."
 msgstr "Geben Sie zur Überprüfung das gleiche Passwort wie zuvor ein."
 
-#: contrib/admin/forms.py:180
+#: forms.py:179
 msgid "Private data"
 msgstr "Private Daten"
 
-#: contrib/admin/forms.py:181
+#: forms.py:180
 msgid "Personal informations"
 msgstr "Persönliche Informationen"
 
-#: contrib/admin/forms.py:182
+#: forms.py:181
 msgid "Permissions"
 msgstr "Berechtigungen"
 
-#: contrib/admin/forms.py:204
+#: forms.py:203
 msgid "Change password"
 msgstr "Passwort  ändern"
 
-#: contrib/admin/models.py:15 contrib/admin/models.py:68
+#: models.py:15 models.py:68
 msgid "Node name"
 msgstr "Name des Knotens"
 
-#: contrib/admin/models.py:16
+#: models.py:16
 msgid "Icon"
 msgstr "Symbol"
 
-#: contrib/admin/models.py:17
+#: models.py:17
 msgid "Web link"
 msgstr "Weblink"
 
-#: contrib/admin/models.py:18
+#: models.py:18
 msgid "Enabled"
 msgstr "Aktiviert"
 
-#: contrib/admin/models.py:19
+#: models.py:19
 msgid "Active for all"
 msgstr "Aktiv für alle"
 
-#: contrib/admin/models.py:20
+#: models.py:20
 msgid "Model"
 msgstr "Modell"
 
-#: contrib/admin/models.py:21
+#: models.py:21
 msgid "Enabled groups"
 msgstr "Aktivierte Gruppen"
 
-#: contrib/admin/models.py:22
+#: models.py:22
 msgid "Prefix"
 msgstr "Präfix"
 
-#: contrib/admin/models.py:25
+#: models.py:25
 msgid "Parent"
 msgstr "Elternteil"
 
-#: contrib/admin/models.py:29 contrib/admin/models.py:30
-#: contrib/admin/models.py:61 contrib/admin/models.py:62
+#: models.py:29 models.py:30 models.py:61 models.py:62
 msgid "Webix Admin Menu"
 msgstr "Webix Admin Menu"
 
-#: contrib/admin/models.py:66
+#: models.py:66
 msgid "Menu"
 msgstr "Menü"
 
-#: contrib/admin/models.py:67
+#: models.py:67
 msgid "Language"
 msgstr "Sprache"
 
-#: contrib/admin/models.py:71
+#: models.py:71
 msgid "Webix Admin Menu Language"
 msgstr "Sprache des Verwaltungsmenüs"
 
-#: contrib/admin/models.py:72
+#: models.py:72
 msgid "Webix Admin Menu Languages"
 msgstr "Sprachen des Verwaltungsmenüs"
 
-#: contrib/admin/options.py:64
+#: options.py:67
 msgid "Yes"
 msgstr "Ja"
 
-#: contrib/admin/options.py:64
+#: options.py:67
 msgid "No"
 msgstr "Nein"
 
-#: contrib/admin/sites.py:41
+#: options.py:1447
+msgid "View permission is not allowed"
+msgstr "Berechtigung zum Anzeigen nicht erlaubt"
+
+#: sites.py:42
 msgid "Django webix site admin"
 msgstr "Django webix Webseite Verwaltung"
 
-#: contrib/admin/sites.py:47
+#: sites.py:48
 msgid "Django webix administration"
 msgstr "Django webix Verwaltung"
 
-#: contrib/admin/sites.py:53
+#: sites.py:54
 msgid "Site administration"
 msgstr "Verwaltung der Webseite"
 
-#: contrib/admin/sites.py:757
+#: sites.py:763
 #, python-format
 msgid ""
-"Please enter the correct %(username)s and password for a staff account. Note "
-"that both fields may be case-sensitive."
+"Please enter the correct %(username)s and password for a staff account. Note"
+" that both fields may be case-sensitive."
 msgstr ""
 "Bitte geben Sie den korrekten %(username)s und Passwort für einen Staff-"
 "Nutzer ein. Bei beiden Feldern bitte auf Groß- und Kleinschreibung achten."
 
-#: contrib/admin/sites.py:774
+#: sites.py:780
 msgid "Log in"
 msgstr "Einloggen"
 
-#: contrib/admin/templates/django_webix/admin/account/password_change.js:15
-msgid "Cambio password utente"
-msgstr "Benutzerpasswort ändern"
+#: templates/django_webix/admin/account/password_change.js:2
+#, python-format
+msgid "Password change for %(username)s"
+msgstr "Passwortänderung für %(username)s"
 
-#: contrib/admin/templates/django_webix/admin/account/password_change.js:43
-#: contrib/admin/templates/django_webix/admin/account/password_reset.html:31
-#: contrib/admin/templates/django_webix/admin/password_change.html:29
+#: templates/django_webix/admin/account/password_change.js:44
+#: templates/django_webix/admin/account/password_reset.html:32
+#: templates/django_webix/admin/password_change.html:30
 msgid "Current password"
 msgstr "Aktuelles Passwort"
 
-#: contrib/admin/templates/django_webix/admin/account/password_change.js:52
-#: contrib/admin/templates/django_webix/admin/account/password_reset.html:40
-#: contrib/admin/templates/django_webix/admin/password_change.html:38
+#: templates/django_webix/admin/account/password_change.js:53
+#: templates/django_webix/admin/account/password_reset.html:41
+#: templates/django_webix/admin/password_change.html:39
 msgid "New password"
 msgstr "Neues Passwort"
 
-#: contrib/admin/templates/django_webix/admin/account/password_change.js:61
-#: contrib/admin/templates/django_webix/admin/account/password_reset.html:49
-#: contrib/admin/templates/django_webix/admin/password_change.html:47
+#: templates/django_webix/admin/account/password_change.js:62
+#: templates/django_webix/admin/account/password_reset.html:50
+#: templates/django_webix/admin/password_change.html:48
 msgid "Password confirm"
 msgstr "Passwort bestätigen"
 
-#: contrib/admin/templates/django_webix/admin/account/password_change.js:70
-#: contrib/admin/templates/django_webix/admin/account/password_reset.html:56
-#: contrib/admin/templates/django_webix/admin/account/password_reset_confirm.html:35
-#: contrib/admin/templates/django_webix/admin/account/password_reset_form.html:34
-#: contrib/admin/templates/django_webix/admin/account/password_reset_form.js:45
-#: contrib/admin/templates/django_webix/admin/password_change.html:54
+#: templates/django_webix/admin/account/password_change.js:71
+#: templates/django_webix/admin/account/password_reset.html:57
+#: templates/django_webix/admin/account/password_reset_confirm.html:35
+#: templates/django_webix/admin/account/password_reset_form.html:34
+#: templates/django_webix/admin/account/password_reset_form.js:47
+#: templates/django_webix/admin/password_change.html:55
 msgid "Confirm"
 msgstr "Bestätigen"
 
-#: contrib/admin/templates/django_webix/admin/account/password_change_done.js:15
-msgid "Password cambiata correttamente"
-msgstr "Passwort korrekt geändert"
+#: templates/django_webix/admin/account/password_change_done.js:2
+#, python-format
+msgid "Password of %(username)s changed"
+msgstr "Passwort von %(username)s geändert"
 
-#: contrib/admin/templates/django_webix/admin/account/password_reset.html:13
-#: contrib/admin/templates/django_webix/admin/password_change.html:13
+#: templates/django_webix/admin/account/password_reset.html:14
+#: templates/django_webix/admin/password_change.html:14
 msgid "User password change"
 msgstr "Änderung des Benutzerpassworts"
 
-#: contrib/admin/templates/django_webix/admin/account/password_reset_complete.html:11
+#: templates/django_webix/admin/account/password_reset_complete.html:11
 msgid "password reset complete"
 msgstr "Passwortrücksetzung abgeschlossen"
 
-#: contrib/admin/templates/django_webix/admin/account/password_reset_complete.html:17
+#: templates/django_webix/admin/account/password_reset_complete.html:17
 msgid "Your password has been set. You can log-in"
 msgstr "Ihr Passwort wurde festgelegt. Sie können sich einloggen"
 
-#: contrib/admin/templates/django_webix/admin/account/password_reset_complete.html:32
-#: contrib/admin/templates/django_webix/admin/login.html:55
+#: templates/django_webix/admin/account/password_reset_complete.html:32
+#: templates/django_webix/admin/login.html:55
 msgid "Login"
 msgstr "login"
 
-#: contrib/admin/templates/django_webix/admin/account/password_reset_complete.html:42
+#: templates/django_webix/admin/account/password_reset_complete.html:42
 msgid "Back"
 msgstr "Zurück"
 
-#: contrib/admin/templates/django_webix/admin/account/password_reset_confirm.html:11
+#: templates/django_webix/admin/account/password_reset_confirm.html:11
 msgid "Insert new password"
 msgstr "Neues Passwort eingeben"
 
-#: contrib/admin/templates/django_webix/admin/account/password_reset_confirm.html:16
+#: templates/django_webix/admin/account/password_reset_confirm.html:16
 msgid ""
 "Enter the new password twice, to verify that you have written it correctly"
 msgstr ""
-"Geben Sie das neue Passwort zweimal ein, um zu überprüfen, ob Sie es richtig "
-"geschrieben haben"
+"Geben Sie das neue Passwort zweimal ein, um zu überprüfen, ob Sie es richtig"
+" geschrieben haben"
 
-#: contrib/admin/templates/django_webix/admin/account/password_reset_done.html:10
+#: templates/django_webix/admin/account/password_reset_done.html:10
 msgid "password reset sent"
 msgstr "Passwortrücksetzung gesendet"
 
-#: contrib/admin/templates/django_webix/admin/account/password_reset_done.html:15
-#: contrib/admin/templates/django_webix/admin/account/password_reset_done.js:33
+#: templates/django_webix/admin/account/password_reset_done.html:15
+#: templates/django_webix/admin/account/password_reset_done.js:30
 msgid ""
 "We have sent instructions for setting the password to the email address you "
-"provided. You should receive them shortly as long as the address you entered "
-"is valid."
+"provided. You should receive them shortly as long as the address you entered"
+" is valid."
 msgstr ""
 "Wir haben Anweisungen zum Festlegen des Passworts an die von Ihnen "
 "angegebene E-Mail-Adresse gesendet. Sie sollten diese in Kürze erhalten, "
 "sofern die von Ihnen eingegebene Adresse gültig ist."
 
-#: contrib/admin/templates/django_webix/admin/account/password_reset_done.html:23
-#: contrib/admin/templates/django_webix/admin/account/password_reset_done.js:40
+#: templates/django_webix/admin/account/password_reset_done.html:23
+#: templates/django_webix/admin/account/password_reset_done.js:37
 msgid ""
 "If you do not receive an email, make sure you have entered the address you "
 "registered with, and check your spam folder"
@@ -309,11 +311,11 @@ msgstr ""
 "eingegeben haben, mit der Sie sich angemeldet haben, und überprüfen Sie "
 "Ihren Spam-Ordner"
 
-#: contrib/admin/templates/django_webix/admin/account/password_reset_done.js:20
+#: templates/django_webix/admin/account/password_reset_done.js:17
 msgid "Reset password"
 msgstr "Passwort rücksetzen"
 
-#: contrib/admin/templates/django_webix/admin/account/password_reset_email.html:2
+#: templates/django_webix/admin/account/password_reset_email.html:2
 #, python-format
 msgid ""
 "You're receiving this email because you requested a password reset for your "
@@ -322,29 +324,29 @@ msgstr ""
 "Sie erhalten diese E-Mail, weil Sie eine Passwortzurücksetzung für Ihr "
 "Benutzerkonto unter %(site_name)s. angefordert haben "
 
-#: contrib/admin/templates/django_webix/admin/account/password_reset_email.html:4
+#: templates/django_webix/admin/account/password_reset_email.html:4
 msgid "Please go to the following page and choose a new password:"
 msgstr "Gehen Sie auf die folgende Seite und wählen Sie ein neues Passwort:"
 
-#: contrib/admin/templates/django_webix/admin/account/password_reset_email.html:8
+#: templates/django_webix/admin/account/password_reset_email.html:8
 msgid "Your username, in case you’ve forgotten:"
 msgstr "Ihr Benutzername, falls Sie diesen vergessen haben"
 
-#: contrib/admin/templates/django_webix/admin/account/password_reset_email.html:10
+#: templates/django_webix/admin/account/password_reset_email.html:10
 msgid "Thanks for using our site!"
 msgstr "Vielen Dank, dass Sie unsere Website nutzen!"
 
-#: contrib/admin/templates/django_webix/admin/account/password_reset_email.html:12
+#: templates/django_webix/admin/account/password_reset_email.html:12
 #, python-format
 msgid "The %(site_name)s team"
 msgstr "Das %(site_name)s Team"
 
-#: contrib/admin/templates/django_webix/admin/account/password_reset_form.html:11
+#: templates/django_webix/admin/account/password_reset_form.html:11
 msgid "reset password"
 msgstr "Passwort rücksetzen "
 
-#: contrib/admin/templates/django_webix/admin/account/password_reset_form.html:16
-#: contrib/admin/templates/django_webix/admin/account/password_reset_form.js:26
+#: templates/django_webix/admin/account/password_reset_form.html:16
+#: templates/django_webix/admin/account/password_reset_form.js:28
 msgid ""
 "Forgot password? Enter your email address below, and we will send you "
 "instructions to set up a new one"
@@ -353,63 +355,69 @@ msgstr ""
 "zurückzusetzen. Entsprechende Anweisungen werden Ihnen per E-Mail "
 "zugeschickt."
 
-#: contrib/admin/templates/django_webix/admin/account/password_reset_form.js:12
-#: contrib/admin/templates/django_webix/admin/include/menu.js:61
+#: templates/django_webix/admin/account/password_reset_form.js:14
+#: templates/django_webix/admin/include/menu.js:61
 msgid "Password reset"
 msgstr "Passwort rücksetzen"
 
-#: contrib/admin/templates/django_webix/admin/account/two_factor.js:12
+#: templates/django_webix/admin/account/two_factor.js:12
 msgid "Account security"
 msgstr "Sicherheit des Benutzerkontos"
 
-#: contrib/admin/templates/django_webix/admin/account/two_factor.js:26
+#: templates/django_webix/admin/account/two_factor.js:26
 msgid "Under construction"
 msgstr "im Aufbau"
 
-#: contrib/admin/templates/django_webix/admin/base_site.html:121
+#: templates/django_webix/admin/base_site.html:121
 msgid "DATA"
 msgstr "DATA"
 
-#: contrib/admin/templates/django_webix/admin/base_site.html:122
+#: templates/django_webix/admin/base_site.html:122
 msgid "WEBGIS"
 msgstr "WEBGIS"
 
-#: contrib/admin/templates/django_webix/admin/include/menu.js:43
+#: templates/django_webix/admin/include/menu.js:43
 msgid "Profile"
 msgstr "Profil"
 
-#: contrib/admin/templates/django_webix/admin/include/menu.js:52
+#: templates/django_webix/admin/include/menu.js:52
 msgid "Password change"
 msgstr "Passwort ändern"
 
-#: contrib/admin/templates/django_webix/admin/include/menu.js:71
+#: templates/django_webix/admin/include/menu.js:71
 msgid "2 factor authentication"
 msgstr "2-Faktor-Authentisierung"
 
-#: contrib/admin/templates/django_webix/admin/include/menu.js:89
+#: templates/django_webix/admin/include/menu.js:89
 msgid "Manage users"
 msgstr "Verwalten von Benutzern"
 
-#: contrib/admin/templates/django_webix/admin/include/menu.js:94
+#: templates/django_webix/admin/include/menu.js:94
 msgid "Users"
 msgstr "Benutzer"
 
-#: contrib/admin/templates/django_webix/admin/logged_out.html:58
+#: templates/django_webix/admin/logged_out.html:58
 msgid "Log in again"
 msgstr "Wieder einloggen"
 
-#: contrib/admin/templates/django_webix/admin/login.html:37
+#: templates/django_webix/admin/login.html:37
 msgid "Username"
 msgstr "Benutzername"
 
-#: contrib/admin/templates/django_webix/admin/login.html:72
+#: templates/django_webix/admin/login.html:72
 msgid "Password recovery"
 msgstr "Wiederherstellung des Passworts"
 
-#: contrib/admin/views.py:36
+#: views.py:36
 #, python-format
 msgid "No %(verbose_name)s found matching the query"
 msgstr "Keine der Suchanfrage entsprichende  %(verbose_name)s gefunden"
+
+#~ msgid "Cambio password utente"
+#~ msgstr "Benutzerpasswort ändern"
+
+#~ msgid "Password cambiata correttamente"
+#~ msgstr "Passwort korrekt geändert"
 
 #~ msgid "Password (again)"
 #~ msgstr "Passwort (wieder)"

@@ -3,9 +3,7 @@ Class Reference
 
 Admin Config
 ------------
-.. autoclass:: django_webix.contrib.admin.apps.SimpleAdminWebixConfig
-    :members:
-.. autoclass:: django_webix.contrib.admin.apps.AdminWebixConfig
+.. autoclass:: django_webix.contrib.admin.apps.AdminConfig
     :members:
 
 Admin Decorators

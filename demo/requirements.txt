@@ -1,0 +1,15 @@
+# django-webix from this checkout: the demo always runs the code next to it, with the extras of the applications it
+# installs (the admin with its thumbnails, the contrib section). setup.sh installs django-dal and
+# django-filtersmerger before, from local clones or from git.
+-e ..[admin,filter,sender,commands_manager,validator,images]
+
+# contrib section: django.contrib.postgres imported by the filter
+psycopg[binary]>=3.3
+
+# smoke test of the demo (make demo-test)
+pytest>=8.0
+pytest-django>=4.10
+
+# screenshots of the documentation (make screenshots); the browser:
+# demo/.venv/bin/python -m playwright install --only-shell chromium
+playwright==1.65.2

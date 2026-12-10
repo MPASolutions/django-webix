@@ -3,79 +3,97 @@ from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, JsonRes
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.deprecation import MiddlewareMixin
+from django_user_agents.parsers import UserAgent
 from django_user_agents.utils import get_user_agent
 
 
+def get_family_key(family: str) -> str | None:
+    """Family of the limits for a browser family of ua-parser ("Chrome Mobile WebView" is chrome)"""
+    family = family.lower()
+    for alias, key in (
+        ("chrom", "chrome"),
+        ("ie", "ie"),
+        ("samsung internet", "samsung internet"),
+        ("safari", "safari"),
+        ("edge", "edge"),
+        ("firefox", "firefox"),
+        ("opera", "opera"),
+    ):
+        if alias in family:
+            return key
+    return None
+
+
+def get_browser(user_agent: UserAgent) -> tuple[str, int] | None:
+    """Family of the limits and major version of a browser, None for bots and browsers not recognized"""
+    if user_agent.is_bot:
+        return None
+    # On iOS every browser is WebKit (Chrome, Firefox and Edge too): the iOS version is the Safari version
+    if user_agent.os.family == "iOS":
+        family, version = "safari", user_agent.os.version
+    else:
+        family, version = get_family_key(user_agent.browser.family), user_agent.browser.version
+    if family is None or not version or not isinstance(version[0], int):
+        return None
+    return family, version[0]
+
+
 def get_limit_version(family: str) -> int | None:
-    # Chrom * >= 60(25 / 7 / 2017)
-    # IE >= 11.0(26 / 06 / 2013)NO
-    # Samsung Internet >= 8(1 / 12 / 2018)
-    # Safari >= 11(1 / 1 / 2015)
-    # Edge >= 40(1 / 4 / 2017)
-    # Firefox >= 60(9 / 5 / 2018)
-    # Opera >= 47(9 / 8 / 2017)
-    if "chrom" in family:
-        return 60
-    elif "ie" in family:
-        return 12  # escludo ogni 11
-    elif "samsung internet" in family:
-        return 8
-    elif "safari" in family:
-        return 11
-    elif "edge" in family:
-        return 40
-    elif "firefox" in family:
-        return 60
-    elif "opera" in family:
-        return 47
+    """Lowest supported major version of a browser family, None when the family is not checked"""
+    # First versions that run webix.min.js 11.4.1 and the JavaScript of the package (let and const, arrow functions,
+    # destructuring in for...of, Object.entries, URLSearchParams, Proxy), from MDN browser-compat-data
+    limits = {
+        "chrome": 54,  # Object.entries
+        "edge": 79,  # first Edge on Chromium: Webix does not support EdgeHTML (Edge/12 to 18)
+        "opera": 41,  # Object.entries
+        "samsung internet": 6,  # Object.entries
+        "firefox": 47,  # Object.entries
+        "safari": 11,  # Object.entries and URLSearchParams arrive in 10.1, the minor version is not compared
+        "ie": 12,  # no Internet Explorer
+    } | getattr(settings, "WEBIX_USER_AGENT_LIMIT_VERSIONS", {})
+    family = family.lower()
+    if family in limits:
+        return limits[family]
+    return limits.get(get_family_key(family))
 
 
 class UserAgentLimitMiddleware(MiddlewareMixin):
-    # user_agent.browser  # returns Browser(family='Mobile Safari', version=(5, 1), version_string='5.1')
-    # user_agent.browser.family  # returns 'Mobile Safari'
-    # user_agent.browser.version  # returns (5, 1)
-    # user_agent.browser.version_string   # returns '5.1'
     def process_request(self, request: HttpRequest) -> HttpResponseRedirect | None:
-
-        user_agent = get_user_agent(request)
-        if (
-            user_agent is not None
-            and user_agent.browser is not None
-            and user_agent.browser.family is not None
-            and user_agent.browser.version is not None
-            and len(user_agent.browser.version) > 0
-        ):
-            family = user_agent.browser.family.lower()
-            major_version = user_agent.browser.version[0]
-            url_redirect = getattr(settings, "WEBIX_USER_AGENT_LIMIT_REDIRECT", "webix_user_agent_limit")
-
-            limit_version = get_limit_version(family)
-            if limit_version is not None and major_version < limit_version:
-                if reverse(url_redirect) != request.path:
-                    return HttpResponseRedirect(reverse(url_redirect))
+        """Redirects the browsers older than the supported versions to WEBIX_USER_AGENT_LIMIT_REDIRECT"""
+        browser = get_browser(get_user_agent(request))
+        if browser is None:
+            return None
+        family, major_version = browser
+        limit_version = get_limit_version(family)
+        if limit_version is None or major_version >= limit_version:
+            return None
+        url_redirect = reverse(getattr(settings, "WEBIX_USER_AGENT_LIMIT_REDIRECT", "webix_user_agent_limit"))
+        if url_redirect == request.path:
+            return None
+        return HttpResponseRedirect(url_redirect)
 
 
 class WebixAjaxLoginRedirectMiddleware:
-    """Intercetta redirect verso settings.LOGIN_URL su richieste XHR e li sostituisce
-    con una response JS che mostra un webix.modalbox e poi redirige in JS.
+    """Intercepts redirects to settings.LOGIN_URL on XHR requests and replaces them
+    with a JS response that shows a webix.modalbox and then redirects in JS.
 
-    Necessario perche' load_js usa dataType="script" e jQuery passa il body al
-    converter "text script", causando SyntaxError quando il body e' HTML (pagina
-    login). Questo middleware traduce il redirect HTTP in JS comprensibile da
-    load_js / webix.
+    Needed because load_js uses dataType="script" and jQuery hands the body to
+    the "text script" converter, which raises a SyntaxError when the body is HTML
+    (the login page). This middleware turns the HTTP redirect into JS that
+    load_js / webix understand.
 
-    Indipendente rispetto al backend di autenticazione: si attiva su qualsiasi
-    301/302 verso settings.LOGIN_URL, a prescindere da Django auth standard,
-    OIDC o altro.
+    Independent of the authentication backend: it acts on any 301/302 to
+    settings.LOGIN_URL, whether the login is the standard Django auth, OIDC or
+    anything else.
 
-    Le chiamate webix.ajax (header X-Webix-Ajax, aggiunto da ajax.js) e quelle
-    jQuery che non chiedono uno script aspettano JSON e non JS: ricevono un 401
-    con login_url, che i gestori onAjaxError e ajaxError di ajax.js trasformano
-    nello stesso avviso.
+    The webix.ajax calls (X-Webix-Ajax header, added by ajax.js) and the jQuery
+    calls that do not ask for a script expect JSON and not JS: they receive a 401
+    with login_url, which the onAjaxError and ajaxError handlers of ajax.js turn
+    into the same notice.
 
-    Con la sessione scaduta il browser manda ancora il cookie ma l'utente e'
-    anonimo: le view senza login_required rispondono 403 o 404 invece di
-    rimandare al login, e anche quelle risposte diventano l'avviso.
+    With an expired session the browser still sends the cookie but the user is
+    anonymous: the views without login_required answer 403 or 404 instead of
+    redirecting to the login, and those responses become the notice too.
     """
 
     def __init__(self, get_response):
@@ -97,26 +115,26 @@ class WebixAjaxLoginRedirectMiddleware:
         else:
             return response
         if self._is_webix_ajax(request) or not self._wants_script(request):
-            # webix.ajax e jQuery senza dataType script: login_url senza next, non si torna su un endpoint ajax
+            # webix.ajax and jQuery without dataType script: login_url without next, never back to an ajax endpoint
             return JsonResponse({"login_url": self._login_url()}, status=401)
         js = render_to_string("django_webix/redirect_to_login.js", {"login_url": login_url})
         return HttpResponse(js, content_type="application/javascript; charset=utf-8", status=200)
 
     @staticmethod
     def _is_webix_ajax(request: HttpRequest) -> bool:
-        """Chiamata fatta con webix.ajax, che aspetta una risposta JSON"""
+        """Call made with webix.ajax, which expects a JSON response"""
         return request.headers.get("X-Webix-Ajax") == "1"
 
     @staticmethod
     def _wants_script(request: HttpRequest) -> bool:
-        """load_js e $.ajax con dataType script: il primo tipo accettato e' javascript"""
+        """load_js and $.ajax with dataType script: the first accepted type is javascript"""
         accept = request.headers.get("Accept", "")
         first = accept.split(",")[0].split(";")[0].strip()
         return first in ("text/javascript", "application/javascript")
 
     @classmethod
     def _is_xhr(cls, request: HttpRequest) -> bool:
-        """Chiamata ajax: webix.ajax, jQuery sullo stesso dominio o load_js che chiede uno script"""
+        """Ajax call: webix.ajax, jQuery on the same domain or load_js asking for a script"""
         if cls._is_webix_ajax(request):
             return True
         if request.headers.get("X-Requested-With") == "XMLHttpRequest":
@@ -126,7 +144,7 @@ class WebixAjaxLoginRedirectMiddleware:
 
     @staticmethod
     def _is_session_expired(request: HttpRequest) -> bool:
-        """Il browser manda il cookie di sessione ma la sessione non c'e' piu': l'utente risulta anonimo"""
+        """The browser sends the session cookie but the session is gone: the user is anonymous"""
         if settings.SESSION_COOKIE_NAME not in request.COOKIES:
             return False
         user = getattr(request, "user", None)

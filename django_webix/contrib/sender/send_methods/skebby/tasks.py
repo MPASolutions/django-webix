@@ -1,10 +1,14 @@
 import datetime
 
-from celery import shared_task
-from django.conf import settings
+from django.apps import apps
 from django.utils import timezone
 from django_webix.contrib.sender.send_methods.skebby.exceptions import SkebbyException
 from django_webix.contrib.sender.send_methods.skebby.gateway import Skebby
+
+try:
+    from celery import shared_task
+except ModuleNotFoundError as e:  # celery is in the sender extra
+    raise ImportError("The Skebby tasks need celery: pip install django-webix[sender]") from e
 
 SKEBBY_SEND_METHOD = "skebby.django_webix.contrib.sender.send_methods.skebby.send"
 
@@ -14,7 +18,7 @@ def check_state(order_id: str) -> dict[str, str]:
     from django_webix.contrib.sender.models import MessageSent
     from django_webix.contrib.sender.utils import get_config_from_settings
 
-    if "django_webix.contrib.sender" not in settings.INSTALLED_APPS:
+    if not apps.is_installed("django_webix.contrib.sender"):
         raise Exception("Django Webix Sender is not in INSTALLED_APPS")
 
     try:
@@ -23,8 +27,8 @@ def check_state(order_id: str) -> dict[str, str]:
         return {"status": "Invalid order id"}
 
     try:
-        # La config (subaccount) viene risolta con user e contesto persistiti sul messaggio:
-        # lo stato è interrogabile solo con le stesse credenziali usate all'invio
+        # The config (subaccount) is resolved with the user and the context stored on the message:
+        # the status can be queried only with the same credentials used to send it
         CONFIG_SKEBBY = get_config_from_settings("skebby", user=message_sent.user, context=message_sent.extra)
 
         skebby = Skebby()
@@ -58,13 +62,13 @@ def check_state(order_id: str) -> dict[str, str]:
 
 @shared_task
 def check_state_history(same_sender_name: bool = True, days: int | None = None) -> dict:
-    if "django_webix.contrib.sender" not in settings.INSTALLED_APPS:
+    if not apps.is_installed("django_webix.contrib.sender"):
         raise Exception("Django Webix Sender is not in INSTALLED_APPS")
 
     from django_webix.contrib.sender.models import MessageRecipient, MessageSent
     from django_webix.contrib.sender.utils import get_config_from_settings
 
-    # Recupero i messaggi con destinatari in stato unknown
+    # Messages with recipients in unknown status
     messages_sent = (
         MessageSent.objects.filter(
             send_method=SKEBBY_SEND_METHOD,
@@ -76,15 +80,15 @@ def check_state_history(same_sender_name: bool = True, days: int | None = None) 
     if days is not None:
         messages_sent = messages_sent.filter(creation_date__gte=timezone.now() - datetime.timedelta(days=days))
 
-    # Raggruppo i messaggi per credenziali risolte: con i subaccount Skebby lo storico è
-    # interrogabile solo con le stesse credenziali usate all'invio (user + contesto persistito)
+    # Messages grouped by resolved credentials: with Skebby subaccounts the history can be
+    # queried only with the same credentials used to send (user + stored context)
     credential_groups: dict[tuple, list] = {}
     for message_sent in messages_sent:
         config = get_config_from_settings("skebby", user=message_sent.user, context=message_sent.extra)
         key = (config["username"], config["password"], config["sender_string"])
         credential_groups.setdefault(key, []).append(message_sent.pk)
 
-    # Un subaccount con errori non deve bloccare il controllo degli altri
+    # A subaccount with errors must not stop the check of the others
     errors = []
     for (username, password, sender_string), message_sent_ids in credential_groups.items():
         try:
@@ -92,11 +96,10 @@ def check_state_history(same_sender_name: bool = True, days: int | None = None) 
             skebby = Skebby()
             skebby.authentication.session_key(username=username, password=password)
 
-            # Una sola lettura per gruppo di credenziali. Per ogni destinatario servono la data del
-            # messaggio più vecchio e la corrispondenza order_id -> righe da aggiornare: ricavarle
-            # qui evita di interrogare il database dentro il ciclo sulla cronologia, dove costavano
-            # una query per ogni SMS restituito da Skebby (fino a 1000 per destinatario) quasi
-            # sempre senza corrispondenze.
+            # One read per group of credentials. Each recipient needs the date of its oldest
+            # message and the map order_id -> rows to update: building them here avoids querying
+            # the database inside the loop over the history, where they cost one query for every
+            # SMS returned by Skebby (up to 1000 per recipient), almost always without a match.
             da_aggiornare: dict[str, dict] = {}
             for pk, indirizzo, creazione, order_id in MessageRecipient.objects.filter(
                 message_sent_id__in=message_sent_ids,
@@ -106,11 +109,11 @@ def check_state_history(same_sender_name: bool = True, days: int | None = None) 
                 if creazione < dati["date_from"]:
                     dati["date_from"] = creazione
                 if order_id is not None:
-                    # order_id è confrontato come stringa perché nel JSON può essere sia numero
-                    # sia testo, mentre Skebby lo restituisce sempre come testo
+                    # order_id is compared as a string because in the JSON it can be a number
+                    # or a text, while Skebby always returns it as text
                     dati["per_order_id"].setdefault(str(order_id), []).append(pk)
 
-            # Ciclo sui singoli destinatari
+            # Loop over the single recipients
             for recipient, dati in da_aggiornare.items():
                 results = skebby.sms_history.get_sent_sms_to_recipient(
                     recipient=recipient, date_from=dati["date_from"].strftime("%Y%m%d000000"), page_size=1000
@@ -124,17 +127,17 @@ def check_state_history(same_sender_name: bool = True, days: int | None = None) 
                     if communication.get("order_id") is None:
                         continue
 
-                    # La cronologia contiene anche gli SMS già chiusi in passato: senza
-                    # corrispondenza non c'è niente da aggiornare
+                    # The history also holds SMS closed in the past: without a match
+                    # there is nothing to update
                     order_id = str(communication["order_id"])
                     pks = dati["per_order_id"].get(order_id)
                     if not pks:
                         continue
 
-                    # 2 = In attesa
+                    # 2 = Waiting
                     # 4 = OK
-                    # 9 = Errore generico
-                    # 10 = Messaggio scaduto
+                    # 9 = Generic error
+                    # 10 = Message expired
                     if communication["status"] == 4:
                         nuovo_stato = "success"
                     elif communication["status"] in [9, 10]:
@@ -144,13 +147,13 @@ def check_state_history(same_sender_name: bool = True, days: int | None = None) 
                     else:
                         raise SkebbyException("Status sconosciuto: {}".format(communication))
 
-                    # il vincolo sullo stato resta anche filtrando per chiave primaria: le righe
-                    # sono state lette a inizio ciclo e nel frattempo un altro processo potrebbe
-                    # averle chiuse
+                    # the condition on the status stays even when filtering by primary key: the rows
+                    # were read at the start of the loop and meanwhile another process may
+                    # have closed them
                     MessageRecipient.objects.filter(pk__in=pks, status="unknown").update(
                         extra=communication, status=nuovo_stato
                     )
-                    # una volta aggiornate le righe non sono più in stato unknown
+                    # once updated the rows are no longer in unknown status
                     del dati["per_order_id"][order_id]
 
         except SkebbyException as e:

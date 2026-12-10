@@ -34,9 +34,9 @@ function set_widget_model_field_value(selector){
                     } else if (msg.widget == 'CharField') {
                         var config = {view: 'text'};
                     } else if (msg.widget == 'DateField') {
+                        {# no format: the day is shown in the language of the user and sent in the Webix parse format #}
                         var config = {
                             view: 'datepicker',
-                            format: "%d/%m/%Y",
                             stringResult: true,
                             editable: true
                         };

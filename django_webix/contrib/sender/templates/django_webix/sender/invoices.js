@@ -171,7 +171,7 @@ var marks_invoiced = function (datatable, id) {
                     data['year'] = "{{ request.GET.year|escapejs }}";
                 {% endif %}
                 if (result) {
-                    // TODO: segnare come fatturati
+                    // TODO: mark as invoiced
                     webix.ajax().post("{% url 'dwsender.invoices' %}", data, {
                         error: function (text, data, XmlHttpRequest) {
                             alert("error");

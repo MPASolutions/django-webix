@@ -1,10 +1,10 @@
-exclude: .*migrations.*\/.*
+# Vendored third party files (pdf.js) are kept byte for byte as published: no hook may rewrite or reject them
+exclude: (.*migrations.*\/.*|^django_webix/static/django_webix/pdfjs-[^/]+/)
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
       - id: check-added-large-files
-      - id: check-json
       - id: check-merge-conflict
       - id: check-shebang-scripts-are-executable
       - id: check-toml
@@ -21,8 +21,6 @@ repos:
         args: [ '--remove' ]
       - id: mixed-line-ending
         args: [ --fix=lf ]
-      - id: pretty-format-json
-        args: [ --no-sort-keys, --autofix, --no-ensure-ascii ]
       # - id: requirements-txt-fixer
   - repo: https://github.com/pre-commit/pygrep-hooks
     rev: v1.10.0

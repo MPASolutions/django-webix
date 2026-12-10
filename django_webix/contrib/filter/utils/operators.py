@@ -8,11 +8,6 @@ matches = {
         "input": "select",
         "values": {"True": "Yes", "False": "No"},
     },
-    models.NullBooleanField: {
-        "operators": ["exact", "isnull"],
-        "input": "select",
-        "values": {"True": "Yes", "False": "No"},
-    },
     models.AutoField: {"operators": ["exact", "isnull", "gt", "gte", "lt", "lte", "in"], "webix_type": "integer"},
     models.IntegerField: {"operators": ["exact", "isnull", "gt", "gte", "lt", "lte", "in"], "webix_type": "integer"},
     models.SmallIntegerField: {

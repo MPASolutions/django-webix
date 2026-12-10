@@ -2,12 +2,11 @@
 suggest width of every select, many to many values, read only fields, dates and times written as text,
 three state booleans, upload fields, unsupported fields, tabular headers and hidden labels."""
 
-from types import SimpleNamespace
-
 import pytest
 from django import forms
 from django.contrib.auth.models import AnonymousUser
 from django.core.exceptions import ImproperlyConfigured
+from django.core.files.base import ContentFile
 from django.forms import formset_factory
 from django.utils.translation import gettext as _
 from django_webix.forms import WebixForm, WebixModelForm, forms as forms_module
@@ -235,15 +234,18 @@ class TestUploads:
         uploader = find(Form(request=request_obj).get_elements, view="uploader")
         assert uploader["label"] == _("Upload folder")
 
-    def test_image_without_thumbnails_shows_the_file(self, request_obj, monkeypatch):
+    def test_image_without_thumbnails_shows_the_file(self, request_obj, monkeypatch, settings, tmp_path):
+        """Without sorl the saved image in its storage is shown as it is"""
         monkeypatch.setattr(forms_module, "get_thumbnail", None)
+        settings.MEDIA_ROOT = tmp_path
 
         class Form(WebixForm):
             photo = forms.ImageField(required=False)
 
-        image = SimpleNamespace(url="/media/authors/a.png", name="authors/a.png")
-        elements = Form(initial={"photo": image}, request=request_obj).get_elements
-        assert find(elements, template='<img src="/media/authors/a.png" style="height: 150px; width: 100px;" >')
+        author = Author(name="A")
+        author.photo.save("a.png", ContentFile(b"png"), save=False)
+        elements = Form(initial={"photo": author.photo}, request=request_obj).get_elements
+        assert find(elements, template=f'<img src="{author.photo.url}" style="height: 150px; width: 100px;" >')
 
 
 class TestUnsupportedField:

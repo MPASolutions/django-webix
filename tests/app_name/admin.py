@@ -1,8 +1,9 @@
 """Django built-in admin registrations per Author/Book/Genre/Chapter/Review.
 
-Mirror minimal di dj/testapp/admin.py. Necessario per test che esercitano
-/admin/ (django.contrib.admin) accanto al Webix admin /dwadmin/.
+Needed by the tests that use /admin/ (django.contrib.admin) next to the Webix
+admin /dwadmin/.
 """
+
 from django.contrib import admin
 
 from .models import Author, Book, Chapter, Genre, Review

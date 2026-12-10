@@ -1,6 +1,7 @@
 import pytest
+from django.apps import apps
+from django.core import checks
 from model_bakery import baker
-
 from tests.app_name.models import Author
 
 
@@ -32,3 +33,9 @@ def test_book_isbn_unique():
     baker.make("app_name.Book", author=author, isbn="1234567890123")
     with pytest.raises(Exception):
         baker.make("app_name.Book", author=author, isbn="1234567890123")
+
+
+def test_models_of_the_test_app_pass_the_system_checks():
+    """manage.py check with the settings of the tests: the models of the test app raise no error"""
+    errors = checks.run_checks(app_configs=[apps.get_app_config("app_name")], tags=[checks.Tags.models])
+    assert [error for error in errors if error.is_serious()] == []

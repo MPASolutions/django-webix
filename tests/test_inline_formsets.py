@@ -5,6 +5,8 @@ formset behavior (validation, save, delete) requires Webix-side rendering and
 is left for future work.
 """
 
+import re
+
 import pytest
 from django.contrib.auth.models import Permission, User
 from django.test import RequestFactory
@@ -94,3 +96,52 @@ def test_inline_fields_attribute_not_polluted_by_parent_fk():
         assert "my_model" in formset.form._meta.fields
 
     assert MetaLeakFieldsInline.fields == declared
+
+
+def chapters_badge(content):
+    """Number in the badge of the chapters tab of a page"""
+    return re.search(r"Chapters <span class='webix_badge'[^>]*><strong>\" \+ (\d+) \+", content).group(1)
+
+
+def inlines_data(chapters, initial=0):
+    """Management forms of the chapters and reviews inlines, with the rows of the chapters"""
+    data = {
+        "chapters-TOTAL_FORMS": str(len(chapters)),
+        "chapters-INITIAL_FORMS": str(initial),
+        "chapters-MIN_NUM_FORMS": "0",
+        "chapters-MAX_NUM_FORMS": "1000",
+        "reviews-TOTAL_FORMS": "0",
+        "reviews-INITIAL_FORMS": "0",
+        "reviews-MIN_NUM_FORMS": "0",
+        "reviews-MAX_NUM_FORMS": "1000",
+    }
+    for index, row in enumerate(chapters):
+        for key, value in row.items():
+            data[f"chapters-{index}-{key}"] = value
+    return data
+
+
+@pytest.mark.django_db
+def test_badge_of_a_creation_sent_back_counts_the_rows_filled(admin_client):
+    """A creation refused by the server comes back with its rows: the badge counts the filled ones not deleted"""
+    rows = [
+        {"number": "1", "title": "One"},
+        {"number": "2", "title": "Two"},
+        {"number": "3", "title": "Deleted", "DELETE": "2"},
+        {"number": "", "title": ""},
+    ]
+
+    response = admin_client.post(reverse("app_name:book.create_inlines"), {"title": "", **inlines_data(rows)})
+
+    assert response.status_code == 200
+    assert chapters_badge(response.content.decode()) == "2"
+
+
+@pytest.mark.django_db
+def test_badge_of_a_page_counts_the_saved_rows(admin_client, book, chapters):
+    """Update counts the saved rows, a new creation none: the empty rows to fill are not counted"""
+    update = admin_client.get(reverse("app_name:book.update_inlines", kwargs={"pk": book.pk})).content.decode()
+    create = admin_client.get(reverse("app_name:book.create_inlines")).content.decode()
+
+    assert chapters_badge(update) == str(len(chapters))
+    assert chapters_badge(create) == "0"

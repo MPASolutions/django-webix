@@ -53,7 +53,8 @@ Register all four views for a model:
         path('products/<int:pk>/delete/', ProductDeleteView.as_view(), name='myapp.product.delete'),
     ]
 
-The update and delete views require an ``<int:pk>`` URL parameter.
+The update and delete views require a ``pk`` URL parameter (``<int:pk>``, or ``<str:pk>`` as the
+admin uses).
 
 
 URL Attributes in Views
@@ -83,7 +84,8 @@ Override these attributes on a view to use custom URL pattern names instead of t
    * - ``url_using_namespace``
      - ``False``
      - If ``True``, use ``:`` as separator (namespaced URLs) instead of ``.``.
-       E.g., ``myapp:product.list`` instead of ``myapp.product.list``.
+       E.g., ``myapp:product.list`` instead of ``myapp.product.list``. The namespace is always
+       the ``app_label`` of the model, so the ``app_name`` of the URLconf must match it.
 
 **Example with custom URL patterns:**
 
@@ -100,7 +102,7 @@ Override these attributes on a view to use custom URL pattern names instead of t
 
 .. code-block:: python
 
-    # urls.py
+    # urls.py of the app whose app_label is 'inventory'
     app_name = 'inventory'
     urlpatterns = [
         path('products/', ProductListView.as_view(), name='product.list'),
@@ -129,6 +131,19 @@ URL Helper Methods
 
 These methods return ``None`` if the URL pattern does not exist (i.e., the corresponding view is
 not registered). The templates use this to conditionally show/hide navigation buttons.
+
+When the create URL takes arguments (for example the parent of the new object), return them from
+``get_url_create_kwargs()``. The default returns ``None``, which reverses the create URL without
+kwargs:
+
+.. code-block:: python
+
+    # path('orders/<int:order_pk>/items/create/', ..., name='shop.orderitem.create')
+    class OrderItemListView(WebixListView):
+        model = OrderItem
+
+        def get_url_create_kwargs(self):
+            return {'order_pk': self.kwargs['order_pk']}
 
 
 Including django-webix URLs

@@ -196,3 +196,32 @@ def test_task_keeps_a_positional_value_that_looks_like_an_option(echo_execution)
     execute_command_task(ce.id)
     ce.refresh_from_db()
     assert (ce.last_execution_state, ce.output) == ("finished", "names=['--flag'] days=None flag=False verbosity=1\n")
+
+
+@pytest.mark.django_db
+def test_command_choices_follow_the_setting(settings):
+    """The commands that can be chosen are read from the setting when they are needed, not when the model loads"""
+    from django.core.exceptions import ValidationError
+    from django_webix.contrib.commands_manager.forms import CommandExecutionFormCreate
+    from django_webix.contrib.commands_manager.models import CommandExecution
+
+    settings.COMMANDS_MANAGER_ENABLED = ["clearsessions", "echo_options"]
+    field = CommandExecution._meta.get_field("command_name")
+    form = CommandExecutionFormCreate()
+
+    assert list(field.choices) == [("clearsessions", "clearsessions"), ("echo_options", "echo_options")]
+    assert ("echo_options", "echo_options") in list(form.fields["command_name"].choices)
+    CommandExecution(description="Test", command_name="echo_options").full_clean()
+    settings.COMMANDS_MANAGER_ENABLED = ["clearsessions"]
+    with pytest.raises(ValidationError):
+        CommandExecution(description="Test", command_name="echo_options").full_clean()
+
+
+@pytest.mark.django_db
+def test_changing_the_enabled_commands_needs_no_migration(settings):
+    """The migration keeps the function, not the commands of the project that generated it"""
+    from django.core.management import call_command
+
+    settings.COMMANDS_MANAGER_ENABLED = ["clearsessions", "echo_options", "check"]
+
+    call_command("makemigrations", "dwcommands_manager", "--check", "--dry-run", verbosity=0)

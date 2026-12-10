@@ -104,9 +104,8 @@ class UrlsModel(models.Model):
     field = models.CharField(max_length=255)
 
 
-# Modelli "domain-like" mirror minimal di dj/testapp/models.py per supportare port
-# dei test che usano Book/Author/Genre. Non aggiungere logica di dominio qui:
-# servono solo da supporto a test del contratto pubblico django_webix.
+# Domain-like models for the tests that use Book/Author/Genre. Do not add domain logic
+# here: they only support the tests of the public contract of django_webix.
 class Genre(models.Model):
     name = models.CharField(max_length=100, unique=True)
 
@@ -159,6 +158,27 @@ class Chapter(models.Model):
 
     def __str__(self):
         return f"Ch. {self.number}: {self.title}"
+
+
+class Paragraph(models.Model):
+    """Nested inline target: child of Chapter, grandchild of Book"""
+
+    chapter = models.ForeignKey(Chapter, on_delete=models.CASCADE, related_name="paragraphs")
+    title = models.CharField(max_length=200)
+    lines = models.PositiveIntegerField()
+    attachment = models.FileField(upload_to="paragraphs/", blank=True, null=True)
+
+    def __str__(self):
+        """Title of the paragraph"""
+        return self.title
+
+
+class Attachment(models.Model):
+    """Inline with a default file: child of Book"""
+
+    book = models.ForeignKey(Book, on_delete=models.CASCADE, related_name="attachments")
+    label = models.CharField(max_length=50, blank=True, default="")
+    file = models.FileField(upload_to="attachments/", blank=True, default="attachment.txt")
 
 
 class Review(models.Model):
@@ -237,7 +257,31 @@ class Ticket(models.Model):
 
     author = models.ForeignKey(AuthorProxy, blank=True, null=True, on_delete=models.CASCADE)
     profile = models.ForeignKey(Profile, blank=True, null=True, on_delete=models.CASCADE)
-    staff = models.ForeignKey(Staff, blank=True, null=True, on_delete=models.CASCADE)
+    # Staff inherits the reverse accessor ticket_set of the profile: its own needs another name
+    staff = models.ForeignKey(Staff, blank=True, null=True, on_delete=models.CASCADE, related_name="staff_tickets")
     content_type = models.ForeignKey(ContentType, blank=True, null=True, on_delete=models.CASCADE)
     object_id = models.PositiveIntegerField(blank=True, null=True)
     content_object = GenericForeignKey("content_type", "object_id")
+
+
+class Edition(models.Model):
+    """Edition of a book: constraints on fields that a form can leave out, and a choice with groups"""
+
+    book = models.ForeignKey(Book, on_delete=models.CASCADE, related_name="editions")
+    number = models.PositiveIntegerField(default=1)
+    pages = models.PositiveIntegerField(default=100)
+    binding = models.CharField(
+        max_length=20,
+        choices=[("Paper", [("hard", "Hardcover"), ("soft", "Paperback")]), ("ebook", "E-book")],
+        default="soft",
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["book", "number"], name="edition_unique_number"),
+            models.CheckConstraint(condition=models.Q(pages__lte=2000), name="edition_pages_max"),
+        ]
+
+    def __str__(self):
+        """Book and number of the edition"""
+        return f"{self.book} ({self.number})"

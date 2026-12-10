@@ -15,7 +15,9 @@ function show_errors(errors) {
                 }
             });
         }
+        {# fixed id: load_js closes it when the page changes #}
         webix.message({
+            id: "form_errors_message",
             type: "error",
             expire: 10000,
             text: "{{_("Oops! Something went wrong...")|escapejs}}" +

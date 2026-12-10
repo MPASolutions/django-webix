@@ -1,10 +1,21 @@
 {% load i18n django_webix_utils %}
 
 {% if importer and not importer.valid %}
+/**
+ * Order of the problems of the import: the problems of the whole file first, then the rows in their order
+ */
+function import_validation_order(a, b) {
+  return (isNaN(parseInt(a.pos)) ? -1 : parseInt(a.pos)) - (isNaN(parseInt(b.pos)) ? -1 : parseInt(b.pos));
+}
+
+{% blocktrans count counter=importer.nerrors asvar errors_count %}{{ counter }} error{% plural %}{{ counter }} errors{% endblocktrans %}
+{% blocktrans with number="__number__" asvar row_label %}Row {{ number }}{% endblocktrans %}
+{% blocktrans count counter=importer.nwarnings asvar warnings_count %}{{ counter }} warning{% plural %}{{ counter }} warnings{% endblocktrans %}
 webix.ui({
   id: 'err_pop',
   view: "window",
-  width: 700, height: 700,
+  {# on the page: on a 1280x720 screen the browser leaves about 600 pixels #}
+  width: 700, height: Math.min(700, Math.round(window.innerHeight * 0.9)),
   modal: true,
   move: true,
   resize: true,
@@ -18,8 +29,7 @@ webix.ui({
           {
             view: "label",
             css: {'font-weight': 'bold'},
-            label: "{{_('Attachment')|escapejs}}: &nbsp; {% if importer.nerrors > 0 %} {{ importer.nerrors }}{% else %} 0 {% endif %}  {% if importer.nerrors > 1 %}{{_('errors')|escapejs }}{% else %}{{ _('error')|escapejs}}{% endif %}" +
-              " &nbsp; {{_('and')|escapejs }} &nbsp; {% if importer.nwarnings > 0 %} {{ importer.nwarnings }}{% else %} 0 {% endif %} {% if importer.nwarnings > 1 %} warnings {% else %} warning {% endif %}"
+            label: "{{_('Attachment')|escapejs}}: &nbsp; {{ errors_count|escapejs }} &nbsp; {{_('and')|escapejs }} &nbsp; {{ warnings_count|escapejs }}"
           }, //5c5c5c background
           /*{
             view: "button",
@@ -60,19 +70,15 @@ webix.ui({
         id: "list",
         select: true,
         padding: 40,
-        scheme: {
-          $sort: {
-            by: "title",
-            dir: 'asc'
-          }
+        ready: function () {
+          this.sort(import_validation_order);
         },
-        //uniteBy: '#pos#^ riga',
         uniteBy: function (obj) {
           //check if pos is not valid integer
           if (isNaN(parseInt(obj.pos))) { // now only obj.pos==='GENERALE'
             return obj.pos;
           } else {
-            return obj.pos + '^ {{_("row")|escapejs}}';
+            return "{{ row_label|escapejs }}".replace("__number__", obj.pos);
           }
         },
         //template: "<b>#field#:</b> #mess#",
@@ -123,19 +129,15 @@ webix.ui({
         id: "list",
         select: true,
         padding: 40,
-        scheme: {
-          $sort: {
-            by: "title",
-            dir: 'asc'
-          }
+        ready: function () {
+          this.sort(import_validation_order);
         },
-        //uniteBy: '#pos#^ riga',
         uniteBy: function (obj) {
           //check if pos is not valid integer
           if (isNaN(parseInt(obj.pos))) { // now only obj.pos==='GENERALE'
             return obj.pos;
           } else {
-            return obj.pos + '^ {{_("row")|escapejs}}';
+            return "{{ row_label|escapejs }}".replace("__number__", obj.pos);
           }
         },
         //template: "<b>#field#:</b> #mess#",

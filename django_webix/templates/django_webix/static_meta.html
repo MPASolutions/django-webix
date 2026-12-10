@@ -55,6 +55,35 @@
             '</div>';
     }
 </script>
+{% webix_cdn as webix_cdn_url %}
+{% static 'django_webix/pdfjs-4.7.76/pdf.min.mjs' as pdfjs_url %}
+{% static 'django_webix/pdfjs-4.7.76/pdf.worker.min.mjs' as pdfjs_worker_url %}
+<script type="text/javascript">
+    {% if webix_cdn_url %}
+    {# Webix loads its extras (pdf.js of the PDF viewer, the export libraries) from the project, not from cdn.webix.com #}
+    webix.env.cdn = "{{ webix_cdn_url|escapejs }}";
+    {% endif %}
+
+    /**
+     * Calls the callback when the Webix pdfviewer can load a document. Without WEBIX_CDN the pdf.js of the package goes
+     * in window.pdfjsLib first: the viewer finds it and does not download it from cdn.webix.com
+     */
+    function load_pdfjs(callback) {
+        {% if not webix_cdn_url %}
+        if (window.pdfjsLib == undefined) {
+            webix.require("{{ pdfjs_url|escapejs }}").then(function () {
+                pdfjsLib.GlobalWorkerOptions.workerSrc = "{{ pdfjs_worker_url|escapejs }}";
+                callback();
+            }, function () {
+                console.warn("pdf.js of django_webix not loaded: the PDF viewer takes it from webix.env.cdn");
+                callback();
+            });
+            return;
+        }
+        {% endif %}
+        callback();
+    }
+</script>
 <script type="text/javascript" charset="utf-8">
     {% get_current_language as LANG %}
     {% cache 86400 "dwx_form_valid" LANG webix_ver %}

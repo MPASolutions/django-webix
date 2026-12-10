@@ -1,0 +1,540 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: django-webix\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-26 12:32+0100\n"
+"PO-Revision-Date: 2026-11-26 12:32+0100\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps.py:9 sites.py:10 sites.py:11 sites.py:12
+msgid "django-webix demo"
+msgstr ""
+
+#: menu.py:72
+msgid "Generic views"
+msgstr ""
+
+#: menu.py:74
+msgid ""
+"List, create, update, delete and detail views of a model, each one a class "
+"with a few attributes."
+msgstr ""
+
+#: menu.py:78
+msgid "Inlines"
+msgstr ""
+
+#: menu.py:80
+msgid ""
+"The related rows of an object edited in the same form, as a table or as "
+"panels."
+msgstr ""
+
+#: menu.py:84
+msgid "Nested inlines"
+msgstr ""
+
+#: menu.py:86
+msgid ""
+"Inlines inside the rows of an inline: two levels of related rows in one "
+"form."
+msgstr ""
+
+#: menu.py:90
+msgid "Admin"
+msgstr ""
+
+#: menu.py:92
+msgid ""
+"Every page of a model from one registration: list, filters, actions and "
+"forms with inlines."
+msgstr ""
+
+#: menu.py:96
+msgid "Wizard"
+msgstr ""
+
+#: menu.py:98
+msgid "A record filled in several steps, saved at every step or at the end."
+msgstr ""
+
+#: menu.py:102
+msgid "Contrib"
+msgstr ""
+
+#: menu.py:104
+msgid "The optional applications of the package."
+msgstr ""
+
+#: menu.py:111
+msgid "List"
+msgstr ""
+
+#: menu.py:113
+msgid ""
+"Filters in the column headers, sort and paging on the server, a total in the"
+" footer."
+msgstr ""
+
+#: menu.py:114
+msgid "Type in a filter, pick an author, select some rows and open Actions."
+msgstr ""
+
+#: menu.py:119
+msgid "Create and update"
+msgstr ""
+
+#: menu.py:121
+msgid "A model form with sections and columns, written in get_fieldsets."
+msgstr ""
+
+#: menu.py:122
+msgid "Press Save on the empty form: the required fields turn red."
+msgstr ""
+
+#: menu.py:127
+msgid "Delete"
+msgstr ""
+
+#: menu.py:129
+msgid "The confirmation page lists what goes away with the object."
+msgstr ""
+
+#: menu.py:130
+msgid ""
+"Look at the chapters and reviews listed: they are deleted with the book."
+msgstr ""
+
+#: menu.py:136
+msgid "Detail"
+msgstr ""
+
+#: menu.py:138
+msgid "A read only page drawn by a template of the project."
+msgstr ""
+
+#: menu.py:139
+msgid "Open Code: book_detail.js extends django_webix/generic/detail.js."
+msgstr ""
+
+#: menu.py:145
+msgid "Tabular, drag to sort"
+msgstr ""
+
+#: menu.py:147
+msgid "Chapters as rows of a table; sortable_field keeps their order."
+msgstr ""
+
+#: menu.py:148
+msgid ""
+"Drag a row by its handle, then save: the position of every chapter is "
+"rewritten."
+msgstr ""
+
+#: menu.py:154
+msgid "Stacked"
+msgstr ""
+
+#: menu.py:156
+msgid "Reviews as panels, each with the whole form of the review."
+msgstr ""
+
+#: menu.py:157
+msgid "Add a review, collapse a panel, delete one with its checkbox and save."
+msgstr ""
+
+#: menu.py:163
+msgid "Row panel and pages"
+msgstr ""
+
+#: menu.py:165
+msgid ""
+"panel_fields puts the summary in a panel; rows_per_page shows five rows at a"
+" time."
+msgstr ""
+
+#: menu.py:166
+msgid ""
+"Open a summary with the button at the end of a row, then turn the page."
+msgstr ""
+
+#: menu.py:172
+msgid "Panels with a table"
+msgstr ""
+
+#: menu.py:174
+msgid ""
+"Chapters as panels: the panel of a chapter holds the table of its "
+"paragraphs."
+msgstr ""
+
+#: menu.py:175
+msgid "Open a chapter, add a paragraph to its table and save."
+msgstr ""
+
+#: menu.py:181
+msgid "Table with a window"
+msgstr ""
+
+#: menu.py:183
+msgid ""
+"Chapters as rows: the button of a row opens the table of its paragraphs in a"
+" window."
+msgstr ""
+
+#: menu.py:184
+msgid ""
+"Press 3 Paragraphs on a row, change a title, close the window and save."
+msgstr ""
+
+#: menu.py:190
+msgid "Table with panels in a window"
+msgstr ""
+
+#: menu.py:192
+msgid "Chapters as rows: the window of a row shows its paragraphs as panels."
+msgstr ""
+
+#: menu.py:193
+msgid ""
+"Press 3 Paragraphs on a row and add one: its panel opens, the others close."
+msgstr ""
+
+#: menu.py:199
+msgid "Panels in panels"
+msgstr ""
+
+#: menu.py:201
+msgid ""
+"The paragraphs as smaller panels inside the panel of their chapter, one "
+"panel open per level."
+msgstr ""
+
+#: menu.py:202
+msgid ""
+"Open a chapter, then a paragraph: the closed headers count the paragraphs."
+msgstr ""
+
+#: menu.py:208 menu.py:269
+msgid "In the admin"
+msgstr ""
+
+#: menu.py:210
+msgid ""
+"Book registered a second time with a prefix: its form has the chapters with "
+"their paragraphs."
+msgstr ""
+
+#: menu.py:211
+msgid "Open a book, then press 3 Paragraphs on a chapter."
+msgstr ""
+
+#: menu.py:220
+msgid "Books"
+msgstr ""
+
+#: menu.py:222
+msgid ""
+"The books registered in the admin: the list and the form come from the "
+"attributes."
+msgstr ""
+
+#: menu.py:223
+msgid ""
+"Filter by author, open a book: chapters and reviews are inlines of its form."
+msgstr ""
+
+#: menu.py:228
+msgid "Authors"
+msgstr ""
+
+#: menu.py:230
+msgid ""
+"A column computed by the queryset of the admin, a form written from the "
+"model fields."
+msgstr ""
+
+#: menu.py:231
+msgid "Sort by number of books, or filter it with >3."
+msgstr ""
+
+#: menu.py:236
+msgid "Save at the end"
+msgstr ""
+
+#: menu.py:238
+msgid ""
+"A book in five steps: two on the book, its chapters, a review of another "
+"model, a summary."
+msgstr ""
+
+#: menu.py:239
+msgid ""
+"Press Next on the empty Book, then fill it and go on; on Review try No "
+"review."
+msgstr ""
+
+#: menu.py:244
+msgid "Save at every step"
+msgstr ""
+
+#: menu.py:246
+msgid ""
+"The same steps, but every Next writes its step: the book exists after the "
+"first one."
+msgstr ""
+
+#: menu.py:247
+msgid "Fill Book, press Next, then Save: the book is already in the list."
+msgstr ""
+
+#: menu.py:252
+msgid "Steps that depend"
+msgstr ""
+
+#: menu.py:254
+msgid ""
+"The chapters depend on the pages of Details: a change asks to check them "
+"again."
+msgstr ""
+
+#: menu.py:255
+msgid ""
+"Go up to the summary, open Details in the bar, change Pages, press Next: "
+"Chapters turns orange."
+msgstr ""
+
+#: menu.py:260
+msgid "Nested inlines in a step"
+msgstr ""
+
+#: menu.py:262
+msgid ""
+"A saved book opens on its summary: chapters with a table of their "
+"paragraphs."
+msgstr ""
+
+#: menu.py:263
+msgid ""
+"Scroll to the paragraphs, press Edit on Chapters, add a paragraph and press "
+"Next."
+msgstr ""
+
+#: menu.py:271
+msgid "A registration with the wizard as its add and change pages."
+msgstr ""
+
+#: menu.py:272
+msgid "Press Add, or open a book: the steps replace the form of the admin."
+msgstr ""
+
+#: menu.py:277
+msgid "Saved filters"
+msgstr ""
+
+#: menu.py:279
+msgid ""
+"filter: a query builder over the list, its filters saved and shared with the"
+" other users."
+msgstr ""
+
+#: menu.py:280
+msgid ""
+"Open Advanced filter, check a saved filter, then create one with Create new "
+"filter."
+msgstr ""
+
+#: menu.py:285
+msgid "Extra fields"
+msgstr ""
+
+#: menu.py:287
+msgid ""
+"extra_fields: fields added to the members from the admin, without a "
+"migration."
+msgstr ""
+
+#: menu.py:288
+msgid ""
+"Show Card number and Newsletter from the menu of the header, then open a "
+"member to change them."
+msgstr ""
+
+#: menu.py:293
+msgid "Extra field definitions"
+msgstr ""
+
+#: menu.py:295
+msgid ""
+"extra_fields: the definitions, one row per field, with its type and its "
+"choices."
+msgstr ""
+
+#: menu.py:296
+msgid ""
+"Add a text field to library | member, then fill it on a member: no "
+"migration, no restart."
+msgstr ""
+
+#: menu.py:301
+msgid "Import with validation"
+msgstr ""
+
+#: menu.py:303
+msgid "validator: an Excel or CSV file checked row by row with a Django form."
+msgstr ""
+
+#: menu.py:304
+msgid ""
+"Download the sample with errors and read it: every row says what is wrong."
+msgstr ""
+
+#: menu.py:309
+msgid "Sender"
+msgstr ""
+
+#: menu.py:311
+msgid "sender: a message to the selected members, by mail and online."
+msgstr ""
+
+#: menu.py:312
+msgid ""
+"Check two members, choose Send under Action and press Go: the mail ends in "
+"the Outbox."
+msgstr ""
+
+#: menu.py:317
+msgid "Outbox"
+msgstr ""
+
+#: menu.py:319
+msgid ""
+"The mails of the sender and of the password reset: the demo keeps them in "
+"memory."
+msgstr ""
+
+#: menu.py:320
+msgid "Send a message from Sender, then reload this page."
+msgstr ""
+
+#: menu.py:325
+msgid "Commands manager"
+msgstr ""
+
+#: menu.py:327
+msgid ""
+"commands_manager: a management command configured and run from the browser, "
+"no worker needed here."
+msgstr ""
+
+#: menu.py:328
+msgid ""
+"Press the play button of the report, then open it and read the Output tab."
+msgstr ""
+
+#: menu.py:333
+msgid "Tutorials"
+msgstr ""
+
+#: menu.py:335
+msgid ""
+"tutorial: the manuals of the application, opened in a window or in a new "
+"tab."
+msgstr ""
+
+#: menu.py:336
+msgid "Click a manual: the PDF opens in the viewer of Webix."
+msgstr ""
+
+#: menu.py:341
+msgid "Password reset"
+msgstr ""
+
+#: menu.py:343
+msgid "auth: the request of a new password, the link sent by mail."
+msgstr ""
+
+#: menu.py:344
+msgid ""
+"Send demo@demo.invalid, then open the link of the mail from the Outbox in a "
+"new tab."
+msgstr ""
+
+#: menu.py:349
+msgid "Change password"
+msgstr ""
+
+#: menu.py:351
+msgid ""
+"admin: the password of the user logged in, changed by typing the old one."
+msgstr ""
+
+#: menu.py:352
+msgid ""
+"Try a wrong old password first; the old one is demo, keep demo as the new "
+"one too."
+msgstr ""
+
+#: settings.py:95
+msgid "English"
+msgstr ""
+
+#: settings.py:96
+msgid "German"
+msgstr ""
+
+#: settings.py:97
+msgid "Italian"
+msgstr ""
+
+#: settings_contrib.py:24
+msgid "Send email"
+msgstr ""
+
+#: settings_contrib.py:31
+msgid "Store online"
+msgstr ""
+
+#: templates/demo/code.js:26
+msgid "Copied to the clipboard"
+msgstr ""
+
+#: templates/demo/code.js:60
+msgid "Copy"
+msgstr ""
+
+#: templates/demo/code.js:67
+msgid "Close"
+msgstr ""
+
+#: templates/demo/home.js:14
+msgid ""
+"Django class-based views, forms, inlines and an admin, drawn in the browser "
+"by the Webix UI library. Every page of this demo is a working example on a "
+"small library: open it from the menu and press Code to read the source "
+"behind it."
+msgstr ""
+
+#: templates/demo/index.html:79
+msgid "Home"
+msgstr ""
+
+#: templates/demo/index.html:131
+msgid "Code"
+msgstr ""
+
+#: templates/demo/login.html:9
+msgid ""
+"Demo user: demo, password: demo. Load it with: python manage.py demo_data"
+msgstr ""

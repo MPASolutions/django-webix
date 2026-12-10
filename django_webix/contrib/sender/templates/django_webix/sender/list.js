@@ -221,7 +221,8 @@ $$("{{webix_container_id}}").addView({
                 {
                     view: "button",
                     id: "action_button",
-                    value: "{{ _("Go")|escapejs }}",
+                    {# own context: the "Go" of django.contrib.admin, often installed first, is too long here #}
+                    value: "{% translate "Go" context "run the action" as label_go %}{{ label_go|escapejs }}",
                     inputWidth: 50,
                     width: 50,
                     on: {
@@ -270,9 +271,9 @@ $$("{{webix_container_id}}").addView({
 });
 
 /**
- * Funzione per contare il numero di elementi nelle varie datatables
+ * Counts the items of the datatables
  *
- * @returns {number} numero di elementi nelle datatables
+ * @returns {number} number of items in the datatables
  */
 var getDatatablesItems = function () {
     var total = 0;

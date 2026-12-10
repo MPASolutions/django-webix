@@ -3,7 +3,6 @@ import io
 import os
 import tempfile
 import zipfile
-from collections import OrderedDict
 
 import magic
 import numpy as np
@@ -59,9 +58,9 @@ ERR_MSG = {
     "UNAMED_COLS": gettext_lazy("There are columns with no name"),
     "UNAMED_COLS_XL": gettext_lazy("There are columns with no name: {}"),
     "LESS_COLS": gettext_lazy("There are not enough columns: there are {} columns, {} needed"),
-    "HEADER": gettext_lazy("Column headers ({}^ row) are incorrect"),
+    "HEADER": gettext_lazy("Column headers (row {}) are incorrect"),
     "COLUMN": gettext_lazy("There is no column '{}'"),
-    "COL_POS": gettext_lazy("The name of the {}^ column ({}) must be '{}' (instead of '{}')"),
+    "COL_POS": gettext_lazy("The name of column {} ({}) must be '{}' (instead of '{}')"),
     "UNIQ_VIOLATION": gettext_lazy("A uniqueness rule has been violated in the fields {}"),
     "ZIP_SHP": gettext_lazy(
         "The zip file is supported only if the following files are contained .shp, .dbf, .prj, .shx"
@@ -192,11 +191,13 @@ class ImportValidator:
     def set_unique_together(self, unique_together: dict):
         """
         :param unique_together: dict with two keys, 'errors', with list of list of fields, that raise an
-                validation error, and 'warnings', with list of list of fields, that add ad warning.
-                ex: unique_together {
+            validation error, and 'warnings', with list of list of fields, that add ad warning. ex::
+
+                unique_together = {
                     'errors': [ ['field1', 'field2'], [.....], ... ],
                     'warnings': [ ['field1', 'field2'], [.....], ... ],
                 }
+
         :return:
         """
 
@@ -217,8 +218,8 @@ class ImportValidator:
         # field_names = list(form_class.base_fields)
         # field_label = [f.label.lower().strip() for f in self.form_class()]
         field_label = []
-        field_decod = OrderedDict()  # map {field_name: field_label.strip()}
-        header_encode = OrderedDict()  # map {col_slug =[slugify(field_label)]: field_name}
+        field_decod = {}  # map {field_name: field_label.strip()}
+        header_encode = {}  # map {col_slug =[slugify(field_label)]: field_name}
         field_initials = {}
         # for fname in set(self.form_class.base_fields) - set(self.constants_fields):
         # geometry_field = None
@@ -250,11 +251,10 @@ class ImportValidator:
         elif self.header is not None:
             # # normalize column names (lower and strip) -> slugify
             # norm_header = map(lambda x: str(x).lower().strip(), self.df_rows.columns)
-            # norm_header = OrderedDict([(h, h.lower().strip()) for h in self.df_rows.columns])
-            norm_header = OrderedDict([(h, slugify(h)) for h in self.df_rows.columns])
+            norm_header = {h: slugify(h) for h in self.df_rows.columns}
             self.df_rows = self.df_rows.rename(columns=norm_header)
 
-            # TODO check for unamed columns, forse non è necessario
+            # TODO check for unamed columns, maybe not needed
             # unamed_cols = self.df_rows.columns.str.startswith('unnamed')
             # if any(unamed_cols):
             #     unameds = ', '.join([xlcolname(nc) for nc, u in enumerate(unamed_cols) if u])
@@ -337,7 +337,7 @@ class ImportValidator:
                 self.df_rows.fillna(value={col: val}, inplace=True)
 
         # # format dates
-        # TODO forzare casting a date delle colonne dichiarate come date fields nel from
+        # TODO force the cast to date of the columns declared as date fields in the form
         # To re-infer data dtypes for object columns, use DataFrame.infer_objects()
         # For all other conversions use the data-type converters pd.to_datetime, pd.to_timedelta and pd.to_numeric.
         # pd.to_datetime(self.df_rows[date_col], infer_datetime_format=True, errors='coerce')
@@ -353,7 +353,7 @@ class ImportValidator:
 
         # # filter dataframe by kwargs (session)
         # filter_cols = list(self.kwargs)
-        # TODO check che var dichiarate il filter siano nel form: raise diretto
+        # TODO check that the variables declared in the filter are in the form: raise directly
         # do_filter = pd.Series(filter_cols).isin(self.df_rows.columns)
         # if any(filters):
         #   for do,fcol in zip(do_filter,filter_cols):
@@ -390,7 +390,7 @@ class ImportValidator:
         # inject extra_options (set by set_extra_options) in the form (you can access it as self.extra_options)
         if True:  # self.extra_options: I put them in the form even if empty {}, so I don't have to check if they exist
             form.extra_options = self.extra_options
-        # valido e salvo il form
+        # validate and save the form
         if form.is_valid():
             if save and hasattr(form, "save") and callable(form.save):
                 return form.save()
@@ -644,12 +644,15 @@ class ImportValidator:
     def validate(self, save: str | None = None) -> dict:
         """
         Run the file validation, file level validation (_base_validation) and then each row validation (_validate_rows)
+
         :param save: None|'ROW'|'FULL'
-            None: default, don't save nothing
-            ROW: save each valid row after the form validation
-            FULL: save all at the end, only in all the rows are validated without errors
+
+            - None: default, don't save nothing
+            - ROW: save each valid row after the form validation
+            - FULL: save all at the end, only in all the rows are validated without errors
+
         :return: {valid:True/False, errors:[item_error_dict], nerrors: number_of_errors, meta: infile_metadata}
-            con item_error_dict={pos: row_number_or_other_position, field: field_name, mess: error_message}
+            with item_error_dict={pos: row_number_or_other_position, field: field_name, mess: error_message}
         """
 
         self.get_dataframe()
@@ -691,7 +694,7 @@ class ImportValidator:
                 self.warnings = []
                 valid = True
             elif not self.pass_warning and len(self.warnings) > 0 and len(self.errors) == 0:
-                # salvo il file
+                # save the file
                 file_saved = ImportFile(allegato=self.filepath_or_buffer)
                 file_saved.save()
 
