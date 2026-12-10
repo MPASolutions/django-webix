@@ -8,6 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-26 12:44+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: contrib/extra_fields/apps.py:15
+#: contrib/extra_fields/apps.py:17
 msgid "Django Webix Extra Fields"
 msgstr ""
 
@@ -30,7 +31,7 @@ msgid "Model"
 msgstr ""
 
 #: contrib/extra_fields/models.py:40
-#: templates/django_webix/include/list_failure_related_objects.js:24
+#: templates/django_webix/include/list_failure_related_objects.js:25
 msgid "Description"
 msgstr ""
 
@@ -101,99 +102,109 @@ msgstr ""
 msgid "This field is required."
 msgstr ""
 
-#: forms/forms.py:703 templates/django_webix/include/utils/templates.js:33
+#: forms/forms.py:713 templates/django_webix/include/utils/templates.js:33
 #: templates/django_webix/include/utils/templates.js:40
-#: views/generic/list.py:647
+#: views/generic/list.py:654 views/generic/wizard.py:330
 msgid "Yes"
 msgstr ""
 
-#: forms/forms.py:704 templates/django_webix/include/utils/templates.js:35
+#: forms/forms.py:714 templates/django_webix/include/utils/templates.js:35
 #: templates/django_webix/include/utils/templates.js:42
-#: views/generic/list.py:648
+#: views/generic/list.py:655 views/generic/wizard.py:318
+#: views/generic/wizard.py:331
 msgid "No"
 msgstr ""
 
-#: forms/forms.py:707
+#: forms/forms.py:717
 msgid "Unknown"
 msgstr ""
 
-#: forms/forms.py:767
+#: forms/forms.py:777
 msgid "Upload new image"
 msgstr ""
 
-#: forms/forms.py:767
+#: forms/forms.py:777
 msgid "Change image"
 msgstr ""
 
-#: forms/forms.py:882 forms/forms.py:1054
+#: forms/forms.py:893 forms/forms.py:1072
 msgid "Deleted"
 msgstr ""
 
-#: forms/forms.py:921
+#: forms/forms.py:932
 msgid "Upload file"
 msgstr ""
 
-#: forms/forms.py:921
+#: forms/forms.py:932
 msgid "Change file"
 msgstr ""
 
-#: forms/forms.py:957
+#: forms/forms.py:973
 msgid "Upload folder"
 msgstr ""
 
-#: forms/forms.py:957
+#: forms/forms.py:973
 msgid "Change folder"
 msgstr ""
 
-#: forms/forms.py:959
+#: forms/forms.py:975
 msgid "Upload files"
 msgstr ""
 
-#: forms/forms.py:959
+#: forms/forms.py:975
 msgid "Change files"
 msgstr ""
 
-#: forms/forms.py:1087
+#: forms/forms.py:1105
 msgid "MultipleChoiceField is available only with PRO webix license"
 msgstr ""
 
-#: forms/forms.py:1136 forms/forms.py:1169 forms/forms.py:1247
-#: forms/forms.py:1315 forms/forms.py:1417
+#: forms/forms.py:1154 forms/forms.py:1187 forms/forms.py:1265
+#: forms/forms.py:1333 forms/forms.py:1439
 msgid "Write and select"
 msgstr ""
 
-#: forms/forms.py:1290 forms/forms.py:1348
+#: forms/forms.py:1308 forms/forms.py:1366
 msgid "Click and select"
 msgstr ""
 
-#: forms/forms.py:1469
+#: forms/forms.py:1494
 msgid "Initial value {} for geo field {} is not supported"
 msgstr ""
 
-#: forms/forms.py:1508
+#: forms/forms.py:1533 templates/django_webix/include/wizard_summary.js:17
 msgid "Edit"
 msgstr ""
 
-#: forms/forms.py:1668
+#: forms/forms.py:1693
 msgid "Type of field {} not supported"
 msgstr ""
 
-#: forms/forms.py:1721
+#: forms/forms.py:1746
 #, python-brace-format
 msgid ""
 "webix_element of {widget} cannot override {keys}: they identify the field "
 "for Django and Webix and are not for a widget to set."
 msgstr ""
 
-#: forms/forms.py:1779
+#: forms/forms.py:1780
+#: templates/django_webix/include/edit_inline/stacked.js:76
+#: templates/django_webix/include/edit_inline/tabular.js:150
+#: templates/django_webix/include/toolbar_navigation.js:37
+#: templates/django_webix/include/toolbar_navigation.js:96
+msgid "Add"
+msgstr ""
+
+#: forms/forms.py:1781
+#, python-brace-format
+msgid "Add {name}"
+msgstr ""
+
+#: forms/forms.py:1861
 #, python-brace-format
 msgid ""
 "sortable_field '{field}' of {form} is not a field of the form: the drag "
 "handle would move rows without ever writing where they landed."
-msgstr ""
-
-#: forms/formsets.py:107 forms/formsets_generic.py:75
-msgid "ManagementForm data is missing or has been tampered with"
 msgstr ""
 
 #: templates/django_webix/generic/delete.js:41
@@ -207,7 +218,7 @@ msgid "Details"
 msgstr ""
 
 #: templates/django_webix/generic/delete.js:95
-msgid "Confirm cancellation"
+msgid "Confirm deletion"
 msgstr ""
 
 #: templates/django_webix/generic/delete.js:101
@@ -222,41 +233,41 @@ msgstr ""
 msgid "Send"
 msgstr ""
 
-#: templates/django_webix/generic/list.js:61
+#: templates/django_webix/generic/list.js:48
 msgid "Extra filters removal"
 msgstr ""
 
-#: templates/django_webix/generic/list.js:76
+#: templates/django_webix/generic/list.js:63
 msgid "Geographic filter removal"
 msgstr ""
 
-#: templates/django_webix/generic/list.js:94
+#: templates/django_webix/generic/list.js:81
 msgid "Advanced filter"
 msgstr ""
 
-#: templates/django_webix/generic/list.js:174
-#: templates/django_webix/generic/list.js:271
+#: templates/django_webix/generic/list.js:161
+#: templates/django_webix/generic/list.js:258
 #: templates/django_webix/include/toolbar_navigation.js:49
 #: templates/django_webix/include/toolbar_navigation.js:108
-#: views/generic/list.py:1025
+#: views/generic/list.py:1032
 msgid "Go to map"
 msgstr ""
 
-#: templates/django_webix/generic/list.js:176
+#: templates/django_webix/generic/list.js:163
 #: templates/django_webix/include/toolbar_navigation.js:45
 #: templates/django_webix/include/toolbar_navigation.js:104
 msgid "Geometry does not exist"
 msgstr ""
 
-#: templates/django_webix/generic/list.js:284
+#: templates/django_webix/generic/list.js:271
 msgid "Remove filters"
 msgstr ""
 
-#: templates/django_webix/generic/list.js:285
+#: templates/django_webix/generic/list.js:272
 msgid "Apply filters"
 msgstr ""
 
-#: templates/django_webix/generic/list.js:285
+#: templates/django_webix/generic/list.js:272
 msgid "Filter"
 msgstr ""
 
@@ -264,35 +275,13 @@ msgstr ""
 msgid "You do not have permission to edit this item"
 msgstr ""
 
-#: templates/django_webix/generic/list.js:630
-#: templates/django_webix/include/utils/ajax.js:75
-#: templates/django_webix/include/utils/ajax.js:161
-msgid "Server error"
-msgstr ""
-
-#: templates/django_webix/include/utils/ajax.js
-msgid "The server cannot be reached, check the connection"
-msgstr "The server cannot be reached, check the connection"
-
-#: templates/django_webix/include/utils/ajax.js
-msgid "Invalid request"
-msgstr "Invalid request"
-
-#: templates/django_webix/include/utils/ajax.js
-msgid "Page or object not found"
-msgstr "Page or object not found"
-
-#: views/generic/list.py
-msgid "The row to update is missing or not valid"
-msgstr "The row to update is missing or not valid"
-
 #: templates/django_webix/generic/list.js:692
 msgid "Continue"
 msgstr ""
 
 #: templates/django_webix/generic/list.js:693
 #: templates/django_webix/include/form_warnings.js:52
-#: views/generic/decorators.py:35 views/generic/list.py:133
+#: views/generic/decorators.py:35 views/generic/list.py:138
 msgid "Undo"
 msgstr ""
 
@@ -303,15 +292,16 @@ msgstr ""
 #: templates/django_webix/include/action_dynamic.js:19
 #: templates/django_webix/include/actions_list.js:74
 #: templates/django_webix/include/form_errors_popup.js:16
+#: templates/django_webix/include/form_utils.js:229
 #: templates/django_webix/include/form_warnings.js:23
 #: templates/django_webix/include/utils/modal.js:26
 msgid "Close"
 msgstr ""
 
 #: templates/django_webix/include/actions_list.js:37
-#: templates/django_webix/include/actions_utils.js:66
-#: templates/django_webix/include/actions_utils.js:97
-#: templates/django_webix/include/form_errors_message.js:21
+#: templates/django_webix/include/actions_utils.js:68
+#: templates/django_webix/include/actions_utils.js:99
+#: templates/django_webix/include/form_errors_message.js:23
 #: templates/django_webix/include/form_errors_popup.js:13
 msgid "Oops! Something went wrong..."
 msgstr ""
@@ -319,8 +309,8 @@ msgstr ""
 #: templates/django_webix/include/actions_list.js:38
 #: templates/django_webix/include/actions_list.js:43
 #: templates/django_webix/include/actions_list.js:228
-#: templates/django_webix/include/actions_utils.js:67
-#: templates/django_webix/include/actions_utils.js:72
+#: templates/django_webix/include/actions_utils.js:69
+#: templates/django_webix/include/actions_utils.js:74
 msgid "Action is not executable"
 msgstr ""
 
@@ -334,29 +324,24 @@ msgstr ""
 msgid "selected"
 msgstr ""
 
-#: templates/django_webix/include/actions_utils.js:96
+#: templates/django_webix/include/actions_utils.js:98
 msgid "Action successful"
 msgstr ""
 
-#: templates/django_webix/include/edit_inline/stacked.js:24
-#: templates/django_webix/include/edit_inline/stacked.js:35
+#: templates/django_webix/include/edit_inline/nested.js:9
+#: templates/django_webix/include/edit_inline/stacked.js:31
+#: templates/django_webix/include/edit_inline/stacked.js:45
 msgid "New Item"
 msgstr ""
 
-#: templates/django_webix/include/edit_inline/stacked.js:56
-#: templates/django_webix/include/edit_inline/tabular.js:130
-#: templates/django_webix/include/toolbar_navigation.js:37
-#: templates/django_webix/include/toolbar_navigation.js:96
-msgid "Add"
-msgstr ""
-
-#: templates/django_webix/include/form_errors_message.js:23
+#: templates/django_webix/include/form_errors_message.js:25
 msgid "Error in the following fields:"
 msgstr ""
 
 #: templates/django_webix/include/form_monotabs.js:66
-#: templates/django_webix/include/form_standard.js:61
+#: templates/django_webix/include/form_standard.js:62
 #: templates/django_webix/include/form_tabs.js:70
+#: templates/django_webix/include/form_utils.js:217
 msgid "Empty or incorrect value"
 msgstr ""
 
@@ -368,29 +353,29 @@ msgstr ""
 msgid "Invalid email"
 msgstr ""
 
-#: templates/django_webix/include/form_validation.js:72
+#: templates/django_webix/include/form_validation.js:83
 msgid "Not integer field"
 msgstr ""
 
-#: templates/django_webix/include/form_validation.js:76
-#: templates/django_webix/include/form_validation.js:117
+#: templates/django_webix/include/form_validation.js:87
+#: templates/django_webix/include/form_validation.js:128
 msgid "Value less than "
 msgstr ""
 
-#: templates/django_webix/include/form_validation.js:80
-#: templates/django_webix/include/form_validation.js:121
+#: templates/django_webix/include/form_validation.js:91
+#: templates/django_webix/include/form_validation.js:132
 msgid "Value greater than "
 msgstr ""
 
-#: templates/django_webix/include/form_validation.js:113
+#: templates/django_webix/include/form_validation.js:124
 msgid "Not decimal field"
 msgstr ""
 
-#: templates/django_webix/include/form_validation.js:142
+#: templates/django_webix/include/form_validation.js:153
 msgid "String shorter than "
 msgstr ""
 
-#: templates/django_webix/include/form_validation.js:146
+#: templates/django_webix/include/form_validation.js:157
 msgid "String longer than "
 msgstr ""
 
@@ -410,21 +395,21 @@ msgstr ""
 msgid "These objects do not allow the requested operation"
 msgstr ""
 
-#: templates/django_webix/include/list_failure_related_objects.js:23
+#: templates/django_webix/include/list_failure_related_objects.js:24
 msgid "Data type"
 msgstr ""
 
-#: templates/django_webix/include/list_pager.js:13
-#: templates/django_webix/include/utils/_page_master_checkbox.js:62
+#: templates/django_webix/include/list_pager.js:14
+#: templates/django_webix/include/utils/_page_master_checkbox.js:64
 msgid "Select all"
 msgstr ""
 
-#: templates/django_webix/include/list_pager.js:24
+#: templates/django_webix/include/list_pager.js:25
 msgid "Cancel selection"
 msgstr ""
 
-#: templates/django_webix/include/list_pager.js:105
-#: views/generic/decorators.py:33 views/generic/list.py:131
+#: templates/django_webix/include/list_pager.js:107
+msgctxt "go to page"
 msgid "Go"
 msgstr ""
 
@@ -442,11 +427,12 @@ msgid "Save and add another"
 msgstr ""
 
 #: templates/django_webix/include/toolbar_form.js:96
+#: templates/django_webix/include/toolbar_form_wizard.js:28
 msgid "Save"
 msgstr ""
 
 #: templates/django_webix/include/toolbar_list.js:35
-#: templates/django_webix/include/utils/inline_rows.js:297
+#: templates/django_webix/include/utils/inline_rows.js:344
 msgid "of"
 msgstr ""
 
@@ -470,6 +456,7 @@ msgstr ""
 
 #: templates/django_webix/include/toolbar_navigation.js:14
 #: templates/django_webix/include/toolbar_navigation.js:73
+#: templates/django_webix/include/wizard_buttons.js:9
 msgid "Back"
 msgstr ""
 
@@ -479,40 +466,56 @@ msgid "Back to list"
 msgstr ""
 
 #: templates/django_webix/include/toolbar_navigation.js:123
-#: templates/django_webix/static_meta.html:42
+#: templates/django_webix/static_meta.html:54
 msgid "Reload"
 msgstr ""
 
-#: templates/django_webix/include/utils/_page_master_checkbox.js:57
+#: templates/django_webix/include/utils/_page_master_checkbox.js:58
 #, python-format
 msgid ""
 "You selected only the %(page)s elements of this page. Do you want to select "
 "all %(total)s filtered elements?"
 msgstr ""
 
-#: templates/django_webix/include/utils/_page_master_checkbox.js:60
+#: templates/django_webix/include/utils/_page_master_checkbox.js:62
 msgid "Extend selection"
 msgstr ""
 
-#: templates/django_webix/include/utils/_page_master_checkbox.js:63
+#: templates/django_webix/include/utils/_page_master_checkbox.js:65
 msgid "Keep current page"
 msgstr ""
 
-#: templates/django_webix/include/utils/ajax.js:158
+#: templates/django_webix/include/utils/ajax.js:230
+msgid "The server cannot be reached, check the connection"
+msgstr "The server cannot be reached, check the connection"
+
+#: templates/django_webix/include/utils/ajax.js:234
+msgid "Invalid request"
+msgstr "Invalid request"
+
+#: templates/django_webix/include/utils/ajax.js:238
 msgid "Permission denied"
 msgstr ""
 
-#: templates/django_webix/include/utils/ajax.js:209
+#: templates/django_webix/include/utils/ajax.js:241
+msgid "Page or object not found"
+msgstr "Page or object not found"
+
+#: templates/django_webix/include/utils/ajax.js:243
+msgid "Server error"
+msgstr ""
+
+#: templates/django_webix/include/utils/ajax.js:321
 #: templates/django_webix/redirect_to_login.js:5
 msgid "User is not authenticated"
 msgstr ""
 
-#: templates/django_webix/include/utils/ajax.js:212
+#: templates/django_webix/include/utils/ajax.js:324
 #: templates/django_webix/redirect_to_login.js:8
 msgid "You are no longer authenticated, please login again."
 msgstr ""
 
-#: templates/django_webix/include/utils/inline_rows.js:293
+#: templates/django_webix/include/utils/inline_rows.js:340
 msgid "Rows"
 msgstr ""
 
@@ -520,47 +523,58 @@ msgstr ""
 msgid "Image"
 msgstr ""
 
-#: templates/django_webix/include/utils/templates.js:66
+#: templates/django_webix/include/utils/templates.js:67
 msgid "Default"
 msgstr ""
 
-#: templates/django_webix/include/utils/templates.js:73
+#: templates/django_webix/include/utils/templates.js:74
 msgid "Show on map"
 msgstr ""
 
-#: templates/django_webix/include/utils/templates.js:79
+#: templates/django_webix/include/utils/templates.js:80
 msgid "Duplicate element"
 msgstr ""
 
-#: templates/django_webix/include/utils/templates.js:83
+#: templates/django_webix/include/utils/templates.js:84
 msgid "Remove element"
 msgstr ""
 
-#: templates/django_webix/include/utils/templates.js:87
+#: templates/django_webix/include/utils/templates.js:88
 msgid "Detail"
 msgstr ""
 
-#: templates/django_webix/include/utils/templates.js:107
+#: templates/django_webix/include/utils/templates.js:108
 msgid "Oops... the WebGIS is not ready. Wait for it to load and try again."
 msgstr ""
 
-#: templates/django_webix/include/utils/webix_extensions.js:46
+#: templates/django_webix/include/utils/webix_extensions.js:56
 msgid "Click and change"
 msgstr ""
 
-#: templates/django_webix/include/utils/webix_extensions.js:48
+#: templates/django_webix/include/utils/webix_extensions.js:58
 msgid "Locked data"
 msgstr ""
 
-#: templates/django_webix/include/utils/webix_extensions.js:90
+#: templates/django_webix/include/utils/webix_extensions.js:100
 msgid "Editable column"
 msgstr ""
 
-#: templates/django_webix/static_meta.html:41
-msgid ""
-"The page did not load completely, probably because of an unstable connection."
+#: templates/django_webix/include/wizard_buttons.js:44
+#: views/generic/wizard.py:1649
+msgid "Next"
 msgstr ""
-"The page did not load completely, probably because of an unstable connection."
+
+#: templates/django_webix/include/wizard_summary.js:26
+msgid "Step skipped"
+msgstr ""
+
+#: templates/django_webix/static_meta.html:53
+msgid ""
+"The page did not load completely, probably because of an unstable "
+"connection."
+msgstr ""
+"The page did not load completely, probably because of an unstable "
+"connection."
 
 #: templates/django_webix/user_agent_limit.html:88
 msgid "Attention!"
@@ -576,6 +590,11 @@ msgstr ""
 
 #: templates/django_webix/user_agent_limit.html:91
 msgid "You can use for example"
+msgstr ""
+
+#: utils/validators.py:18
+#, python-format
+msgid "The content of the file is not allowed (%(mimetype)s)"
 msgstr ""
 
 #: views/generic/actions.py:84
@@ -611,44 +630,41 @@ msgstr ""
 msgid "You haven't view permission"
 msgstr ""
 
-#: views/generic/create_update.py:125
+#: views/generic/create_update.py:113
 msgid ""
 "Template style is improperly configured only options are 'standard' or "
 "'tabs' (standard by default)."
 msgstr ""
 
-#: views/generic/create_update.py:484 views/generic/create_update.py:585
-#: views/generic/delete.py:54 views/generic/detail.py:20
-#: views/generic/list.py:1376
+#: views/generic/create_update.py:493 views/generic/create_update.py:579
+#: views/generic/delete.py:50 views/generic/detail.py:20
+#: views/generic/list.py:1395 views/generic/wizard.py:1666
 msgid "View permission is not allowed"
 msgstr ""
 
-#: views/generic/create_update.py:487
+#: views/generic/create_update.py:496 views/generic/wizard.py:1267
+#: views/generic/wizard.py:1668
 msgid "Add permission is not allowed"
 msgstr ""
 
-#: views/generic/create_update.py:588
+#: views/generic/create_update.py:582 views/generic/wizard.py:1269
+#: views/generic/wizard.py:1670
 msgid "Change permission is not allowed"
 msgstr ""
 
-#: views/generic/create_update.py:647
-#, python-format
-msgid "Changed %s."
-msgstr ""
-
-#: views/generic/create_update.py:647
-msgid "and"
-msgstr ""
-
-#: views/generic/decorators.py:31 views/generic/list.py:129
+#: views/generic/decorators.py:31 views/generic/list.py:134
 msgid "Fill in the form"
 msgstr ""
 
-#: views/generic/decorators.py:32 views/generic/list.py:130
+#: views/generic/decorators.py:32 views/generic/list.py:135
 msgid "Are you sure you want to proceed with this action?"
 msgstr ""
 
-#: views/generic/decorators.py:34 views/generic/list.py:132
+#: views/generic/decorators.py:33 views/generic/list.py:136
+msgid "Go"
+msgstr ""
+
+#: views/generic/decorators.py:34 views/generic/list.py:137
 msgid "Proceed"
 msgstr ""
 
@@ -656,60 +672,122 @@ msgstr ""
 msgid "You can perform this action on a maximum of {} raws"
 msgstr ""
 
-#: views/generic/decorators.py:187
+#: views/generic/decorators.py:181
 msgid "Action success: {} data:{}"
 msgstr ""
 
-#: views/generic/decorators.py:216
+#: views/generic/decorators.py:206
 msgid "Action success: {}"
 msgstr ""
 
-#: views/generic/delete.py:57
+#: views/generic/delete.py:55
 msgid "Delete permission is not allowed"
 msgstr ""
 
-#: views/generic/delete.py:94
+#: views/generic/delete.py:92
 msgid ""
 "No URL to redirect to.  Either provide a url or define a get_absolute_url "
 "method on the Model."
 msgstr ""
 
-#: views/generic/delete.py:106
+#: views/generic/delete.py:104
 msgid ""
 "No URL to failure redirect to.  Either provide a url or define a "
 "get_absolute_url method on the Model."
 msgstr ""
 
-#: views/generic/list.py:823
+#: views/generic/list.py:830
 msgid "Paginate count is not integer"
 msgstr ""
 
-#: views/generic/list.py:845
+#: views/generic/list.py:852
 msgid "Paginate start is not integer"
 msgstr ""
 
-#: views/generic/list.py:1026
+#: views/generic/list.py:1033
 msgid "Filter in map"
 msgstr ""
 
-#: views/generic/list.py:1299
+#: views/generic/list.py:1155
+msgid "The row to update is missing or not valid"
+msgstr "The row to update is missing or not valid"
+
+#: views/generic/list.py:1318
 msgid ""
 "Json response is available only if get_queryset() return a queryset and not "
 "a list"
 msgstr ""
 
-#: views/generic/list.py:1340
+#: views/generic/list.py:1359
 msgid "This action is not available"
 msgstr ""
 
-#: views/generic/list.py:1346
+#: views/generic/list.py:1365
 msgid "Permission denied: {}"
 msgstr ""
 
-#: views/generic/list.py:1348
+#: views/generic/list.py:1367
 msgid "This permission is not registered on this class"
 msgstr ""
 
-#: views/generic/list.py:1458
+#: views/generic/list.py:1477
 msgid "Generic TemplateListView needs to define data for datatable"
 msgstr ""
+
+#: views/generic/wizard.py:81
+msgid "Skip"
+msgstr ""
+
+#: views/generic/wizard.py:649
+msgid "This step is read only"
+msgstr ""
+
+#: views/generic/wizard.py:797
+msgid "This step is not available yet"
+msgstr ""
+
+#: views/generic/wizard.py:798
+msgid ""
+"This wizard was changed in another tab: the step shows the values kept there"
+msgstr ""
+
+#: views/generic/wizard.py:1244
+#, python-format
+msgid "Also to check before Finish: %(steps)s"
+msgstr ""
+
+#: views/generic/wizard.py:1348
+msgid ""
+"Finish stopped on this step: its values conflict with the data already saved"
+msgstr ""
+
+#: views/generic/wizard.py:1515
+msgid "The file is no longer available, upload it again"
+msgstr ""
+
+#: views/generic/wizard.py:1559
+#, python-format
+msgid "Step %(number)s: %(name)s (skipped)"
+msgstr ""
+
+#: views/generic/wizard.py:1561
+#, python-format
+msgid "Step %(number)s: %(name)s (to check)"
+msgstr ""
+
+#: views/generic/wizard.py:1563
+#, python-format
+msgid "Step %(number)s: %(name)s"
+msgstr ""
+
+#: views/generic/wizard.py:1619 views/generic/wizard.py:1651
+msgid "Finish"
+msgstr ""
+
+#: views/generic/wizard.py:1653
+#, python-format
+msgid "The step %(steps)s changed: check this step and press %(button)s"
+msgid_plural ""
+"The steps %(steps)s changed: check this step and press %(button)s"
+msgstr[0] ""
+msgstr[1] ""

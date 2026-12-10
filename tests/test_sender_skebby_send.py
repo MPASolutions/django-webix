@@ -228,10 +228,10 @@ class TestSend:
         with pytest.raises(Exception, match="message_sent"):
             send_utils.send({"valids": [], "duplicates": [], "invalids": []}, "", "Ciao", None)
 
-    def test_sender_not_installed(self, settings, message_sent):
-        settings.INSTALLED_APPS = [app for app in settings.INSTALLED_APPS if app != "django_webix.contrib.sender"]
-        with pytest.raises(Exception, match="INSTALLED_APPS"):
-            send_utils.send({"valids": [], "duplicates": [], "invalids": []}, "", "Ciao", message_sent)
+    def test_sender_not_installed(self, message_sent):
+        with patch("django.apps.apps.is_installed", return_value=False):
+            with pytest.raises(Exception, match="INSTALLED_APPS"):
+                send_utils.send({"valids": [], "duplicates": [], "invalids": []}, "", "Ciao", message_sent)
 
 
 @pytest.mark.django_db
@@ -287,10 +287,10 @@ class TestCheckState:
             skebby_class.return_value.authentication.session_key.side_effect = error
             assert check_state("ORD1") == {"status": error}
 
-    def test_sender_not_installed(self, settings):
-        settings.INSTALLED_APPS = [app for app in settings.INSTALLED_APPS if app != "django_webix.contrib.sender"]
-        with pytest.raises(Exception, match="INSTALLED_APPS"):
-            check_state("ORD1")
+    def test_sender_not_installed(self):
+        with patch("django.apps.apps.is_installed", return_value=False):
+            with pytest.raises(Exception, match="INSTALLED_APPS"):
+                check_state("ORD1")
 
 
 @pytest.mark.django_db
@@ -401,10 +401,10 @@ class TestCheckStateHistory:
         assert result["errors"] == [{"username": "b", "status": "account b locked"}]
         working.sms_history.get_sent_sms_to_recipient.assert_called_once()
 
-    def test_sender_not_installed(self, settings):
-        settings.INSTALLED_APPS = [app for app in settings.INSTALLED_APPS if app != "django_webix.contrib.sender"]
-        with pytest.raises(Exception, match="INSTALLED_APPS"):
-            check_state_history()
+    def test_sender_not_installed(self):
+        with patch("django.apps.apps.is_installed", return_value=False):
+            with pytest.raises(Exception, match="INSTALLED_APPS"):
+                check_state_history()
 
 
 class TestSkebbyManageCommand:

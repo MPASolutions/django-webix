@@ -39,7 +39,7 @@ from django.utils.dateparse import parse_datetime
 from django.utils.decorators import method_decorator
 from django.utils.html import escapejs
 from django.utils.module_loading import import_string
-from django.utils.text import format_lazy
+from django.utils.text import capfirst, format_lazy
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import View
 from django_webix.contrib.sender.actions import multiple_delete_messagesent_action
@@ -65,6 +65,23 @@ if apps.is_installed("django_webix.contrib.filter"):
 CONF = getattr(settings, "WEBIX_SENDER", None)
 
 User = get_user_model()
+
+
+def get_attachments_pks(message_sent: str) -> Subquery:
+    """Pks of the attachments of the message, joined by "|".
+
+    A subquery on the relation table: every attachment is there once, so no distinct aggregate is needed and the
+    lists work on every database.
+    """
+    through = MessageSent.attachments.through
+    attachment_field = MessageSent.attachments.field.m2m_reverse_field_name()
+    return Subquery(
+        through.objects.filter(messagesent=OuterRef(message_sent))
+        .values("messagesent")
+        .annotate(pks=StringAgg(Cast(attachment_field, CharField()), delimiter=Value("|"), output_field=CharField()))
+        .values("pks"),
+        output_field=CharField(),
+    )
 
 
 @method_decorator(login_required, name="dispatch")
@@ -127,7 +144,7 @@ class SenderListView(SenderPermissionMixin, WebixTemplateView):
             _dict = {
                 "model": recipient["model"].lower(),
                 "verbose_name": model_class._meta.verbose_name,
-                "verbose_name_plural": model_class._meta.verbose_name_plural,
+                "verbose_name_plural": capfirst(model_class._meta.verbose_name_plural),
                 "fields": [i for i in recipient["datatable_fields"]],
                 "collapsed": recipient.get("collapsed", False),
             }
@@ -357,12 +374,7 @@ class GroupedMessagesListView(WebixListView):
         # Annotate attachments
         qs = qs.annotate(
             recipients_count=Count("messagerecipient__id", distinct=True, output_field=IntegerField()),
-            attachments_txt=StringAgg(
-                Cast("attachments__pk", CharField()),
-                delimiter=Value("|"),
-                distinct=True,
-                output_field=CharField(),
-            ),
+            attachments_txt=get_attachments_pks("pk"),
         )
         return qs
 
@@ -691,18 +703,8 @@ class SenderMessagesListView(WebixListView):
 
         qs = self.annotate_recipient_str(qs)
 
-        # Annotate attachments
-        app_label, model = CONF["attachments"]["model"].lower().split(".")
-        qs = qs.annotate(
-            attachments=StringAgg(
-                # 'message_sent__attachments__{}'.format(model_class.get_file_fieldpath()),
-                Cast("message_sent__attachments__pk", CharField()),
-                # provo a passare solo la PK che il resto lo fa la prossima view
-                delimiter=Value("|"),
-                distinct=True,
-                output_field=CharField(),
-            ),
-        )
+        # Annotate attachments: only the pks, the attachments view does the rest
+        qs = qs.annotate(attachments=get_attachments_pks("message_sent_id"))
 
         qs = qs.annotate(
             status_message=Case(
@@ -946,7 +948,7 @@ class SenderInvoiceManagementView(WebixTemplateView):
         senders = MessageSent.objects.filter(creation_date__year=year, status="sent")
         if send_method:
             senders = senders.filter(send_method=send_method)
-        senders = senders.distinct("sender", "send_method").values_list("sender", "send_method")
+        senders = senders.values_list("sender", "send_method").order_by("sender", "send_method").distinct()
 
         context["senders"] = []
 

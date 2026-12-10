@@ -65,12 +65,16 @@
           {
             view: "pdfviewer",
             id: "pdf",
-            toolbar: "toolbar",
-            url: "binary->" + url
+            toolbar: "toolbar"
           }
         ]
       }
     }).show();
+    load_pdfjs(function () {
+      if ($$("pdf") != undefined) {
+        $$("pdf").load("binary->" + url);
+      }
+    });
   }
 
   {{ block.super }}

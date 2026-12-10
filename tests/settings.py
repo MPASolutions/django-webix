@@ -5,15 +5,14 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 DEBUG = True
 USE_TZ = True
-USE_L10N = True  # rimosso in Django 5.0 ma forms.py:1812 lo legge ancora
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = "=================================================="
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Default SQLite per dev locale + CI senza servizi esterni.
-# Override via env DATABASE_URL/DATABASE_ENGINE per pipeline postgres.
+# SQLite by default for local development and CI without external services.
+# DATABASE_URL/DATABASE_ENGINE in the environment switch to a postgres pipeline.
 if os.environ.get("DATABASE_ENGINE") == "postgres":
     DATABASES = {
         "default": {
@@ -60,6 +59,7 @@ INSTALLED_APPS = [
     # 'hijack', # 2.3.0
     "django_dal",
     "django_filtersmerger",
+    "django_user_agents",  # the module of django-webix that replaces django-user-agents
     "tests.app_name",
 ]
 
@@ -103,8 +103,8 @@ CONTEXT_PARAMS = "tests.app_name.context_params.TestContextParams"
 FILTER_MERGER_CLASSES = [
     #    'django_webix_filter.filters.defaults.DjangoAdvancedOTFWebixFilter',  # advance otf filter
     #    'django_webix_filter.filters.defaults.DjangoAdvancedWebixFilter',  # advanced filter
-    "django_webix.filters.defaults.DjangoBaseLockedWebixFilter",  # id selezioanti da webgis
-    "django_webix.filters.defaults.DjangoBaseWebixFilter",  # liste webix
+    "django_webix.filters.defaults.DjangoBaseLockedWebixFilter",  # ids selected from the webgis
+    "django_webix.filters.defaults.DjangoBaseWebixFilter",  # webix lists
     #    'django_webix_leaflet.filters.defaults.SpatialFilter',  # spatial filter (rectangular/polygonal)
     #    'django_webix_leaflet.filters.defaults.LocationInfo',  # featureinfo
 ]
@@ -114,37 +114,37 @@ WEBIX_CONTAINER_ID = "content_right"
 WEBIX_FONTAWESOME_CSS_URL = "fontawesome/css/all.min.css"
 WEBIX_FONTAWESOME_VERSION = "5.12.0"
 
-# Locale (copia da POC dj/testproject/settings.py)
+# Locale
 LANGUAGE_CODE = "it-it"
 TIME_ZONE = "Europe/Rome"
 USE_I18N = True
 
-# Email backend in memoria per test (no rete)
+# In-memory email backend for the tests (no network)
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 DEFAULT_FROM_EMAIL = "noreply@test.local"
 
-# Static/media minimi per test FileField/ImageField
+# Minimal static/media for the FileField/ImageField tests
 STATIC_URL = "static/"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-# Password validators minimi
+# Minimal password validators
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
 ]
 
-# django-webix commands_manager (deve essere lista non-None per evitare crash)
+# django-webix commands_manager (must be a list, not None, or it fails)
 COMMANDS_MANAGER_ENABLED = ["clearsessions"]
 DJANGO_WEBIX_COMMANDS_MANAGER_APP_CELERY = "tests.celery_placeholder"
 
 # django-webix filter
-# Note: apps.py controlla solo che 'models' esista, ma utils/config.py:161 chiama .items()
-# quindi deve essere dict (filter models) keyed by "app_label.Model".
+# Note: apps.py only checks that 'models' exists, but utils/config.py calls .items()
+# so it must be a dict (filter models) keyed by "app_label.Model".
 DJANGO_WEBIX_FILTER = {
     "models": {},
 }
 
-# django-webix sender (config minimale per evitare crash import-time)
+# django-webix sender (minimal config, or the import fails)
 WEBIX_SENDER = {
     "attachments": {
         "upload_folder": "sender_attachments/",

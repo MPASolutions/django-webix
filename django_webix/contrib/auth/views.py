@@ -1,9 +1,12 @@
 from django.contrib.auth import views as auth_views
+from django.contrib.auth.decorators import login_not_required
 from django.urls import reverse, reverse_lazy
+from django.utils.decorators import method_decorator
 from django_webix.contrib.auth.forms import WebixPasswordResetForm, WebixSetPasswordForm
 from django_webix.views import WebixFormView, WebixTemplateView
 
 
+@method_decorator(login_not_required, name="dispatch")
 class WebixPasswordResetContainerView(WebixTemplateView):
     template_name = "django_webix/auth/password_reset/base.js"
 

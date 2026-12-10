@@ -1,0 +1,176 @@
+{% extends "django_webix/admin/index.html" %}
+{% load i18n django_webix_utils %}
+
+{% block extra_header %}
+<style type="text/css">
+    {# the bar of the example over the page: title, what it shows, what to try #}
+    .demo_bar .demo_bar_line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 22px; }
+    .demo_bar .demo_bar_section { color: #7a8b99; font-size: 15px; }
+    .demo_bar .demo_bar_title { color: #333; font-size: 15px; font-weight: bold; margin-right: 14px; }
+    .demo_bar .demo_bar_text { color: #475466; }
+    .demo_bar .demo_bar_hint { color: #1ca1c1; }
+    {# the code window #}
+    .demo_code pre { margin: 0; padding: 12px 16px; font: 13px/1.5 "DejaVu Sans Mono", Menlo, Consolas, monospace; color: #2b2b2b; white-space: pre; }
+    .demo_code { background: #fafbfc; }
+</style>
+<script type="text/javascript">
+    {# the examples of the side menu: what the bar and the Code button show for the page that is open #}
+    var demo_entries = {
+        {% for group in demo_menu %}{% for item in group.entries %}
+        "{{ item.entry.key|escapejs }}": {
+            section: "{{ group.section.title|escape_webix|escapejs }}",
+            title: "{{ item.entry.title|escape_webix|escapejs }}",
+            description: "{{ item.entry.description|escape_webix|escapejs }}",
+            hint: "{{ item.entry.hint|escape_webix|escapejs }}",
+            url: "{{ item.url|escapejs }}",
+            code_url: "{% url 'demo.code' key=item.entry.key %}"
+        },
+        {% endfor %}{% endfor %}
+    };
+    var demo_current_entry = null;
+
+    /**
+     * Shows the bar of an example over the page, or hides it for the home page (key null)
+     */
+    function demo_set_entry(key) {
+        demo_current_entry = (key !== null && demo_entries[key] !== undefined) ? key : null;
+        if (demo_current_entry === null) {
+            $$('demo_bar').hide();
+            return;
+        }
+        $$('demo_bar_text').setValues(demo_entries[demo_current_entry]);
+        $$('demo_bar').show();
+    }
+
+    /**
+     * Opens an example as the menu does: selects its entry, which loads its page
+     */
+    function demo_open(key) {
+        if ($$('main_menu').exists(key)) {
+            $$('main_menu').select(key);
+        }
+    }
+
+    /**
+     * The example of a page loaded from the address bar: the entry with the longest url the address starts with
+     */
+    function demo_entry_of_url(url) {
+        var found = null;
+        var length = 0;
+        for (var key in demo_entries) {
+            var entry_url = demo_entries[key].url;
+            if (url.indexOf(entry_url) === 0 && entry_url.length > length) {
+                found = key;
+                length = entry_url.length;
+            }
+        }
+        return found;
+    }
+</script>
+{% endblock %}
+
+{% block dashboard_menu %}
+{
+    id: 'main_menu',
+    view: "sidebar",
+    width: {{ webix_menu_width }},
+    scroll: "y",
+    data: [
+        {id: 'demo_home', value: "{{ _("Home")|escapejs }}", icon: "fas fa-home", url: "{% url 'dwadmin:dashboard' %}"},
+        {% for group in demo_menu %}
+        {
+            id: 'demo_section_{{ group.section.key }}',
+            value: "{{ group.section.title|escapejs }}",
+            icon: "{{ group.section.icon }}",
+            open: true,
+            data: [
+                {% for item in group.entries %}
+                {id: "{{ item.entry.key|escapejs }}", value: "{{ item.entry.title|escapejs }}", url: "{{ item.url|escapejs }}"},
+                {% endfor %}
+            ]
+        },
+        {% endfor %}
+    ],
+    on: {
+        onAfterSelect: function (id) {
+            var item = this.getItem(id);
+            if (item.url === undefined) {
+                return;
+            }
+            demo_set_entry(id === 'demo_home' ? null : id);
+            load_js(item.url);
+        }
+    }
+},
+{% endblock %}
+
+{% block dashboard_content %}
+{
+    rows: [
+        {
+            id: 'demo_bar',
+            view: "toolbar",
+            css: "demo_bar",
+            height: 58,
+            hidden: true,
+            padding: {left: 12, right: 8},
+            cols: [
+                {
+                    id: 'demo_bar_text',
+                    view: "template",
+                    borderless: true,
+                    css: "demo_bar",
+                    data: {section: "", title: "", description: "", hint: ""},
+                    template: '<div class="demo_bar_line" title="#description#"><span class="demo_bar_section">#section# / </span><span class="demo_bar_title">#title#</span><span class="demo_bar_text">#description#</span></div>' +
+                        '<div class="demo_bar_line demo_bar_hint" title="#hint#"><span class="webix_icon fas fa-lightbulb"></span>#hint#</div>'
+                },
+                {
+                    id: 'demo_code_button',
+                    view: "button",
+                    css: "webix_primary",
+                    label: '<span class="webix_icon fas fa-code"></span> {{ _("Code")|escapejs }}',
+                    width: 110,
+                    height: 36,
+                    click: function () {
+                        if (demo_current_entry === null) {
+                            return;
+                        }
+                        load_js(demo_entries[demo_current_entry].code_url, undefined, undefined, undefined, undefined, undefined, undefined, false, undefined, undefined, undefined, undefined, false);
+                    }
+                }
+            ]
+        },
+        {
+            view: "scrollview",
+            id: "content_right_vertical",
+            scroll: "y",
+            body: {
+                rows: [
+                    {
+                        margin: 5,
+                        id: '{{ webix_container_id }}',
+                        type: "space",
+                        rows: [],
+                    },
+                ]
+            }
+        }
+    ]
+}
+{% endblock %}
+
+{% block content %}
+    {% if state %}
+        {# the address can be a page reached from the example (an update after the list): select its entry without loading it, then load the address #}
+        var demo_state_entry = demo_entry_of_url('{{ state|escapejs }}');
+        if (demo_state_entry !== null) {
+            $$('main_menu').blockEvent();
+            $$('main_menu').select(demo_state_entry);
+            $$('main_menu').unblockEvent();
+        }
+        demo_set_entry(demo_state_entry);
+        load_js('{{ state|escapejs }}');
+    {% else %}
+        $$('main_menu').select('demo_home');
+    {% endif %}
+{% endblock %}

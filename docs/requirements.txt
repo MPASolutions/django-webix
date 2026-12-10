@@ -1,0 +1,27 @@
+sphinx==9.1.1
+# django.contrib.postgres, imported by contrib.filter
+psycopg[binary]==3.3.9
+# The package is installed with --no-deps (.readthedocs.yml): django-dal and django-filtersmerger are not reachable
+# from Read the Docs and docs/conf.py mocks them. These are the other dependencies, core and extras, with the same
+# versions as pyproject.toml
+django>=6.0,<6.1
+django-extra-views==0.16.0
+six==1.17.0
+ua-parser==1.0.2
+ua-parser-builtins==202610
+python-dateutil==2.9.0.post0
+python-magic==0.4.27
+django-mptt==0.21.1
+celery==5.7.0
+requests==2.34.2
+phonenumbers==9.0.43
+numpy==2.5.4
+pandas==3.1.1
+geopandas==1.2.0
+xlrd==2.0.2
+openpyxl==3.1.5
+sorl-thumbnail==13.4.0
+pillow==13.0.0
+django-two-factor-auth==1.18.1
+django-hijack==3.7.9
+django-modeltranslation==0.20.6

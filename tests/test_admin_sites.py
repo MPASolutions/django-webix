@@ -3,14 +3,10 @@
 from unittest.mock import MagicMock
 
 import pytest
-from django.contrib.auth.models import AnonymousUser, Group, User
+from django.contrib.auth.models import AnonymousUser, User
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ImproperlyConfigured
-from django.test import RequestFactory
-from django.urls import reverse
 from django.utils import translation
-
-from django_webix.contrib.admin import ModelWebixAdmin
 from django_webix.contrib.admin import site as webix_site
 from django_webix.contrib.admin.sites import AdminWebixSite, AlreadyRegistered, NotRegistered
 
@@ -27,9 +23,9 @@ def regular_user(db):
 
 @pytest.fixture
 def menu_tree(db):
-    """Root > (Primo > Foglia, Secondo), con "Primo" tradotto in inglese.
+    """Root > (Primo > Foglia, Secondo), with "Primo" translated into English.
 
-    Le voci hanno ``url`` (non ``model``) così get_url non richiede una rotta registrata.
+    The items have a ``url`` (not a ``model``) so get_url needs no registered route.
     """
     from django_webix.contrib.admin.models import WebixAdminMenu, WebixAdminMenuLanguage
 
@@ -225,7 +221,7 @@ class TestGetMenuList:
         assert isinstance(result, (list, dict))
 
     def test_tree_structure_and_mptt_order(self, rf, superuser, menu_tree):
-        """Nested tree, children in MPTT order (tree_id, lft) — not by id or label."""
+        """Nested tree, children in MPTT order (tree_id, lft), not by id or label."""
         request = rf.get("/")
         request.user = superuser
         result = webix_site.get_menu_list(request)

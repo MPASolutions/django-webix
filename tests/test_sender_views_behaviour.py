@@ -1,9 +1,7 @@
 """Behaviour tests for django_webix.contrib.sender.views.
 
 The recipients configured in tests.settings point at auth.User, which is not a DjangoWebixSender: here CONF is
-replaced with a configuration whose recipient is dwsender.Customer, so the views run their real code paths.
-The invoices view (DISTINCT ON) and the message lists (StringAgg with distinct and a delimiter) use PostgreSQL
-only features: those tests are skipped on SQLite and run with DATABASE_ENGINE=postgres."""
+replaced with a configuration whose recipient is dwsender.Customer, so the views run their real code paths."""
 
 import copy
 import datetime
@@ -15,7 +13,6 @@ import pytest
 from django.contrib.auth.models import User
 from django.contrib.contenttypes.models import ContentType
 from django.core.files.base import ContentFile
-from django.db import connection
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -23,10 +20,6 @@ from django_webix.contrib.sender import utils as sender_utils, views as sender_v
 from tests.test_webix_js_strings import TEXT, assert_strings
 
 pytestmark = pytest.mark.django_db
-
-requires_postgres = pytest.mark.skipif(
-    connection.vendor != "postgresql", reason="uses PostgreSQL only features (DISTINCT ON, StringAgg distinct)"
-)
 
 EMAIL_SEND_METHOD = "email.django_webix.contrib.sender.send_methods.email.send"
 
@@ -443,7 +436,6 @@ class TestChat:
         assert "&send_method=" + quote(TEXT, safe="") + '");' in js
 
 
-@requires_postgres
 class TestMessagesList:
     def test_json_rows(self, client, conf, admin, customers):
         message(admin, customers[0], subject="Oggetto")
@@ -453,6 +445,14 @@ class TestMessagesList:
         rows = response.json()["data"]
         assert [row["recipient_str"] for row in rows] == ["Mario"]
         assert rows[0]["send_method_type"] == "email"
+
+    def test_attachments_listed_once(self, client, conf, admin, customers):
+        """Every attachment once, also with the joins of the list"""
+        sent = message(admin, customers[0])
+        first, second = attachment("a.txt"), attachment("b.txt")
+        sent.attachments.add(first, second)
+        rows = client.get(reverse("dwsender.messages_list"), {"json": ""}).json()["data"]
+        assert [sorted(row["attachments"].split("|")) for row in rows] == [sorted([str(first.pk), str(second.pk)])]
 
     def test_filter_by_typology(self, client, conf, admin, customers):
         from django_webix.contrib.sender.models import MessageTypology
@@ -479,7 +479,17 @@ class TestMessagesList:
         assert client.get(url).context["title"] == "Comunicazioni"
 
 
-@requires_postgres
+class TestGroupedMessagesList:
+    def test_json_rows(self, client, conf, admin, customers):
+        """Recipients and attachments of each message, on every database"""
+        sent = message(admin, customers[0])
+        first, second = attachment("a.txt"), attachment("b.txt")
+        sent.attachments.add(first, second)
+        rows = client.get(reverse("dwsender.groupedmessages_list"), {"json": ""}).json()["data"]
+        assert [row["recipients_count"] for row in rows] == [1]
+        assert sorted(rows[0]["attachments_txt"].split("|")) == sorted([str(first.pk), str(second.pk)])
+
+
 class TestInvoices:
     def test_periods_and_totals(self, client, conf, admin, customers):
         now = timezone.now()

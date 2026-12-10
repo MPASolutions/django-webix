@@ -261,3 +261,54 @@ class TestRangeEndDay:
             self._range("datetimefield", "2018-01-01T00:00:00+01:00", "2018-01-02T00:00:00+01:00"), MyModel
         )
         assert list(MyModel.objects.filter(q)) == [sera]
+
+
+@pytest.mark.django_db
+class TestRangePageFormats:
+    """
+    The dates as the pages send them: serverDateRangeFilter returns strings in webix.i18n.parseFormatStr
+    (%Y-%m-%d %H:%i:%s), a Date passed through JSON.stringify becomes UTC with milliseconds.
+    """
+
+    rome = zoneinfo.ZoneInfo("Europe/Rome")
+
+    @staticmethod
+    def _range(path, start, end):
+        return {"operator": "AND", "qsets": [{"path": path + "__range", "val": {"start": start, "end": end}}]}
+
+    def test_webix_string_start(self):
+        from tests.app_name.models import MyModel
+
+        q = from_dict_to_qset(self._range("as_date", "2018-01-01 00:00:00", None), MyModel)
+        assert q == Q(as_date__gte=datetime.datetime(2018, 1, 1, 0, 0))
+
+    def test_webix_string_end_on_annotation_takes_whole_day(self):
+        from tests.app_name.models import MyModel
+
+        q = from_dict_to_qset(self._range("as_date", None, "2018-01-02 00:00:00"), MyModel)
+        assert q == Q(as_date__lt=datetime.datetime(2018, 1, 3, 0, 0))
+
+    def test_webix_string_end_on_datefield_includes_day(self):
+        from tests.app_name.models import MyModel
+
+        records = [
+            MyModel.objects.create(
+                field=str(day), email="a@b.it", floatfield=0, decimalfield=0, integerfield=0, datefield=day
+            )
+            for day in [datetime.date(2018, 1, 2), datetime.date(2018, 1, 3)]
+        ]
+        q = from_dict_to_qset(self._range("datefield", "2018-01-01 00:00:00", "2018-01-02 00:00:00"), MyModel)
+        assert q == Q(datefield__gte=datetime.datetime(2018, 1, 1), datefield__lte=datetime.datetime(2018, 1, 2))
+        assert list(MyModel.objects.filter(q)) == records[:1]
+
+    def test_json_date_keeps_instant(self):
+        from tests.app_name.models import MyModel
+
+        q = from_dict_to_qset(self._range("datetimefield", "2018-01-01T23:00:00.000Z", None), MyModel)
+        assert q == Q(datetimefield__gte=datetime.datetime(2018, 1, 2, 0, 0, tzinfo=self.rome))
+
+    def test_offset_end_at_local_midnight_takes_whole_day(self):
+        from tests.app_name.models import MyModel
+
+        q = from_dict_to_qset(self._range("datetimefield", None, "2018-01-02T00:00:00+01:00"), MyModel)
+        assert q == Q(datetimefield__lt=datetime.datetime(2018, 1, 3, 0, 0, tzinfo=self.rome))

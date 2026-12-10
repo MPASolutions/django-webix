@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-18 15:50+0100\n"
+"POT-Creation-Date: 2026-11-26 12:29+0100\n"
 "PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: Stefano Menegon <menegon@mpasol.it>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,69 +18,74 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Translated-Using: django-rosetta 0.9.8\n"
 
-#: contrib/validator/apps.py:9
+#: apps.py:9
 msgid "Django Webix Validator"
 msgstr "Django Webix Validator"
 
-#: contrib/validator/models.py:14
-#: contrib/validator/templates/django_webix/validator/form_import_validation.js:21
+#: models.py:14 templates/django_webix/validator/form_import_validation.js:32
 msgid "Attachment"
 msgstr "Attachment"
 
-#: contrib/validator/templates/django_webix/validator/form_import_validation.js:21
-msgid "errors"
-msgstr "errors"
+#: templates/django_webix/validator/form_import_validation.js:11
+#, python-format
+msgid "%(counter)s error"
+msgid_plural "%(counter)s errors"
+msgstr[0] ""
+msgstr[1] ""
 
-#: contrib/validator/templates/django_webix/validator/form_import_validation.js:21
-msgid "error"
-msgstr "error"
+#: templates/django_webix/validator/form_import_validation.js:12
+#, python-format
+msgid "Row %(number)s"
+msgstr ""
 
-#: contrib/validator/templates/django_webix/validator/form_import_validation.js:22
+#: templates/django_webix/validator/form_import_validation.js:13
+#, python-format
+msgid "%(counter)s warning"
+msgid_plural "%(counter)s warnings"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/django_webix/validator/form_import_validation.js:32
 msgid "and"
 msgstr "and"
 
-#: contrib/validator/templates/django_webix/validator/form_import_validation.js:37
+#: templates/django_webix/validator/form_import_validation.js:47
 msgid "sheet"
 msgstr "sheet"
 
-#: contrib/validator/templates/django_webix/validator/form_import_validation.js:52
+#: templates/django_webix/validator/form_import_validation.js:62
 msgid "Errors"
 msgstr "Errors"
 
-#: contrib/validator/templates/django_webix/validator/form_import_validation.js:75
-#: contrib/validator/templates/django_webix/validator/form_import_validation.js:138
-msgid "row"
-msgstr "row"
-
-#: contrib/validator/templates/django_webix/validator/form_import_validation.js:83
-#: contrib/validator/templates/django_webix/validator/form_import_validation.js:146
+#: templates/django_webix/validator/form_import_validation.js:89
+#: templates/django_webix/validator/form_import_validation.js:148
 msgid "Global controls"
 msgstr "Global controls"
 
-#: contrib/validator/templates/django_webix/validator/form_import_validation.js:85
-#: contrib/validator/templates/django_webix/validator/form_import_validation.js:87
-#: contrib/validator/templates/django_webix/validator/form_import_validation.js:148
-#: contrib/validator/templates/django_webix/validator/form_import_validation.js:150
+#: templates/django_webix/validator/form_import_validation.js:91
+#: templates/django_webix/validator/form_import_validation.js:93
+#: templates/django_webix/validator/form_import_validation.js:150
+#: templates/django_webix/validator/form_import_validation.js:152
 msgid "Column"
 msgstr "Column"
 
-#: contrib/validator/templates/django_webix/validator/form_import_validation.js:115
+#: templates/django_webix/validator/form_import_validation.js:121
 msgid "Warnings"
 msgstr "Warnings"
 
-#: contrib/validator/templates/django_webix/validator/form_import_validation.js:179
+#: templates/django_webix/validator/form_import_validation.js:181
 msgid "Close and correct"
 msgstr "Close and correct"
 
-#: contrib/validator/templates/django_webix/validator/form_import_validation.js:194
+#: templates/django_webix/validator/form_import_validation.js:196
 msgid "Continue with warnings"
 msgstr "Continue with warnings"
 
-#: contrib/validator/utils.py:49
+#: utils.py:48
 msgid "No file uploaded"
 msgstr "No file uploaded"
 
-#: contrib/validator/utils.py:51
+#: utils.py:50
 msgid ""
 "Text file not recognizable as delimiter-separated values with separator ' {}"
 " ' (Exception:{})"
@@ -88,59 +93,59 @@ msgstr ""
 "Text file not recognizable as delimiter-separated values with separator ' {}"
 " ' (Exception:{})"
 
-#: contrib/validator/utils.py:53
+#: utils.py:52
 msgid "Could not find file '{}' (or read from buffer)"
 msgstr "Could not find file '{}' (or read from buffer)"
 
-#: contrib/validator/utils.py:54
+#: utils.py:53
 msgid "File format '{}' not recognized, supported formats: {}"
 msgstr "File format '{}' not recognized, supported formats: {}"
 
-#: contrib/validator/utils.py:55
+#: utils.py:54
 msgid "Internal file format content was not recognized"
 msgstr "Internal file format content was not recognized"
 
-#: contrib/validator/utils.py:56
+#: utils.py:55
 msgid "File type '{}' not supported"
 msgstr "File type '{}' not supported"
 
-#: contrib/validator/utils.py:57
+#: utils.py:56
 msgid "There is no sheet"
 msgstr "There is no sheet"
 
-#: contrib/validator/utils.py:58
+#: utils.py:57
 msgid "There is no data in the sheet {}"
 msgstr "There is no data in the sheet {}"
 
-#: contrib/validator/utils.py:59
+#: utils.py:58
 msgid "There are columns with no name"
 msgstr "There are columns with no name"
 
-#: contrib/validator/utils.py:60
+#: utils.py:59
 msgid "There are columns with no name: {}"
 msgstr "There are columns with no name: {}"
 
-#: contrib/validator/utils.py:61
+#: utils.py:60
 msgid "There are not enough columns: there are {} columns, {} needed"
 msgstr "There are not enough columns: there are {} columns, {} needed"
 
-#: contrib/validator/utils.py:62
-msgid "Column headers ({}^ row) are incorrect"
-msgstr "Column headers ({}^ row) are incorrect"
+#: utils.py:61
+msgid "Column headers (row {}) are incorrect"
+msgstr "Column headers (row {}) are incorrect"
 
-#: contrib/validator/utils.py:63
+#: utils.py:62
 msgid "There is no column '{}'"
 msgstr "There is no column '{}'"
 
-#: contrib/validator/utils.py:64
-msgid "The name of the {}^ column ({}) must be '{}' (instead of '{}')"
-msgstr "The name of the {}^ column ({}) must be '{}' (instead of '{}')"
+#: utils.py:63
+msgid "The name of column {} ({}) must be '{}' (instead of '{}')"
+msgstr "The name of column {} ({}) must be '{}' (instead of '{}')"
 
-#: contrib/validator/utils.py:65
+#: utils.py:64
 msgid "A uniqueness rule has been violated in the fields {}"
 msgstr "A uniqueness rule has been violated in the fields {}"
 
-#: contrib/validator/utils.py:67
+#: utils.py:66
 msgid ""
 "The zip file is supported only if the following files are contained .shp, "
 ".dbf, .prj, .shx"
@@ -148,21 +153,38 @@ msgstr ""
 "The zip file is supported only if the following files are contained: .shp, "
 ".dbf, .prj, .shx"
 
-#: contrib/validator/utils.py:162 contrib/validator/utils.py:172
-#: contrib/validator/utils.py:182 contrib/validator/utils.py:197
+#: utils.py:68
+msgid ""
+"The files of the zip are too large once extracted, the limit is {} bytes"
+msgstr ""
+
+#: utils.py:69
+msgid "The zip file is damaged or it is not a zip file"
+msgstr ""
+
+#: utils.py:168 utils.py:178 utils.py:188 utils.py:205
 msgid "This operation can only be done before validating"
 msgstr "This operation can only be done before validating"
 
-#: contrib/validator/utils.py:636
+#: utils.py:676
 msgid "Validate save mode are ROW | FULL"
 msgstr "Validate save mode options are ROW | FULL"
 
-#: contrib/validator/validators.py:27
+#: validators.py:27
 #, python-format
 msgid "%(value)s is not a boolean value"
 msgstr "%(value)s is not a boolean value"
 
-#: contrib/validator/validators.py:33
+#: validators.py:33
 #, python-format
 msgid "Ensure this value is strictly greater than %(limit_value)s."
 msgstr "Ensure this value is strictly greater than %(limit_value)s."
+
+#~ msgid "errors"
+#~ msgstr "errors"
+
+#~ msgid "error"
+#~ msgstr "error"
+
+#~ msgid "row"
+#~ msgstr "row"

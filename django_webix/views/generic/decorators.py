@@ -1,5 +1,5 @@
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 
 from django.apps import apps
 from django.db.models import QuerySet
@@ -21,6 +21,14 @@ class DynamicTemplateFormView(WebixFormView):
         context["queryset"] = kwargs.get("queryset")
         context["parent_view"] = kwargs.get("parent_view")
         return context
+
+
+def get_log_queryset(qs: QuerySet) -> Iterator:
+    """
+    Records of an action read again for the log: without the annotations and the ordering of the list, which can be
+    costly, and in chunks, so the memory does not grow with the records
+    """
+    return qs.model._base_manager.filter(pk__in=qs.order_by().values("pk")).order_by().iterator(chunk_size=2000)
 
 
 def action_config(
@@ -65,7 +73,7 @@ def action_config(
         template_view (TemplateView, optional): A `TemplateView` to render before executing the action.
         dynamic (bool, optional): Whether the action should be dynamically loaded. Defaults to `False`.
         form_view (FormView, optional): A `FormView` for dynamically rendering the action window.
-            Defaults to `DynamicTemplateFormView`.
+        Defaults to `DynamicTemplateFormView`.
         form_view_template (str, optional): The template for dynamically rendering the action window.
         group (str, optional): A text label for grouping actions.
         icon (str, optional): The Font Awesome icon class for the action.
@@ -169,20 +177,14 @@ def action_config(
 
                 _form = form(params, request.FILES, request=request, **{"queryset": qs})
                 if _form.is_valid():
-                    anonymous = (
-                        request.user.is_anonymous()
-                        if callable(request.user.is_anonymous)
-                        else request.user.is_anonymous
-                    )
+                    anonymous = request.user.is_anonymous
                     if not anonymous and apps.is_installed("django.contrib.admin"):
                         from django.contrib.admin.models import CHANGE, LogEntry
-                        from django.contrib.contenttypes.models import ContentType
 
-                        LogEntry.objects.create(
+                        # One entry per record: str() of each record is the cost left, the reading keeps no cache
+                        LogEntry.objects.log_actions(
                             user_id=request.user.pk,
-                            content_type_id=ContentType.objects.get_for_model(qs.model).pk,
-                            object_id=None,  # on a QS
-                            object_repr=",".join([str(i) for i in qs.values_list("pk", flat=True)])[:200],
+                            queryset=get_log_queryset(qs),
                             action_flag=CHANGE,
                             change_message=_("Action success: {} data:{}").format(
                                 wrapper.short_description, _form.cleaned_data
@@ -200,18 +202,14 @@ def action_config(
                         status=400,
                     )
             else:
-                anonymous = (
-                    request.user.is_anonymous() if callable(request.user.is_anonymous) else request.user.is_anonymous
-                )
+                anonymous = request.user.is_anonymous
                 if not anonymous and apps.is_installed("django.contrib.admin"):
                     from django.contrib.admin.models import CHANGE, LogEntry
-                    from django.contrib.contenttypes.models import ContentType
 
-                    LogEntry.objects.create(
+                    # One entry per record: str() of each record is the cost left, the reading keeps no cache
+                    LogEntry.objects.log_actions(
                         user_id=request.user.pk,
-                        content_type_id=ContentType.objects.get_for_model(qs.model).pk,
-                        object_id=None,  # on a QS
-                        object_repr=",".join([str(i) for i in qs.values_list("pk", flat=True)])[:200],
+                        queryset=get_log_queryset(qs),
                         action_flag=CHANGE,
                         change_message=_("Action success: {}").format(wrapper.short_description),
                     )

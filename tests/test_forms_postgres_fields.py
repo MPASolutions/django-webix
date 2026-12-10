@@ -1,4 +1,4 @@
-"""get_elements on the PostgreSQL only fields (JSONField, SimpleArrayField) and on PhoneNumberField,
+"""get_elements on JSONField, on the PostgreSQL only SimpleArrayField and on PhoneNumberField,
 both on the first rendering and on the rendering after a submit with errors."""
 
 import datetime
@@ -12,7 +12,7 @@ from django_webix.forms import WebixForm
 pytestmark = pytest.mark.django_db
 
 requires_postgres = pytest.mark.skipif(
-    connection.vendor != "postgresql", reason="the JSONField and SimpleArrayField branches run on PostgreSQL only"
+    connection.vendor != "postgresql", reason="the SimpleArrayField branch runs on PostgreSQL only"
 )
 
 
@@ -44,20 +44,35 @@ def submitted(form_class, request_obj, **data):
     return form.get_elements
 
 
-@requires_postgres
+def json_form():
+    """A JSONField without the PostgreSQL only fields: it runs on every database backend"""
+
+    class Form(WebixForm):
+        data = forms.JSONField(required=False)
+        must = forms.IntegerField()
+
+    return Form
+
+
 class TestJSONField:
+    """The JSONField is written as JSON text on every database backend."""
+
     def test_initial_is_written_as_json_in_a_textarea(self, request_obj):
-        element = array_form()(initial={"data": {"a": 1}}, request=request_obj).get_elements["data"]
+        element = json_form()(initial={"data": {"a": 1}}, request=request_obj).get_elements["data"]
         assert (element["view"], element["value"]) == ("textarea", '{"a": 1}')
 
+    def test_list_initial_is_written_as_json(self, request_obj):
+        """A list is JSON text too: the page would show its items separated by commas"""
+        assert json_form()(initial={"data": [1, 2]}, request=request_obj).get_elements["data"]["value"] == "[1, 2]"
+
     def test_valid_json_sent_back_is_kept(self, request_obj):
-        assert submitted(array_form(), request_obj, data='{"a": 1}')["data"]["value"] == '{"a": 1}'
+        assert submitted(json_form(), request_obj, data='{"a": 1}')["data"]["value"] == '{"a": 1}'
 
     def test_empty_json_sent_back_has_no_value(self, request_obj):
-        assert "value" not in submitted(array_form(), request_obj, data="")["data"]
+        assert "value" not in submitted(json_form(), request_obj, data="")["data"]
 
     def test_invalid_json_sent_back_is_shown_as_typed(self, request_obj):
-        assert submitted(array_form(), request_obj, data="{bad")["data"]["value"] == "{bad"
+        assert submitted(json_form(), request_obj, data="{bad")["data"]["value"] == "{bad"
 
 
 @requires_postgres

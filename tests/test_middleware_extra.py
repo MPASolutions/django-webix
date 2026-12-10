@@ -1,91 +1,19 @@
-"""Coverage push for django_webix.middleware:
-UserAgentLimitMiddleware + WebixAjaxLoginRedirectMiddleware."""
+"""Coverage push for django_webix.middleware.WebixAjaxLoginRedirectMiddleware
+(UserAgentLimitMiddleware is tested in test_user_agent_middleware.py)."""
 
 import json
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 from django.contrib.auth.models import AnonymousUser
 from django.http import HttpResponse, HttpResponseForbidden, HttpResponseNotFound, HttpResponseRedirect
 from django.template.loader import render_to_string
-from django_webix.middleware import UserAgentLimitMiddleware, WebixAjaxLoginRedirectMiddleware
+from django_webix.middleware import WebixAjaxLoginRedirectMiddleware
 
-# header Accept che jQuery 3.7.1 manda con dataType "script"
+# Accept header that jQuery 3.7.1 sends with dataType "script"
 JQUERY_ACCEPT_SCRIPT = (
     "text/javascript, application/javascript, application/ecmascript, application/x-ecmascript, */*; q=0.01"
 )
-
-
-def _make_ua(family=None, version=None):
-    if family is None:
-        return None
-    ua = MagicMock()
-    ua.browser.family = family
-    ua.browser.version = version if version is not None else ()
-    return ua
-
-
-class TestUserAgentLimitMiddleware:
-    def test_modern_chrome_passes(self, rf):
-        request = rf.get("/")
-        mw = UserAgentLimitMiddleware(lambda r: HttpResponse("ok"))
-        with patch("django_webix.middleware.get_user_agent", return_value=_make_ua("Chrome", (120,))):
-            response = mw.process_request(request)
-        assert response is None
-
-    def test_old_chrome_redirects(self, rf):
-        request = rf.get("/some-page/")
-        mw = UserAgentLimitMiddleware(lambda r: HttpResponse("ok"))
-        with patch("django_webix.middleware.get_user_agent", return_value=_make_ua("Chrome", (50,))):
-            response = mw.process_request(request)
-        assert isinstance(response, HttpResponseRedirect)
-
-    def test_old_ie_redirects(self, rf):
-        request = rf.get("/x/")
-        mw = UserAgentLimitMiddleware(lambda r: HttpResponse("ok"))
-        with patch("django_webix.middleware.get_user_agent", return_value=_make_ua("IE", (11,))):
-            response = mw.process_request(request)
-        assert isinstance(response, HttpResponseRedirect)
-
-    def test_no_user_agent_passes(self, rf):
-        request = rf.get("/")
-        mw = UserAgentLimitMiddleware(lambda r: HttpResponse("ok"))
-        with patch("django_webix.middleware.get_user_agent", return_value=None):
-            response = mw.process_request(request)
-        assert response is None
-
-    def test_user_agent_missing_browser_passes(self, rf):
-        request = rf.get("/")
-        mw = UserAgentLimitMiddleware(lambda r: HttpResponse("ok"))
-        ua = MagicMock()
-        ua.browser = None
-        with patch("django_webix.middleware.get_user_agent", return_value=ua):
-            response = mw.process_request(request)
-        assert response is None
-
-    def test_user_agent_missing_version_passes(self, rf):
-        request = rf.get("/")
-        mw = UserAgentLimitMiddleware(lambda r: HttpResponse("ok"))
-        with patch("django_webix.middleware.get_user_agent", return_value=_make_ua("Chrome", ())):
-            response = mw.process_request(request)
-        assert response is None
-
-    def test_unknown_browser_passes(self, rf):
-        request = rf.get("/")
-        mw = UserAgentLimitMiddleware(lambda r: HttpResponse("ok"))
-        with patch("django_webix.middleware.get_user_agent", return_value=_make_ua("Lynx", (2,))):
-            response = mw.process_request(request)
-        assert response is None
-
-    def test_already_on_limit_page_no_loop(self, rf):
-        from django.urls import reverse
-
-        url = reverse("webix_user_agent_limit")
-        request = rf.get(url)
-        mw = UserAgentLimitMiddleware(lambda r: HttpResponse("ok"))
-        with patch("django_webix.middleware.get_user_agent", return_value=_make_ua("Chrome", (50,))):
-            response = mw.process_request(request)
-        assert response is None
 
 
 class TestWebixAjaxLoginRedirectMiddleware:
@@ -171,14 +99,14 @@ class TestWebixAjaxLoginRedirectMiddleware:
         assert first == second  # cached
 
     def _expired_request(self, rf, settings, **headers):
-        """Richiesta con il cookie di sessione ancora nel browser ma utente anonimo"""
+        """Request with the session cookie still in the browser but an anonymous user"""
         request = rf.get("/", **headers)
         request.COOKIES[settings.SESSION_COOKIE_NAME] = "scaduta"
         request.user = AnonymousUser()
         return request
 
     def test_webix_ajax_login_redirect_returns_401_json(self, rf, settings):
-        """webix.ajax rimandata al login riceve 401 con il login_url, senza next"""
+        """webix.ajax sent back to the login receives 401 with the login_url, without next"""
         settings.LOGIN_URL = "/login/"
         request = rf.get("/", HTTP_X_WEBIX_AJAX="1")
         response = self._mw(HttpResponseRedirect("/login/?next=/foo"))(request)
@@ -186,7 +114,7 @@ class TestWebixAjaxLoginRedirectMiddleware:
         assert json.loads(response.content) == {"login_url": "/login/"}
 
     def test_webix_ajax_expired_session_404_returns_401_json(self, rf, settings):
-        """Sessione scaduta e view senza login_required: il 404 diventa 401"""
+        """Expired session and view without login_required: the 404 becomes 401"""
         settings.LOGIN_URL = "/login/"
         request = self._expired_request(rf, settings, HTTP_X_WEBIX_AJAX="1")
         response = self._mw(HttpResponseNotFound())(request)
@@ -194,7 +122,7 @@ class TestWebixAjaxLoginRedirectMiddleware:
         assert json.loads(response.content) == {"login_url": "/login/"}
 
     def test_xhr_expired_session_403_returns_js(self, rf, settings):
-        """Sessione scaduta su una chiamata jQuery o load_js: risponde lo script di redirect"""
+        """Expired session on a jQuery or load_js call: the redirect script answers"""
         settings.LOGIN_URL = "/login/"
         request = self._expired_request(
             rf, settings, HTTP_X_REQUESTED_WITH="XMLHttpRequest", HTTP_ACCEPT=JQUERY_ACCEPT_SCRIPT
@@ -204,7 +132,7 @@ class TestWebixAjaxLoginRedirectMiddleware:
         assert "javascript" in response["Content-Type"]
 
     def test_webix_ajax_404_without_session_cookie_passthrough(self, rf, settings):
-        """Senza cookie di sessione un 404 resta un 404: non c'era una sessione da perdere"""
+        """Without a session cookie a 404 stays a 404: there was no session to lose"""
         settings.LOGIN_URL = "/login/"
         request = rf.get("/", HTTP_X_WEBIX_AJAX="1")
         request.user = AnonymousUser()
@@ -212,7 +140,7 @@ class TestWebixAjaxLoginRedirectMiddleware:
         assert response.status_code == 404
 
     def test_webix_ajax_404_authenticated_passthrough(self, rf, settings):
-        """Utente autenticato: il 404 e' vero e passa com'e'"""
+        """Authenticated user: the 404 is real and passes as it is"""
         settings.LOGIN_URL = "/login/"
         request = rf.get("/", HTTP_X_WEBIX_AJAX="1")
         request.COOKIES[settings.SESSION_COOKIE_NAME] = "valida"
@@ -221,16 +149,16 @@ class TestWebixAjaxLoginRedirectMiddleware:
         assert response.status_code == 404
 
     def test_non_xhr_expired_session_404_passthrough(self, rf, settings):
-        """Una pagina caricata dal browser non e' una chiamata ajax: il 404 passa"""
+        """A page loaded by the browser is not an ajax call: the 404 passes"""
         settings.LOGIN_URL = "/login/"
         request = self._expired_request(rf, settings)
         response = self._mw(HttpResponseNotFound())(request)
         assert response.status_code == 404
 
-    # Accept di jQuery 3.7.1 con dataType "json" e senza dataType
+    # Accept of jQuery 3.7.1 with dataType "json" and without dataType
     @pytest.mark.parametrize("accept", ["application/json, text/javascript, */*; q=0.01", "*/*"])
     def test_jquery_not_script_login_redirect_returns_401_json(self, rf, settings, accept):
-        """$.ajax con dataType json o senza dataType rimandata al login riceve 401 e non lo script"""
+        """$.ajax with dataType json or without dataType sent back to the login receives 401 and not the script"""
         settings.LOGIN_URL = "/login/"
         request = rf.post("/", HTTP_X_REQUESTED_WITH="XMLHttpRequest", HTTP_ACCEPT=accept)
         response = self._mw(HttpResponseRedirect("/login/?next=/foo"))(request)
@@ -238,7 +166,7 @@ class TestWebixAjaxLoginRedirectMiddleware:
         assert json.loads(response.content) == {"login_url": "/login/"}
 
     def test_webix_ajax_success_passthrough(self, rf, settings):
-        """Le risposte riuscite non si toccano"""
+        """Successful responses are left alone"""
         settings.LOGIN_URL = "/login/"
         request = self._expired_request(rf, settings, HTTP_X_WEBIX_AJAX="1")
         response = self._mw(HttpResponse("ok"))(request)
@@ -247,7 +175,7 @@ class TestWebixAjaxLoginRedirectMiddleware:
 
 
 def test_ajax_js_marks_webix_ajax_and_handles_401():
-    """ajax.js aggiunge l'header alle chiamate webix.ajax e gestisce il 401 una volta sola"""
+    """ajax.js adds the header to the webix.ajax calls and handles the 401 only once"""
     js = render_to_string("django_webix/include/utils/ajax.js")
     assert 'headers["X-Webix-Ajax"] = "1"' in js
     assert 'webix.attachEvent("onAjaxError", webix_login_required_notice)' in js
@@ -256,7 +184,7 @@ def test_ajax_js_marks_webix_ajax_and_handles_401():
 
 
 def test_redirect_to_login_js_shows_one_notice():
-    """Lo script di redirect non apre un secondo avviso se il primo e' gia' aperto"""
+    """The redirect script opens no second notice when the first one is already open"""
     js = render_to_string("django_webix/redirect_to_login.js", {"login_url": "/login/"})
     assert "if (!window.webix_login_required)" in js
     assert 'loading("/login/")' in js

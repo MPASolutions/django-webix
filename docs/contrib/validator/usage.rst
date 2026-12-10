@@ -10,9 +10,16 @@ parsing.
 Installation
 ------------
 
+.. image:: /static/screens/contrib_validator.png
+   :alt: The import page of the demo: links to the sample files, the file upload, the choice between Check only and Check and import
+
+
 .. code-block:: bash
 
-    $ pip install django-webix[validator]
+    $ pip install "django-webix[validator]"
+
+The ``validator`` extra installs ``pandas`` and ``numpy`` (every file), ``openpyxl`` (``.xlsx``), ``xlrd`` (``.xls``)
+and ``geopandas`` (shapefiles).
 
 
 Configuration
@@ -221,7 +228,7 @@ file.
     )
 
 ``set_extra_options(**kwargs)``
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Pass extra data to the form. Accessible inside the form as ``self.extra_options``.
 
@@ -296,13 +303,16 @@ Return Value
         'id_file': None,            # UUID of saved ImportFile (when warnings exist)
     }
 
+When the file itself is refused (wrong type, unreadable, missing columns), the dictionary has no
+``id_file`` key: read it with ``result.get('id_file')``.
+
 Each error/warning dict has the structure:
 
 .. code-block:: python
 
     {
-        'pos': 3,                   # Row number in the file
-        'field': 'price',           # Field name (or 'File' for file-level errors)
+        'pos': 3,                   # Row number in the file, 'GENERALE' for file-level errors
+        'field': 'price',           # Field name ('File' for file-level errors)
         'value': '-5',              # The invalid value
         'mess': 'Price must be positive',  # Error message
     }
@@ -324,13 +334,21 @@ Override ``postprocess_record()`` to execute logic after each row is validated/s
 Collecting Saved Instances
 --------------------------
 
-Use ``ImportValidatorAppendOut`` to collect all saved instances in a buffer:
+``ImportValidatorAppendOut`` collects in ``buffer`` every instance returned by the rows, saved or
+not. With a ``ModelForm`` the validation pass returns unsaved instances (``save(commit=False)``),
+so with ``save='FULL'`` the buffer holds the unsaved instances of the first pass followed by the
+saved ones of the second. To keep only the saved instances, collect them when ``save`` is true:
 
 .. code-block:: python
 
     from django_webix.contrib.validator.utils import ImportValidatorAppendOut
 
-    validator = ImportValidatorAppendOut('products.xlsx', ProductForm)
+    class SavedProductsValidator(ImportValidatorAppendOut):
+        def postprocess_record(self, instance, save):
+            if save:
+                super().postprocess_record(instance, save)
+
+    validator = SavedProductsValidator('products.xlsx', ProductForm)
     result = validator.validate(save='FULL')
 
     if result['valid']:

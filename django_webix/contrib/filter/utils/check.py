@@ -29,7 +29,7 @@ def check_config() -> tuple[bool, str]:
             return (False, "A model was not found, model name : " + k)
         if model_class is None:
             return (False, "A model was not found, model name : " + k)
-        # ora sono sicuro che il modello c'è
+        # the model exists from here on
         fields = item.get("fields", None)
         exclude = item.get("exclude", None)
         if fields is not None and exclude is not None:

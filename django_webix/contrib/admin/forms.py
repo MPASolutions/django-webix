@@ -1,6 +1,5 @@
 from django import forms
 from django.apps import apps
-from django.conf import settings
 from django.contrib.auth import get_user_model, password_validation
 from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, SetPasswordForm
 from django.contrib.auth.models import Group, Permission
@@ -293,7 +292,7 @@ class AdminPasswordChangeForm(PasswordFieldsMixin, WebixModelForm):
         return ["password"]
 
 
-if "django_webix.contrib.admin" in settings.INSTALLED_APPS:
+if apps.is_installed("django_webix.contrib.admin"):
     from django_webix.contrib.admin.models import WebixAdminMenu
 
     class WebixAdminMenuForm(forms.ModelForm):

@@ -1,6 +1,7 @@
 from django import template
 from django.apps import apps
 from django.core.exceptions import FieldDoesNotExist
+from django.utils.text import capfirst
 
 register = template.Library()
 
@@ -18,10 +19,11 @@ def get_verbose_field_name(context: dict, model: str, field_name: str) -> str | 
         except FieldDoesNotExist:
             # name is probably a lookup or transform such as __contains
             break
-        if hasattr(field, "related_model"):
+        if field.related_model is not None:
             # field is a relation
             model_class = field.related_model
         else:
             # field is not a relation, any name that follows is probably a lookup or transform
             break
-    return field.verbose_name if field else None
+    # Django keeps the verbose names lowercase: the header starts with a capital, as in the admin
+    return capfirst(field.verbose_name) if field else None

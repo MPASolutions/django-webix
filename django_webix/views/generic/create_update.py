@@ -1,16 +1,15 @@
-import inspect
-
 from django.apps import apps
+from django.contrib.admin.utils import construct_change_message
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied, ValidationError
-from django.db.models import FileField, Model, QuerySet
-from django.forms import model_to_dict
-from django.forms.formsets import all_valid
+from django.db.models import Model, QuerySet
+from django.forms import BaseForm, model_to_dict
+from django.forms.formsets import BaseFormSet
 from django.forms.models import ModelForm, _get_foreign_key, fields_for_model
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, QueryDict
 from django.shortcuts import get_object_or_404, render
-from django.utils.text import get_text_list
 from django.utils.translation import gettext as _
 from django_webix.forms import WebixModelForm
+from django_webix.forms.files import get_file_states, get_removed_files, iter_forms
 from django_webix.views.generic.base import WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin
 from django_webix.views.generic.signals import (
     django_webix_view_post_save,
@@ -18,16 +17,6 @@ from django_webix.views.generic.signals import (
     django_webix_view_pre_save,
 )
 from extra_views import CreateWithInlinesView, UpdateWithInlinesView
-
-try:
-    from sorl.thumbnail.fields import ImageField
-except ImportError:
-    ImageField = None
-
-try:
-    from django.utils.encoding import force_text as force_str
-except ImportError:
-    from django.utils.encoding import force_str
 
 
 class WebixCreateUpdateMixin:
@@ -64,8 +53,8 @@ class WebixCreateUpdateMixin:
     enable_button_save_gotolist = True
     enable_button_reload = True
 
-    # Etichetta del bottone di salvataggio con proseguimento: dove il passo successivo e' noto, dirlo
-    # sul bottone risparmia all'utente di indovinare dove atterra.
+    # Label of the save and continue button: where the next step is known, saying it on the
+    # button spares the user guessing where they land.
     label_button_save_continue = None
 
     template_style = None
@@ -205,44 +194,65 @@ class WebixCreateUpdateMixin:
             "default_id_tabbar": self.get_default_id_tabbar(),
         }
 
+    def construct_change_message(self, form: BaseForm | None, inlines: list | None, add: bool) -> list[dict]:
+        """
+        Message of the log entry, as the Django admin writes it: the changed fields of the form and the rows added,
+        changed or deleted by the saved inlines and by their nested inlines. Translated when it is read
+        """
+        if form is None:
+            return []
+        formsets = []
+        for formset in inlines or []:
+            formsets.append(formset)
+            for row in formset.forms:
+                formsets += getattr(row, "nested", [])
+        # new_objects exists once the formset is saved: the nested rows of a deleted or empty row are not
+        formsets = [formset for formset in formsets if hasattr(formset, "new_objects")]
+        change_message = []
+        for message in construct_change_message(form, formsets, add):
+            # A row changed only through its nested rows: they say what changed
+            if "changed" in message and len(message["changed"]["fields"]) == 0:
+                continue
+            change_message.append(message)
+        return change_message
+
     def form_save(self, form: WebixModelForm):
         obj = form.instance
         if obj is not None:
-            for field in obj._meta.fields:
-                if not isinstance(field, FileField) and (ImageField is not None and not isinstance(field, ImageField)):
-                    continue
-
-                if form.data.get(field.name + "_clean", None) == "1":
-                    setattr(obj, field.name, None)
+            for name in get_removed_files(form):
+                setattr(obj, name, None)
 
         self.object = form.save()
         return None
 
+    def inline_files_clean(self, formset: BaseFormSet) -> None:
+        """Empties the file fields of the rows that the page asked to clear"""
+        for inline in formset:
+            # Skip rows that formset.save() would delete or that failed
+            # validation: calling inline.save() on them raises ValueError
+            # ("data didn't validate") and breaks the whole request.
+            # A row can be invalid yet keep the formset valid when it is
+            # flagged for deletion (Django excludes deleted rows from
+            # formset validity).
+            if formset.can_delete and formset._should_delete_form(inline):
+                continue
+            if inline.errors:
+                continue
+            # A saved row without Change is not written, not even to clear its files
+            if getattr(formset, "has_change_permission", None) is False and inline.instance.pk is not None:
+                continue
+            # A new row left empty is not created by formset.save(): the trash of its default file does not create it
+            if inline.instance.pk is None and not inline.has_changed():
+                continue
+            obj = inline.instance
+            if obj is not None:
+                for name in get_removed_files(inline):
+                    setattr(obj, name, None)
+                    inline.save()
+
     def inlines_save(self, inlines):
         for formset in inlines:
-            for inline in formset:
-                # Skip rows that formset.save() would delete or that failed
-                # validation: calling inline.save() on them raises ValueError
-                # ("data didn't validate") and breaks the whole request.
-                # A row can be invalid yet keep the formset valid when it is
-                # flagged for deletion (Django excludes deleted rows from
-                # formset validity).
-                if formset.can_delete and formset._should_delete_form(inline):
-                    continue
-                if inline.errors:
-                    continue
-                obj = inline.instance
-                if obj is not None:
-                    for field in obj._meta.fields:
-                        if not isinstance(field, FileField) and (
-                            ImageField is not None and not isinstance(field, ImageField)
-                        ):
-                            continue
-
-                        if inline.data.get(inline.add_prefix(field.name) + "_clean", None) == "1":
-                            setattr(obj, field.name, None)
-                            inline.save()
-
+            self.inline_files_clean(formset)
             formset.save()
         return None
 
@@ -259,6 +269,17 @@ class WebixCreateUpdateMixin:
                 }
             )
         return _warnings_template
+
+    def validate_unique_together(
+        self, form: BaseForm | None = None, inlines: list | None = None, exclude: set | None = None, **kwargs
+    ) -> None:
+        """
+        Unique fields and constraints of the model on the record to save, also on the fields that the form leaves
+        out and pre_forms_valid fills: a violation is an error of the form instead of an error of the database
+        """
+        if form is not None:
+            form.instance.validate_unique(exclude=exclude)
+            form.instance.validate_constraints(exclude=exclude)
 
     def forms_valid(self, form, inlines, **kwargs) -> HttpResponse:
         # warnings
@@ -281,7 +302,8 @@ class WebixCreateUpdateMixin:
         try:
             self.validate_unique_together(form=form, inlines=inlines, **kwargs)
         except ValidationError as e:
-            form.add_error(None, str(e))
+            # the messages only: the errors of the constraints are a dictionary, and str() would show it as such
+            form.add_error(None, e.messages)
             return self.forms_invalid(form=form, inlines=inlines, **kwargs)
         # form save
         exception_response = self.form_save(form)
@@ -299,23 +321,6 @@ class WebixCreateUpdateMixin:
 
         return self.response_valid(success_url=self.get_success_url(), **kwargs)
 
-    def full_validate(
-        self, form: WebixModelForm, form_validated: bool, inlines: list, inlines_validated: bool
-    ) -> tuple[WebixModelForm, list, bool]:
-        return form, inlines, form_validated and inlines_validated
-
-    def validate_form(self, form: WebixModelForm) -> tuple[WebixModelForm, bool]:
-        if form.is_valid():
-            self.object = form.save(commit=False)
-            form_validated = True
-        else:
-            form_validated = False
-        return form, form_validated
-
-    def validate_inlines(self, inlines: list) -> tuple[list, bool]:
-        inlines_validated = all_valid(inlines)
-        return inlines, inlines_validated
-
     def response_valid(self, success_url: str | None = None, **kwargs) -> HttpResponseRedirect:
         return HttpResponseRedirect(success_url)
 
@@ -325,6 +330,13 @@ class WebixCreateUpdateMixin:
         return self.render_to_response(self.get_context_data(form=form, inlines=inlines))
 
     def forms_invalid(self, form: WebixModelForm, inlines: list, **kwargs) -> HttpResponse:
+        """The page drawn again cannot hold the files chosen: their fields say to choose them again"""
+        for bound_form in iter_forms(form, inlines):
+            if not hasattr(bound_form, "cleaned_data"):
+                continue
+            for name, state in get_file_states(bound_form).items():
+                if len(state.chosen) > 0:
+                    bound_form.add_error(name, _("Choose the file again: it was not kept because of the errors"))
         return self.response_invalid(form=form, inlines=inlines, **kwargs)
 
 
@@ -359,7 +371,7 @@ class WebixCreateView(
         return inline_formsets
 
     def get_form_kwargs(self) -> dict:
-        kwargs = super(WebixCreateView, self).get_form_kwargs()
+        kwargs = super().get_form_kwargs()
         kwargs.update(
             {
                 "request": self.request,
@@ -485,10 +497,10 @@ class WebixCreateView(
         else:
             if not self.has_add_permission(request=self.request):
                 raise PermissionDenied(_("Add permission is not allowed"))
-        return super(WebixCreateView, self).dispatch(*args, **kwargs)
+        return super().dispatch(*args, **kwargs)
 
     def get_context_data(self, **kwargs) -> dict:
-        context = super(WebixCreateView, self).get_context_data(**kwargs)
+        context = super().get_context_data(**kwargs)
         context.update(self.get_context_data_webix_permissions(request=self.request))
         context.update(self.get_context_data_webix_url(request=self.request))
         context.update(self.get_context_data_webix_base(request=self.request))
@@ -515,35 +527,20 @@ class WebixCreateView(
         """
         django_webix_view_post_save.send(sender=self, instance=self.object, created=True, form=form, inlines=inlines)
         # LOG
-        anonymous = (
-            self.request.user.is_anonymous()
-            if callable(self.request.user.is_anonymous)
-            else self.request.user.is_anonymous
-        )
-        if self.logs_enable is True and not anonymous and apps.is_installed("django.contrib.admin"):
-            from django.contrib.admin.models import ADDITION, LogEntry
-            from django.contrib.contenttypes.models import ContentType
-
-            LogEntry.objects.create(
-                user_id=self.request.user.pk,
-                content_type_id=ContentType.objects.get_for_model(self.object).pk,
-                object_id=self.object.pk,
-                object_repr=force_str(self.object)[:200],
-                action_flag=ADDITION,
-            )
-
-    def validate_unique_together(self, form=None, inlines=None, exclude=None, **kwargs):
-        validate_unique_args = {"exclude": exclude}
         if (
-            self.object is not None
-            and hasattr(self.object, "validate_unique")
-            and callable(self.object.validate_unique)
-            and "include_meta_constraints" in inspect.getfullargspec(self.object.validate_unique).args
+            self.logs_enable is True
+            and not self.request.user.is_anonymous
+            and apps.is_installed("django.contrib.admin")
         ):
-            validate_unique_args["include_meta_constraints"] = True
-        # self.object.validate_unique(**validate_unique_args)
-        if form is not None:
-            form.instance.validate_unique(**validate_unique_args)
+            from django.contrib.admin.models import ADDITION, LogEntry
+
+            LogEntry.objects.log_actions(
+                user_id=self.request.user.pk,
+                queryset=[self.object],
+                action_flag=ADDITION,
+                change_message=self.construct_change_message(form=form, inlines=inlines, add=True),
+                single_object=True,
+            )
 
 
 class WebixUpdateView(
@@ -560,7 +557,7 @@ class WebixUpdateView(
     template_name = "django_webix/generic/update.js"
 
     def get_form_kwargs(self) -> dict:
-        kwargs = super(WebixUpdateView, self).get_form_kwargs()
+        kwargs = super().get_form_kwargs()
         kwargs.update(
             {
                 "request": self.request,
@@ -576,7 +573,7 @@ class WebixUpdateView(
     def get_object(self, queryset: QuerySet | None = None) -> Model:
         if getattr(self, "object", None) is not None:
             return self.object
-        return super(WebixUpdateView, self).get_object(queryset=queryset)
+        return super().get_object(queryset=queryset)
 
     def dispatch(self, *args, **kwargs) -> HttpResponse:
         self.object = self.get_object()
@@ -586,29 +583,15 @@ class WebixUpdateView(
         else:
             if not self.has_change_permission(request=self.request, obj=self.object):
                 raise PermissionDenied(_("Change permission is not allowed"))
-        return super(WebixUpdateView, self).dispatch(*args, **kwargs)
+        return super().dispatch(*args, **kwargs)
 
     def get_context_data(self, **kwargs) -> dict:
-        context = super(WebixUpdateView, self).get_context_data(**kwargs)
+        context = super().get_context_data(**kwargs)
         context.update(self.get_context_data_webix_permissions(request=self.request, obj=self.object))
         context.update(self.get_context_data_webix_create_update(request=self.request, obj=self.object))
         context.update(self.get_context_data_webix_url(request=self.request, obj=self.object))
         context.update(self.get_context_data_webix_base(request=self.request))
         return context
-
-    def validate_unique_together(self, form=None, inlines=None, exclude=None, **kwargs):
-        validate_unique_args = {"exclude": exclude}
-
-        if (
-            self.object is not None
-            and hasattr(self.object, "validate_unique")
-            and callable(self.object.validate_unique)
-            and "include_meta_constraints" in inspect.getfullargspec(self.object.validate_unique).args
-        ):
-            validate_unique_args["include_meta_constraints"] = True
-        self.object.validate_unique(**validate_unique_args)
-        if form is not None:
-            form.instance.validate_unique(**validate_unique_args)
 
     def pre_forms_valid(self, form=None, inlines=None, **kwargs):
         """
@@ -629,20 +612,17 @@ class WebixUpdateView(
 
         django_webix_view_post_save.send(sender=self, instance=self.object, created=False, form=form, inlines=inlines)
 
-        anonymous = (
-            self.request.user.is_anonymous()
-            if callable(self.request.user.is_anonymous)
-            else self.request.user.is_anonymous
-        )
-        if self.logs_enable is True and not anonymous and apps.is_installed("django.contrib.admin"):
+        if (
+            self.logs_enable is True
+            and not self.request.user.is_anonymous
+            and apps.is_installed("django.contrib.admin")
+        ):
             from django.contrib.admin.models import CHANGE, LogEntry
-            from django.contrib.contenttypes.models import ContentType
 
-            LogEntry.objects.create(
+            LogEntry.objects.log_actions(
                 user_id=self.request.user.pk,
-                content_type_id=ContentType.objects.get_for_model(self.object).pk,
-                object_id=self.object.pk,
-                object_repr=force_str(self.object)[:200],
+                queryset=[self.object],
                 action_flag=CHANGE,
-                change_message=_("Changed %s.") % get_text_list(form.changed_data, _("and")),
+                change_message=self.construct_change_message(form=form, inlines=inlines, add=False),
+                single_object=True,
             )

@@ -8,31 +8,22 @@ Targets:
 - prepare_warnings
 - forms_valid warning flow rendering the warnings template
 - forms_valid validate_unique_together ValidationError path
-- validate_form + validate_inlines + full_validate
 - get_model_copy_fields, get_inlines_copy_fields, get_initial with pk_copy
 - get_initial_inlines with pk_copy
 - dispatch SEND_INITIAL_DATA bypass POST→GET
 - response_invalid
 """
 
-import io
-
 import pytest
 from django.contrib.auth.models import AnonymousUser, User
-from django.core.exceptions import ImproperlyConfigured, ValidationError
+from django.core.exceptions import ImproperlyConfigured
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import RequestFactory
+from django.forms import inlineformset_factory
 from django.urls import reverse
 from model_bakery import baker
-
 from tests.app_name.forms import BookForm, ChapterInline, ReviewInline
-from tests.app_name.models import Book, Chapter
-from tests.app_name.views import (
-    BookCreateView,
-    BookCreateWithInlinesView,
-    BookUpdateView,
-    BookUpdateWithInlinesView,
-)
+from tests.app_name.models import Author, Book
+from tests.app_name.views import BookCreateView, BookCreateWithInlinesView, BookUpdateView
 
 
 @pytest.fixture
@@ -200,9 +191,7 @@ class TestFormSaveFileFieldClean:
 
     def test_form_save_keeps_file_without_clean_flag(self, rf, author):
         cover = SimpleUploadedFile("c.txt", b"data", content_type="text/plain")
-        request = rf.post(
-            "/", {"title": "FK", "author": author.pk, "isbn": "fk-1"}, format="multipart"
-        )
+        request = rf.post("/", {"title": "FK", "author": author.pk, "isbn": "fk-1"}, format="multipart")
         request.user = AnonymousUser()
         v = BookCreateView()
         v.request = request
@@ -217,6 +206,52 @@ class TestFormSaveFileFieldClean:
         v.form_save(form)
         v.object.refresh_from_db()
         assert v.object.cover.name
+
+    def test_form_save_ignores_clean_flag_of_a_field_that_is_not_a_file(self, rf, author):
+        """Only file fields are emptied by the <field>_clean flag the page sends"""
+        data = {
+            "title": "NF",
+            "author": author.pk,
+            "isbn": "nf-1",
+            "published_year": "1957",
+            "published_year_clean": "1",
+        }
+        request = rf.post("/", data)
+        request.user = AnonymousUser()
+        v = BookCreateView()
+        v.request = request
+        v.object = None
+        v.kwargs = {}
+        form = BookForm(data=data, request=request)
+        assert form.is_valid()
+        v.form_save(form)
+        v.object.refresh_from_db()
+        assert v.object.published_year == 1957
+
+    def test_inline_files_clean_clears_only_file_fields(self, author):
+        """Same rule on the inline rows: the file is emptied, the number is kept"""
+        book = Book.objects.create(
+            title="IC", author=author, isbn="ic-1", published_year=1957, cover=SimpleUploadedFile("c.txt", b"data")
+        )
+        formset_class = inlineformset_factory(
+            Author, Book, fields=["title", "isbn", "published_year", "cover"], extra=0
+        )
+        data = {
+            "books-TOTAL_FORMS": "1",
+            "books-INITIAL_FORMS": "1",
+            "books-0-id": book.pk,
+            "books-0-title": "IC",
+            "books-0-isbn": "ic-1",
+            "books-0-published_year": "1957",
+            "books-0-published_year_clean": "1",
+            "books-0-cover_clean": "1",
+        }
+        formset = formset_class(data=data, instance=author)
+        assert formset.is_valid()
+        BookCreateView().inline_files_clean(formset)
+        book.refresh_from_db()
+        assert not book.cover
+        assert book.published_year == 1957
 
 
 @pytest.mark.django_db
@@ -369,50 +404,6 @@ class TestCreateUpdateViaHTTP:
 
 
 @pytest.mark.django_db
-class TestValidateFormInlines:
-    def test_validate_form_valid_sets_object(self, rf, author):
-        request = rf.post("/")
-        request.user = AnonymousUser()
-        v = BookCreateView()
-        v.request = request
-        v.kwargs = {}
-        form = BookForm(
-            data={"title": "VF", "author": author.pk, "isbn": "vf-1"}, request=request
-        )
-        out_form, valid = v.validate_form(form)
-        assert valid is True
-        assert v.object is not None
-        assert v.object.title == "VF"
-
-    def test_validate_form_invalid(self, rf):
-        request = rf.post("/")
-        request.user = AnonymousUser()
-        v = BookCreateView()
-        v.request = request
-        v.kwargs = {}
-        form = BookForm(data={"title": ""}, request=request)
-        out_form, valid = v.validate_form(form)
-        assert valid is False
-
-    def test_validate_inlines_empty_list(self):
-        v = BookCreateView()
-        out, valid = v.validate_inlines([])
-        assert valid is True
-        assert out == []
-
-    def test_full_validate_combines_results(self):
-        v = BookCreateView()
-        out_form, out_inlines, ok = v.full_validate(
-            form="f", form_validated=True, inlines=[], inlines_validated=True
-        )
-        assert ok is True
-        out_form, out_inlines, ok = v.full_validate(
-            form="f", form_validated=True, inlines=[], inlines_validated=False
-        )
-        assert ok is False
-
-
-@pytest.mark.django_db
 class TestPermissionDenied:
     def test_create_view_no_view_permission_get(self, rf, author):
         request = rf.get("/")
@@ -460,9 +451,7 @@ class TestValidateUniqueTogether:
         v = BookCreateView()
         v.request = request
         v.object = None
-        form = BookForm(
-            data={"title": "VU", "author": author.pk, "isbn": "vu-1"}, request=request
-        )
+        form = BookForm(data={"title": "VU", "author": author.pk, "isbn": "vu-1"}, request=request)
         assert form.is_valid()
         v.validate_unique_together(form=form, inlines=[], exclude=None)
 

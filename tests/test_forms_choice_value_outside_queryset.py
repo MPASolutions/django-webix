@@ -334,3 +334,61 @@ def test_saved_values_of_webix_inline_rows_are_checked_once(request_obj, book, r
     assert set(forms[0].fields["genres"].queryset) == {memoir, old}
     assert forms[1]._saved_choices_added == set()
     assert set(forms[1].fields["genres"].queryset) == {memoir}
+
+
+# ---- saved values left out on purpose ---------------------------------------
+
+
+class BookGenresAlwaysAppliedForm(WebixModelForm):
+    """A genre always applied: out of the choices, not put back, added again by clean."""
+
+    class Meta:
+        model = Book
+        fields = ["title", "genres"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.always = Genre.objects.get(name="Always")
+        self.fields["genres"].queryset = self.fields["genres"].queryset.exclude(name__in=["Always", "Retired"])
+
+    def get_saved_choices_excluded(self, name):
+        if name == "genres":
+            return {self.always.pk}
+        return super().get_saved_choices_excluded(name)
+
+
+@pytest.fixture
+def book_with_genres(book):
+    """A book saved with a genre always applied and a genre the narrowed queryset leaves out."""
+    book.genres.add(Genre.objects.create(name="Always"), Genre.objects.create(name="Retired"))
+    return book
+
+
+def test_excluded_saved_value_is_not_put_back(request_obj, book_with_genres):
+    """The excluded genre stays out of the choices, the other saved genre is put back."""
+    form = BookGenresAlwaysAppliedForm(instance=book_with_genres, request=request_obj)
+
+    form.get_elements
+
+    assert set(form.fields["genres"].queryset.values_list("name", flat=True)) == {"Retired"}
+
+
+def test_excluded_saved_value_sent_back_is_a_field_error(request_obj, book_with_genres):
+    """Out of the choices, the excluded genre is rejected like any value outside the queryset."""
+    always = Genre.objects.get(name="Always")
+    form = BookGenresAlwaysAppliedForm(
+        data=post_data(title="T", genres=[str(always.pk)]), instance=book_with_genres, request=request_obj
+    )
+
+    assert form.is_valid() is False
+    assert "genres" in form.errors
+
+
+def test_nothing_excluded_by_default(request_obj, book_with_genres):
+    """Without an override every saved value is put back, as before."""
+    form = BookGenresNarrowedForm(instance=book_with_genres, request=request_obj)
+
+    assert form.get_saved_choices_excluded("genres") == set()
+    form.get_elements
+
+    assert set(form.fields["genres"].queryset.values_list("name", flat=True)) >= {"Always", "Retired"}

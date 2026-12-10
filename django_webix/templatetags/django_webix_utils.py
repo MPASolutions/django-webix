@@ -1,7 +1,6 @@
 import datetime
 import re
 
-import six
 from django import template
 from django.apps import apps
 from django.conf import settings
@@ -79,6 +78,13 @@ def webix_fontawesome_version() -> str:
     return settings.WEBIX_FONTAWESOME_VERSION
 
 
+@register.simple_tag(name="webix_cdn")
+def webix_cdn() -> str | None:
+    """Where Webix loads its extras (pdf.js of the PDF viewer, the export libraries): None keeps cdn.webix.com"""
+    # getattr is the filter of this module: the setting is read without it
+    return settings.WEBIX_CDN if hasattr(settings, "WEBIX_CDN") else None
+
+
 @register.filter
 def comma_to_underscore(value: str) -> str:
     return value.replace(".", "_")
@@ -124,7 +130,7 @@ def getattr(obj: str | template.Node, args: str) -> str:
     except ValueError:
         (attribute, default) = args, ""
 
-    if isinstance(obj, six.string_types):
+    if isinstance(obj, str):
         return obj
 
     try:

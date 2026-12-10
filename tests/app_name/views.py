@@ -14,20 +14,28 @@ from django_webix.views import (
     WebixListView,
     WebixTemplateView,
     WebixUpdateView,
+    WebixWizardStep,
+    WebixWizardSummaryStep,
+    WebixWizardView,
 )
 from django_webix.views.generic.decorators import action_config
 
 from .forms import (
+    BookDetailsForm,
     BookForm,
+    BookTitleForm,
     ChapterInline,
     InlineEmptyModelInline,
     InlineModelInline,
     InlineStackedModelInline,
     MyLoginForm,
     MyModelForm,
+    ReviewerForm,
+    ReviewForm,
     ReviewInline,
+    ReviewRatingForm,
 )
-from .models import Book, MyModel
+from .models import Book, MyModel, Review
 
 # ###################### FORMVIEW #######################
 
@@ -135,10 +143,10 @@ class MyModelDetailBaseView(WebixDetailView):
 
 
 class SetRatingForm(forms.Form):
-    """Form Webix-compatible per action_config modale.
+    """Webix-compatible form for a modal action_config.
 
-    `action_config` instantiates con extra kwargs (request, queryset). Accettiamo
-    e droppiamo per supportare plain forms.
+    `action_config` instantiates it with extra kwargs (request, queryset), which are
+    accepted and dropped to support plain forms.
     """
 
     rating = forms.IntegerField(min_value=1, max_value=5, required=True)
@@ -239,7 +247,7 @@ class BookDetailView(WebixDetailView):
 
 
 class BookJSONListView(WebixListView):
-    """List view che restituisce JSON per consumo Webix datatable."""
+    """List view that returns JSON for a Webix datatable."""
 
     model = Book
     enable_json_loading = True
@@ -250,8 +258,8 @@ class BookJSONListView(WebixListView):
 def book_action_mark_api(request):
     """JSON endpoint invoked by Webix toolbar button to mark books as reading.
 
-    csrf_exempt: il client AJAX di demo non attacca CSRF token; in produzione
-    si dovrebbe wired via template Webix.
+    csrf_exempt: the AJAX client of the test sends no CSRF token; in production
+    the token would be added by the Webix template.
     """
     if request.method != "POST":
         return JsonResponse({"error": "POST required"}, status=405)
@@ -310,3 +318,124 @@ class BookUpdateWithInlinesView(WebixUpdateView):
     form_class = BookForm
     inlines = [ChapterInline, ReviewInline]
     check_permissions = False
+
+
+class BookNestedCreateView(WebixCreateView):
+    """Book with chapters and their paragraphs: the inlines are given by the url"""
+
+    model = Book
+    form_class = BookForm
+    check_permissions = False
+
+
+class BookNestedUpdateView(WebixUpdateView):
+    """Book with chapters and their paragraphs: the inlines are given by the url"""
+
+    model = Book
+    form_class = BookForm
+    check_permissions = False
+
+
+# ###################### WIZARD #######################
+
+
+class BookTitleStep(WebixWizardStep):
+    """First step: the book, root of the wizard"""
+
+    id = "title"
+    name = "Title"
+    help = "Title and author of the book"
+    model = Book
+    form_class = BookTitleForm
+
+
+class BookDetailsStep(WebixWizardStep):
+    """The same book with other fields and its chapters"""
+
+    id = "details"
+    name = "Details"
+    model = Book
+    form_class = BookDetailsForm
+    inlines = [ChapterInline]
+    label_next = "Next: the review"
+
+
+class BookReviewStep(WebixWizardStep):
+    """A review of another model, linked to the book"""
+
+    id = "review"
+    name = "Review"
+    model = Review
+    form_class = ReviewForm
+
+    def get_object(self) -> Review | None:
+        """The review of the root, none before the book exists"""
+        if self.wizard.root is None or self.wizard.root.pk is None:
+            return None
+        return Review.objects.filter(book=self.wizard.root).first()
+
+    def prepare_instance(self, instance: Review) -> None:
+        """The book of the review before its validation, once the book exists"""
+        if self.wizard.root is not None and self.wizard.root.pk is not None:
+            instance.book = self.wizard.root
+
+    def pre_forms_valid(self, view: WebixUpdateView, form: ReviewForm, inlines: list) -> None:
+        """The review belongs to the book of the wizard"""
+        form.instance.book = self.wizard.root
+
+
+class BookSummaryStep(WebixWizardSummaryStep):
+    """Values of the steps before"""
+
+    id = "summary"
+    name = "Summary"
+
+
+class BookWizardView(WebixWizardView):
+    """Book wizard that saves at every step"""
+
+    model = Book
+    steps = [BookTitleStep, BookDetailsStep, BookReviewStep, BookSummaryStep]
+    save_each_step = True
+    check_permissions = False
+    url_pattern_list = "app_name:book.list"
+    url_pattern_create = "app_name:book.wizard_create"
+    url_pattern_update = "app_name:book.wizard_update"
+    url_pattern_delete = "app_name:book.delete"
+
+
+class BookWizardAtEndView(BookWizardView):
+    """Book wizard that keeps the steps in the session until Finish"""
+
+    save_each_step = False
+    label_finish = "Confirm the book"
+    url_pattern_create = "app_name:book.wizard_end_create"
+    url_pattern_update = "app_name:book.wizard_end_update"
+
+
+class ReviewerStep(WebixWizardStep):
+    """The book and who reviews it"""
+
+    id = "reviewer"
+    model = Review
+    form_class = ReviewerForm
+
+
+class ReviewRatingStep(WebixWizardStep):
+    """The rating, required by the database, on the second step"""
+
+    id = "rating"
+    model = Review
+    form_class = ReviewRatingForm
+
+
+class ReviewWizardAtEndView(WebixWizardView):
+    """Review wizard that writes the review only at Finish, with the fields of both steps"""
+
+    model = Review
+    steps = [ReviewerStep, ReviewRatingStep]
+    save_each_step = False
+    check_permissions = False
+    url_pattern_list = "app_name:book.list"
+    url_pattern_create = "app_name:review.wizard_end_create"
+    url_pattern_update = "app_name:review.wizard_end_update"

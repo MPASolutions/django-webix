@@ -17,6 +17,7 @@ Getting started
    :maxdepth: 2
 
    readme
+   demo_and_tests
    ref/configuration
 
 Django-Webix
@@ -27,6 +28,7 @@ Django-Webix
 
    ref/forms
    ref/views
+   ref/wizard
    ref/urls
    ref/actions
    class-reference
@@ -45,6 +47,15 @@ Admin
    contrib/admin/site
    contrib/admin/model
    contrib/admin/class-reference
+
+Extra fields
+------------
+
+.. toctree::
+   :maxdepth: 2
+
+   contrib/extra_fields/usage
+   contrib/extra_fields/class-reference
 
 Commands manager
 ----------------
@@ -82,6 +93,15 @@ Sender
    contrib/sender/usage
    contrib/sender/customization
    contrib/sender/class-reference
+
+Tutorial
+--------
+
+.. toctree::
+   :maxdepth: 2
+
+   contrib/tutorial/usage
+   contrib/tutorial/class-reference
 
 Validator
 ---------

@@ -53,8 +53,10 @@ window.__dw_define_page_master_checkbox = function () {
                     var view_prefix = master.config.id.replace(/datatable$/, "");
                     var select_all = $$(view_prefix + "select_all_checkbox");
                     if (select_all && select_all.getValue() != 1) {
-                        var prompt_text = "{{ _("You selected only the %(page)s elements of this page. Do you want to select all %(total)s filtered elements?")|escapejs }}";
-                        prompt_text = prompt_text.replace("%(page)s", master.view_count).replace("%(total)s", master.view_count_total);
+                        {# _("...") would look up the text with every % doubled: blocktrans keeps the translation, the numbers go in the placeholders #}
+                        {% blocktrans with page="__page__" total="__total__" asvar prompt_template %}You selected only the {{ page }} elements of this page. Do you want to select all {{ total }} filtered elements?{% endblocktrans %}
+                        var prompt_text = "{{ prompt_template|escapejs }}";
+                        prompt_text = prompt_text.replace("__page__", master.view_count).replace("__total__", master.view_count_total);
                         webix.confirm({
                             title: "{{ _("Extend selection")|escapejs }}",
                             text: prompt_text,

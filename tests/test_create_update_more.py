@@ -15,17 +15,13 @@ Targets:
 """
 
 import pytest
-from django import forms as dj_forms
 from django.contrib.auth.models import AnonymousUser, User
 from django.core.exceptions import ValidationError
-from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import RequestFactory
-from model_bakery import baker
-
 from django_webix.forms import WebixModelForm
-from django_webix.views import WebixCreateView, WebixUpdateView
+from django_webix.views import WebixCreateView
+from model_bakery import baker
 from tests.app_name.forms import BookForm, ChapterInline, ReviewInline
-from tests.app_name.models import Author, Book, Chapter, Review
+from tests.app_name.models import Book
 from tests.app_name.views import BookCreateView, BookCreateWithInlinesView, BookUpdateView
 
 
@@ -61,9 +57,7 @@ class TestGetWarnings:
         v.request = request_obj
         v.kwargs = {}
         v.object = None
-        form = FormWithWarnings(
-            data={"title": "T", "author": author.pk, "isbn": "fw-1"}, request=request_obj
-        )
+        form = FormWithWarnings(data={"title": "T", "author": author.pk, "isbn": "fw-1"}, request=request_obj)
         warnings = v.get_warnings(form, [])
         assert warnings == [("title", "Test warning")]
 
@@ -117,9 +111,7 @@ class TestFormsValidWarningsFlow:
         v.object = None
         # template_warnings_name template loads via render
         v.template_warnings_name = "django_webix/include/form_warnings.js"
-        form = FormWithWarnings(
-            data={"title": "X", "author": author.pk, "isbn": "fw-h"}, request=request
-        )
+        form = FormWithWarnings(data={"title": "X", "author": author.pk, "isbn": "fw-h"}, request=request)
         assert form.is_valid()
         response = v.forms_valid(form, [])
         assert response.status_code == 200
@@ -140,9 +132,10 @@ class TestFormsValidWarningsFlow:
         )
         assert form.is_valid()
         # Make response_invalid return a sentinel
-        with patch.object(
-            v, "validate_unique_together", side_effect=ValidationError("dup")
-        ), patch.object(v, "forms_invalid", return_value="INVALID_RESPONSE") as mock_inv:
+        with (
+            patch.object(v, "validate_unique_together", side_effect=ValidationError("dup")),
+            patch.object(v, "forms_invalid", return_value="INVALID_RESPONSE") as mock_inv,
+        ):
             response = v.forms_valid(form, [])
         assert response == "INVALID_RESPONSE"
         mock_inv.assert_called_once()
@@ -152,7 +145,7 @@ class TestFormsValidWarningsFlow:
 class TestInlinesSaveFileClean:
     def test_inlines_save_clears_file_when_clean_flag(self, rf, author):
         # Simulate inline form with FileField clean flag
-        book = Book.objects.create(title="t", author=author, isbn="is-1")
+        Book.objects.create(title="t", author=author, isbn="is-1")
         request = rf.post("/")
         request.user = AnonymousUser()
         v = BookCreateView()
@@ -256,9 +249,11 @@ class TestUpdateViewPostFormsValid:
 
 
 @pytest.mark.django_db
-class TestValidateUniqueTogetherInclude:
-    def test_include_meta_constraints_branch(self, rf, book_inst):
-        # validate_unique on Book uses include_meta_constraints arg
+class TestValidateUniqueTogetherUpdate:
+    """validate_unique_together of the update view"""
+
+    def test_valid_object_does_not_raise(self, rf, book_inst):
+        """A saved object without duplicates passes the uniqueness checks"""
         request = rf.post("/")
         request.user = AnonymousUser()
         v = BookUpdateView()

@@ -15,7 +15,8 @@
         view: 'form',
         elements: [
             {% block webix_form_elements %}
-                {{ form.as_webix|safe }},
+                {# a form without fields, as a step made only of inlines: a bare comma would leave a hole webix cannot draw #}
+                {% with form_elements=form.as_webix %}{% if form_elements %}{{ form_elements|safe }},{% endif %}{% endwith %}
                 {% if inlines %}
                     {
                         view: "tabbar",
@@ -28,7 +29,7 @@
                                 {% if inline.auto_position %}
                                     {
                                         id: '{{ inline.get_container_id }}',
-                                        value: "<div style='position: relative'>{{ inline.get_name|escapejs }} <span class='webix_badge' style='background-color:#888 !important; position: relative; font-size: 14px;'><strong>" + {{ inline.initial_form_count }} + "</strong></span></div>"
+                                        value: "<div style='position: relative'>{{ inline.get_name|escapejs }} <span class='webix_badge' style='background-color:#888 !important; position: relative; font-size: 14px;'><strong>" + {{ inline.get_rows_count }} + "</strong></span></div>"
                                     },
                                 {% endif %}
                             {% endfor %}

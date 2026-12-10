@@ -3,53 +3,9 @@ from collections.abc import Generator
 
 from django.contrib.admin.utils import NestedObjects
 from django.db.models import Model
+from django.utils.encoding import force_str
 from django.utils.text import capfirst
 from django_webix.utils.escape import escape_webix
-
-try:
-    from django.utils.encoding import force_text as force_str
-except ImportError:
-    from django.utils.encoding import force_str
-
-# geo_field_classes = {
-#     "POINT": models.PointField,
-#     "MULTIPOINT": models.MultiPointField,
-#     "LINESTRING": models.LineStringField,
-#     "MULTILINESTRING": models.MultiLineStringField,
-#     "POLYGON": models.PolygonField,
-#     "MULTIPOLYGON": models.MultiPolygonField,
-#     "GEOMETRYCOLLECTION": models.GeometryCollectionField,
-#     "GEOMETRY": models.GeometryField
-# }
-#
-#
-# def get_layers(model, geo_field_name=None):
-#     layers = []
-#
-#     if apps.is_installed("qxs") and \
-#         apps.is_installed("django_webix_leaflet") and \
-#         model is not None:
-#         from qxs.registry import qxsreg  # FIXME: add to requirements?
-#
-#         for model_layer in list(filter(lambda x: x.model == model, qxsreg.get_models())):
-#             if geo_field_name is None or model_layer.geo_field_name==geo_field_name:
-#                 layers.append({
-#                     'codename': model_layer.get_qxs_codename(),
-#                     'layername': model_layer.get_title(),
-#                     'qxsname': model_layer.get_qxs_name(),
-#                     'geofieldname': model_layer.geo_field_name
-#                 })
-#
-#     return layers
-#
-# def get_model_geo_field_names(model):
-#     geo_field_names = []
-#     for field in model._meta.fields:
-#         if type(field) in geo_field_classes.values():
-#             geo_field_names.append(field.name)
-#     return geo_field_names
-#
-# TODO REMOVE: sono state spostate in django_webix/utils/layers.py to fix circular import
 
 
 def walk_items(item_list: list) -> Generator[tuple[Model, list | None], None, None]:
@@ -104,9 +60,14 @@ class NestedObjectsWithLimit(NestedObjects):
         super().__init__(*args, **kwargs)
 
     def add_edge(self, source: Model | None, target: Model | None):
-        if self.only_models is None or (source is None or source._meta.model in self.only_models):
-            if self.only_models is None or (target is not None and target._meta.model in self.only_models):
-                super(NestedObjectsWithLimit, self).add_edge(source, target)
-        elif self.exclude_models is None or (source is None or source._meta.model not in self.exclude_models):
-            if self.exclude_models is None or (target is not None and target._meta.model not in self.only_models):
-                super(NestedObjectsWithLimit, self).add_edge(source, target)
+        if self.only_models is not None:
+            if source is not None and source._meta.model not in self.only_models:
+                return
+            if target is None or target._meta.model not in self.only_models:
+                return
+        if self.exclude_models is not None:
+            if source is not None and source._meta.model in self.exclude_models:
+                return
+            if target is None or target._meta.model in self.exclude_models:
+                return
+        super().add_edge(source, target)

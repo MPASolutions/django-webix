@@ -1,3 +1,4 @@
+{% load i18n %}
 
         $$("{{ webix_container_id }}").addView({
             cols:[
@@ -101,7 +102,8 @@
                         },
                         {
                             view:"button",
-                            value:"{{ _("Go")|escapejs }}",
+                            {# own context: the "Go" of django.contrib.admin, often installed first, is too long here #}
+                            value:"{% translate "Go" context "go to page" as label_go %}{{ label_go|escapejs }}",
                             width:40,
                             align:"right",
                             on: {

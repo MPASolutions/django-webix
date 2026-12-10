@@ -19,7 +19,9 @@ properties and classmethods for each send method you use:
         name = models.CharField(max_length=255, verbose_name=_('Name'))
         sms = models.CharField(max_length=32, blank=True, null=True, verbose_name=_('SMS'))
         email = models.EmailField(max_length=255, blank=True, null=True, verbose_name=_('Email'))
-        parent = models.ForeignKey('self', blank=True, null=True, on_delete=models.CASCADE)
+        parent = models.ForeignKey(
+            'self', blank=True, null=True, on_delete=models.CASCADE, related_name='children'
+        )
 
         # --- Required properties (one per send method) ---
 
@@ -35,11 +37,11 @@ properties and classmethods for each send method you use:
 
         @property
         def get_sms_related(self):
-            return self.parent_set.all()
+            return self.children.all()
 
         @property
         def get_email_related(self):
-            return self.parent_set.all()
+            return self.children.all()
 
         # --- Field path methods (for query building) ---
 
@@ -116,20 +118,54 @@ Required Interface
 Custom Send Method
 ------------------
 
-Create a custom send method function:
+A custom send method is a module with four functions. The sender calls them in this order:
+
+1. ``recipients_clean(recipients_instance, recipients, request=None)`` sorts the recipient
+   instances into ``recipients['valids']``, ``recipients['duplicates']`` and
+   ``recipients['invalids']``. Each key holds two parallel lists, ``'recipients'`` and
+   ``'address'``: append the instance to one and its address to the other.
+2. ``presend_check(subject, body)`` runs before the user confirms the send. Return ``None``
+   to go on, or a ``(dict, status_code)`` tuple to stop with that response.
+3. ``attachments_format(attachments, body)`` runs when the message has attachments. Return
+   the new body (for example with links to the files), or ``None`` to keep it unchanged.
+4. ``send(recipients, subject, body, message_sent, request=None)`` delivers the message and
+   returns the ``MessageSent`` instance.
+
+``myapp/sender.py``:
 
 .. code-block:: python
 
     from django_webix.contrib.sender.models import MessageRecipient
 
-    def send_custom(recipients, body, message_sent, **kwargs):
+    def recipients_clean(recipients_instance, recipients, request=None):
+        for recipient in recipients_instance:
+            address = recipient.get_email
+            if not address:
+                key = 'invalids'
+            elif address in recipients['valids']['address']:
+                key = 'duplicates'
+            else:
+                key = 'valids'
+            recipients[key]['recipients'].append(recipient)
+            recipients[key]['address'].append(address)
+
+    def presend_check(subject, body):
+        return None
+
+    def attachments_format(attachments, body):
+        return None
+
+    def send_custom(recipients, subject, body, message_sent, request=None):
         """
         Custom send method.
 
         :param recipients: dict with 'valids', 'invalids', 'duplicates' keys.
             Each value is a list of (recipient_instance, recipient_address) tuples.
+        :param subject: Message subject.
         :param body: Message body text.
         :param message_sent: MessageSent instance.
+        :param request: The request, or None when the send runs in a celery task.
+        :return: The MessageSent instance.
         """
 
         # Send to valid recipients
@@ -149,7 +185,7 @@ Create a custom send method function:
             MessageRecipient.objects.create(
                 message_sent=message_sent,
                 recipient=recipient,
-                sent_number=1,
+                sent_number=0,
                 status='invalid',
                 recipient_address=recipient_address,
             )
@@ -159,14 +195,16 @@ Create a custom send method function:
             MessageRecipient.objects.create(
                 message_sent=message_sent,
                 recipient=recipient,
-                sent_number=1,
+                sent_number=0,
                 status='duplicate',
                 recipient_address=recipient_address,
             )
 
         return message_sent
 
-Register it in settings:
+Register it in settings. Only ``email``, ``skebby`` and ``storage`` have default functions:
+a custom method must give all four dotted paths, or the app raises ``ImproperlyConfigured``
+at startup.
 
 .. code-block:: python
 
@@ -176,6 +214,9 @@ Register it in settings:
                 'method': 'custom',
                 'verbose_name': _('My Custom Method'),
                 'function': 'myapp.sender.send_custom',
+                'recipients_clean': 'myapp.sender.recipients_clean',
+                'presend_check': 'myapp.sender.presend_check',
+                'attachments_format': 'myapp.sender.attachments_format',
                 'show_in_list': True,
                 'show_in_chat': False,
                 'config': {

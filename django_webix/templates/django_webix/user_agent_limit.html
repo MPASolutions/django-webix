@@ -6,7 +6,7 @@
 
 <html>
 <head>
-<link rel="stylesheet" href="{% static 'webix/skins/compact.min.css' %}?ver={{ ver }}" type="text/css">
+<link rel="stylesheet" href="{% static 'webix/skins/compact.min.css' %}?ver={{ webix_ver }}" type="text/css">
 <link rel="stylesheet" href="{% static 'django_webix/inlines.css' %}" type="text/css">
 <link rel="stylesheet" href="{% static 'django_webix/theme.siberia.css' %}" type="text/css">
 <link rel="stylesheet" href="{% static fontawesome_css_url %}?ver={{ fontawesome_version }}" type="text/css">
@@ -91,6 +91,8 @@
         <p>{{_("You can use for example")|escapejs}} <a href="https://www.google.com/intl/it_it/chrome/">Chrome <i style="cursor:pointer;font-size:48px;width:48px;" class="webix_icon fab fa-chrome"></i></a></p>
     </div>
 </div>
+{% if major_version_minimum %}
 <p style="text-align:center;font-size:12px;">{{ family|escape }} {{ major_version }} &lt; {{ major_version_minimum }}</p>
+{% endif %}
 </body>
 </html>

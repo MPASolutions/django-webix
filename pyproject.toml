@@ -24,30 +24,77 @@ classifiers = [
     "Topic :: Internet :: WWW/HTTP",
     "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
 ]
+# django-dal and django-filtersmerger come from the MPA Solutions repositories, not from PyPI: the packages with
+# the same names on PyPI stop at 1.0.0 and use ugettext (removed in Django 4.0). The minimum versions keep those out;
+# the project installs them from git first (pip) or through [tool.uv.sources] (uv)
 dependencies = [
     "django>=6.0,<6.1",
+    # Django 6.1 is supported only on the unreleased main branch of django-extra-views
     "django-extra-views==0.16.0",
     "six==1.17.0",
-    "django-user-agents==0.4.0",
+    # too old (no release since 2019) and not aligned with Django 6: django-webix ships a compatible django_user_agents
+    # "django-user-agents==0.4.0",
+    # parser and data of the django_user_agents module, the same ones django-user-agents used
+    "ua-parser==1.0.2",
+    "ua-parser-builtins==202610",
+    # 4.0 is blocked: botocore requires python-dateutil<3.0.0 and celery 5.7.0 pins 2.9.0.post0
     "python-dateutil==2.9.0.post0",
-    "sorl-thumbnail==13.4.0",
-    "pillow==13.0.0",
-    "django-two-factor-auth==1.18.1",
-    "django-modeltranslation==0.20.6",
-    "django-hijack==3.7.9",
+    "python-magic==0.4.27",
+    # the core templates load its template tags (include/utils.js, generic/list.js)
+    "django-filtersmerger>=26.8.0",
+]
+[project.optional-dependencies]
+admin = [
+    # 0.22 breaks DALTreeManager.insert_node of django-dal (no _mptt_insert_prepared)
     "django-mptt==0.21.1",
+    "django-dal>=26.10.0",
+]
+filter = [
+    "django-dal>=26.10.0",
+    # django.contrib.postgres, imported by contrib.filter, needs a PostgreSQL driver
+    "psycopg[binary]>=3.3",
+]
+sender = [
     "celery==5.7.0",
     "requests==2.34.2",
     "phonenumbers==9.0.43",
-    "python-magic==0.4.27",
+]
+commands_manager = [
+    "celery==5.7.0",
+]
+validator = [
     "numpy==2.5.4",
     "pandas==3.1.1",
     "geopandas==1.2.0",
     "xlrd==2.0.2",
+    "openpyxl==3.1.5",
 ]
-# Develop dependencies (optional)
-[project.optional-dependencies]
+images = [
+    "sorl-thumbnail==13.4.0",
+    "pillow==13.0.0",
+]
+twofactor = [
+    "django-two-factor-auth==1.18.1",
+]
+hijack = [
+    # 3.8 requires Python 3.14
+    "django-hijack==3.7.9",
+]
+modeltranslation = [
+    "django-modeltranslation==0.20.6",
+]
+all = [
+    "django-webix[admin,filter,sender,commands_manager,validator,images,twofactor,hijack,modeltranslation]",
+]
+# same as all: kora installs django-webix[kora]
+kora = [
+    "django-webix[all]",
+]
+# Develop dependencies
 dev = [
+    "django-webix[all]",
+    "django-dal>=26.10.0",
+    "django-filtersmerger>=26.8.0",
     "pytest>=8.0",
     "pytest-django>=4.10",
     "pytest-cov>=5.0",
@@ -55,15 +102,29 @@ dev = [
     "model-bakery>=1.20",
     "pytest-mock>=3.14",
     "feincms",
-    # URL espliciti: su PyPI ci sono omonimi alla 1.0.0 che usano ugettext (via da Django 4.0)
-    "django-dal @ git+ssh://git@gitlab.mpasol.it:11222/devel/django-dal.git",
-    "django-filtersmerger @ git+ssh://git@gitlab.mpasol.it:11222/devel/django-filtersmerger.git",
-    "openpyxl>=3.1",  # test validator (xlsx parse)
     "psycopg[binary]>=3.3",  # django.contrib.postgres imported by contrib.filter
+]
+
+# Tools of the repository, not of the package: `make setup` installs them with the dev extra (uv sync --group ...)
+[dependency-groups]
+docs = [
+    "sphinx==9.1.1",
+]
+# the browser tests (make test-browser) and the screenshots of the documentation; the browser itself comes from
+# `python -m playwright install --only-shell chromium`
+browser = [
+    "playwright==1.65.2",
 ]
 
 [project.urls]
 Homepage = "https://github.com/MPASolutions/django-webix"
+
+# Used by uv only, never written in the package metadata. Limited to the dev extra: uv also reads the sources of a
+# package installed from git or from a path, and a project that pins these repositories at a commit (kora) would
+# get two different URLs for the same package
+[tool.uv.sources]
+django-dal = { git = "ssh://git@gitlab.mpasol.it:11222/devel/django-dal.git", extra = "dev" }
+django-filtersmerger = { git = "ssh://git@gitlab.mpasol.it:11222/devel/django-filtersmerger.git", extra = "dev" }
 
 [tool.setuptools]
 include-package-data = true

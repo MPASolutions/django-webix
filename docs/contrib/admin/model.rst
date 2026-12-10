@@ -27,16 +27,24 @@ Override the entire view class for full control:
      - Description
    * - ``create_view``
      - ``None``
-     - Custom ``WebixCreateView`` subclass for the add page.
+     - Custom ``WebixCreateView`` subclass for the add page, or a ``WebixWizardView`` subclass that
+       gets the url names, queryset and permissions of the admin (see :doc:`../../ref/wizard`).
    * - ``update_view``
      - ``None``
-     - Custom ``WebixUpdateView`` subclass for the change page.
+     - Custom ``WebixUpdateView`` subclass for the change page, or a ``WebixWizardView`` subclass
+       as for ``create_view``.
    * - ``delete_view``
      - ``None``
      - Custom ``WebixDeleteView`` subclass for the delete page.
    * - ``list_view``
      - ``None``
      - Custom ``WebixListView`` subclass for the list page.
+
+A ``WebixCreateView`` or ``WebixUpdateView`` subclass in ``create_view`` or ``update_view`` is used as it is: it
+does not get the url names, queryset or permissions of the admin. A wizard gets them, but not ``form``,
+``inlines``, the form templates, the save buttons or the form hooks of the admin: its steps declare their own. A
+wizard in ``create_view`` that saves at every step needs a wizard on the update url too, otherwise the admin raises
+``ImproperlyConfigured``. See :doc:`../../ref/wizard`.
 
 
 Templates
@@ -107,7 +115,8 @@ Form Configuration
    * - ``inlines``
      - ``[]``
      - List of inline formset classes (``WebixTabularInlineFormSet`` or
-       ``WebixStackedInlineFormSet``).
+       ``WebixStackedInlineFormSet``). An inline can declare ``inlines`` of its own, drawn and saved with each of
+       its rows: see :ref:`nested-inlines`.
 
 Form Style
 ^^^^^^^^^^
@@ -129,7 +138,7 @@ Form Style
      - ``None``
      - Width of autocomplete suggest popups.
    * - ``label_align``
-     - ``None``
+     - ``'left'``
      - Label alignment (``'left'``, ``'right'``).
    * - ``errors_on_popup``
      - ``False``
@@ -173,6 +182,12 @@ Save Buttons
    * - ``enable_button_save_gotolist_update``
      - ``None``
      - Override for update view only.
+   * - ``label_button_save_continue_create``
+     - ``None``
+     - Text of the "Save and continue" button in the create view. ``None`` keeps the default.
+   * - ``label_button_save_continue_update``
+     - ``None``
+     - Text of the "Save and continue" button in the update view. ``None`` keeps the default.
    * - ``remove_disabled_buttons``
      - ``False``
      - If ``True``, disabled buttons are hidden instead of shown greyed out.
@@ -190,14 +205,16 @@ List Configuration
      - Description
    * - ``list_display``
      - ``[]``
-     - Columns to show in the list. Can be field name strings or dicts with
-       ``field_name`` and ``datalist_column`` keys (see examples below).
+     - Columns to show in the list. The first element decides the form of all of them: if it
+       is a string, every element is a field name or a ``(pk_path, field_name)`` tuple; otherwise
+       every element is a dict with ``field_name`` and ``datalist_column`` keys (see examples
+       below). Do not start with a tuple, or the whole list is read as dicts.
    * - ``list_display_header``
      - ``{}``
      - Override header configuration for columns defined by field name.
    * - ``list_display_mobile``
-     - ``None``
-     - Alternative column list for mobile devices.
+     - ``[]``
+     - Alternative column list for mobile devices, used when not empty.
    * - ``extra_header``
      - ``{}``
      - Simplified header customization dict (see Basic Usage).
@@ -205,17 +222,25 @@ List Configuration
      - ``[]``
      - Fields editable directly in the list view.
    * - ``list_editable_mode``
-     - ``None``
-     - Editable list mode configuration.
+     - ``'field'``
+     - Declared but not read by the package.
+   * - ``list_lookup_paths``
+     - ``[]``
+     - Extra ORM paths the client may filter and sort on, passed to the list as ``lookup_paths``.
+       The columns of ``list_display`` are always allowed; a filter or a sort on an undeclared
+       path gets a 400.
+   * - ``list_select_related``
+     - ``[]``
+     - FK and one-to-one fields passed to ``select_related`` by ``get_queryset``.
+   * - ``list_prefetch_related``
+     - ``[]``
+     - M2M and reverse FK fields passed to ``prefetch_related`` by ``get_queryset``.
    * - ``ordering``
      - ``None``
      - Default ordering for the list queryset.
    * - ``actions``
      - ``[]``
      - List of action functions for bulk operations.
-   * - ``actions_style``
-     - ``None``
-     - Visual style for the actions toolbar.
    * - ``enable_actions``
      - ``True``
      - Whether to show the actions toolbar.
@@ -264,7 +289,7 @@ Row and Column Behavior
      - ``None``
      - Row field that hides the delete button on the rows where it is true. The field must be in ``list_display``.
    * - ``enable_column_webgis``
-     - ``False``
+     - ``True``
      - Show a GIS/map column in the list.
 
 
@@ -382,6 +407,19 @@ Form and Inlines
         """Return the actions dict for the list view."""
         pass
 
+List hooks, forwarded to the list view only when defined on the admin:
+
+.. code-block:: python
+
+    def get_footer(self, view):
+        """Return the footer values, {'<field_name>_footer': value}."""
+
+    def get_choices_filters(self, view, empty=False):
+        """Return the options of the select filters of the columns."""
+
+    def get_adjust_row_height(self, view, request):
+        """Return True to fit the row height to its content."""
+
 **Example - Filter form fields based on session:**
 
 .. code-block:: python
@@ -425,6 +463,17 @@ These methods are called during the create/update save sequence:
         """Called AFTER all forms (main + inlines) are saved."""
         pass
 
+    def forms_valid(self, view, form, inlines, **kwargs):
+        """Replaces the whole save sequence (warnings, hooks above, save, response)."""
+        pass
+
+    def inlines_save(self, view, inlines):
+        """Saves the inlines. Return a response to stop the save and send it."""
+        pass
+
+The admin forwards each hook only if you define it. The view versions send the view signals
+and write the ``LogEntry``, so call them with ``super(view.__class__, view)`` as in the example.
+
 **Example - Set fields from session on create:**
 
 .. code-block:: python
@@ -438,17 +487,34 @@ These methods are called during the create/update save sequence:
             form.instance.user_id = view.request.session['user_pk']
         return super(view.__class__, view).pre_forms_valid(form, inlines, **kwargs)
 
-Delete hooks:
+The admin does not forward any delete hook: ``pre_delete_valid`` or ``post_delete_valid``
+defined on the admin are never called. To run code around a delete, set ``delete_view`` to a
+``WebixDeleteView`` subclass. Like the other views in `View Overrides`_, it is used as it is: it
+does not get the url names, queryset, permissions or login check of the admin, so give them to it:
 
 .. code-block:: python
 
-    def pre_delete_valid(self, view, **kwargs):
-        """Called before the object is deleted."""
-        pass
+    from django.utils.decorators import method_decorator
+    from django_webix.utils.decorators import script_login_required
+    from django_webix.views import WebixDeleteView
 
-    def post_delete_valid(self, view, **kwargs):
-        """Called after the object is deleted."""
-        pass
+    @method_decorator(script_login_required, name='dispatch')
+    class OrderDeleteView(WebixDeleteView):
+        model = Order
+        url_pattern_list = 'dwadmin:myapp.order.list'
+        url_pattern_update = 'dwadmin:myapp.order.update'
+
+        def pre_delete_valid(self, **kwargs):
+            """Called before the object is deleted."""
+            super().pre_delete_valid(**kwargs)
+
+        def post_delete_valid(self, **kwargs):
+            """Called after the delete; the deleted data is in self.copied_object."""
+            super().post_delete_valid(**kwargs)
+
+    @admin.register(Order, site=site)
+    class OrderAdmin(admin.ModelWebixAdmin):
+        delete_view = OrderDeleteView
 
 
 Permission Methods
@@ -475,7 +541,7 @@ Permission Methods
         """Return False if only_superuser_views is set and the user is not a superuser.
         The generated views check it before every other permission."""
 
-    def get_model_perms(self, request, view=None):
+    def get_model_perms(self, request):
         """Return a dict of all permissions: {'add': bool, 'change': bool,
         'delete': bool, 'view': bool}."""
 
@@ -514,9 +580,12 @@ Failure related objects methods return instances that prevent an operation:
 .. code-block:: python
 
     def get_failure_add_related_objects(self, request):
-    def get_failure_change_related_objects(self, request):
+    def get_failure_change_related_objects(self, request, obj=None):
     def get_failure_delete_related_objects(self, request, obj=None):
-    def get_failure_view_related_objects(self, request):
+    def get_failure_view_related_objects(self, request, obj=None):
+
+Unlike the other admin methods they receive no ``view``: the views call the admin method
+directly.
 
 
 URL Methods
@@ -658,13 +727,13 @@ The ``get_urls()`` method generates URL patterns for all enabled views:
             ))
         if self.enable_url_delete:
             _urls.append(path(
-                _prefix + '<int:pk>/delete/',
+                _prefix + '<str:pk>/delete/',
                 self.get_delete_view().as_view(),
                 name=self.get_url_pattern_delete()
             ))
         if self.enable_url_update:
             _urls.append(path(
-                _prefix + '<int:pk>/update/',
+                _prefix + '<str:pk>/update/',
                 self.get_change_view().as_view(),
                 name=self.get_url_pattern_update()
             ))
@@ -755,7 +824,7 @@ A comprehensive admin registration showing common patterns:
         enable_json_loading = True
         paginate_count_default = 50
         enable_column_copy = False
-        order_by = ['-created_date']
+        ordering = ['-created_date']
         actions = [multiple_delete_action]
 
         # Copy

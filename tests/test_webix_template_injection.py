@@ -5,8 +5,9 @@ so a name like CODE runs in the session of whoever opens the page. Many views al
 The tests take the JavaScript the package renders, decode it as the browser does and give it to the real Webix in
 Chromium: nothing runs, no element is created and the page shows the text as it was typed.
 
-The browser tests need playwright (`uv run --with playwright ...`) and Webix: the folder with `webix.min.js` and
-`webix.min.css` goes in the environment variable DJANGO_WEBIX_TEST_WEBIX. Without them they are skipped.
+The browser tests need playwright (`uv run --with playwright ...`) and Webix: the folder of the Webix distribution,
+with `webix.min.js`, `webix.min.css` and `skins/compact.min.css`, goes in the environment variable
+DJANGO_WEBIX_TEST_WEBIX. Without them they are skipped.
 """
 
 import datetime

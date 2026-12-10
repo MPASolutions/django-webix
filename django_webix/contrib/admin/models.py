@@ -44,8 +44,8 @@ class WebixAdminMenuAbstract(DALMPTTModel):
         return ""
 
     def get_label(self, language: str) -> str:
-        # NB: ``.all()`` con il filtro sulla lingua in Python, non ``.filter(language=...)``:
-        # solo così AdminWebixSite.get_menu_list) puó usare prefetch_related.
+        # NB: ``.all()`` with the language filter in Python, not ``.filter(language=...)``:
+        # only this way AdminWebixSite.get_menu_list can use prefetch_related.
         for translation in self.webixadminmenulanguage_set.all():
             if translation.language == language and translation.label:
                 return translation.label

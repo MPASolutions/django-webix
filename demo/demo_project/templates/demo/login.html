@@ -1,0 +1,11 @@
+{% extends "django_webix/admin/login.html" %}
+{% load i18n %}
+
+{% block extra_post_form %}
+{
+    view: "template",
+    borderless: true,
+    autoheight: true,
+    template: '<div style="text-align:center;color:#475466;">{{ _("Demo user: demo, password: demo. Load it with: python manage.py demo_data")|escapejs }}</div>'
+},
+{% endblock %}

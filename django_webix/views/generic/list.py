@@ -1,5 +1,4 @@
 import re
-from collections import OrderedDict
 from collections.abc import Callable
 from copy import deepcopy
 
@@ -1010,7 +1009,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         Returns:
             list: A list of menu items, where each item is either an action or a group of actions.
         """
-        _menus = OrderedDict()
+        _menus = {}
         _no_group = []
         # default actions
         for action_key, action in self.get_actions().items():
@@ -1139,8 +1138,8 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
 
         Args:
             request: The HTTP request object.
-            *args: Variable-length argument list.
-            **kwargs: Arbitrary keyword arguments.
+            ``*args``: Variable-length argument list.
+            ``**kwargs``: Arbitrary keyword arguments.
 
         Returns:
             HttpResponse: The response from the update view.
@@ -1247,7 +1246,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         return self.get(request, *args, **kwargs)
 
     def get(self, request, *args, **kwargs) -> HttpResponse:
-        return super(WebixListView, self).get(request, *args, **kwargs)
+        return super().get(request, *args, **kwargs)
 
     def get_total_count(self, queryset: QuerySet) -> int:
         """
@@ -1348,7 +1347,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
 
         Raises:
             PermissionDenied: If the action is not available to the user or a required
-                permission is denied.
+            permission is denied.
             Http404: If a declared permission does not exist on this class.
         """
         action_function = self.get_request_action()
@@ -1383,8 +1382,8 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         or standard template rendering based on the request type.
 
         Args:
-            *args: Variable-length argument list.
-            **kwargs: Arbitrary keyword arguments.
+            ``*args``: Variable-length argument list.
+            ``**kwargs``: Arbitrary keyword arguments.
 
         Returns:
             HttpResponse: The response from the appropriate handler.
@@ -1401,7 +1400,7 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         elif self.is_update_request:  # added for row list update
             return self.get_update_view(self.request, *args, **kwargs)
         else:  # standard response with js webix template structure
-            return super(WebixListView, self).dispatch(*args, **kwargs)
+            return super().dispatch(*args, **kwargs)
 
     def get_context_data(self, **kwargs) -> dict:
         """
@@ -1411,12 +1410,12 @@ class WebixListView(WebixBaseMixin, WebixPermissionsMixin, WebixUrlMixin, ListVi
         Webix integration, such as fields, actions, permissions, and pagination settings.
 
         Args:
-            **kwargs: Arbitrary keyword arguments.
+            ``**kwargs``: Arbitrary keyword arguments.
 
         Returns:
             dict: The context data for the template.
         """
-        context = super(WebixListView, self).get_context_data(**kwargs)
+        context = super().get_context_data(**kwargs)
         self.object = None  # bypass for mixin permissions functions
         context.update(self.get_context_data_webix_permissions(request=self.request, obj=self.object))
         context.update(self.get_context_data_webix_url(request=self.request, obj=self.object))

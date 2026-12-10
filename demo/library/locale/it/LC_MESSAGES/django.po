@@ -1,0 +1,437 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: django-webix\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-26 12:30+0100\n"
+"PO-Revision-Date: 2026-11-26 12:32+0100\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps.py:10
+msgid "Library"
+msgstr "Biblioteca"
+
+#: examples/admin_authors.py:20
+msgid "Authors"
+msgstr "Autori"
+
+#: examples/admin_authors.py:29 examples/admin_books.py:21
+#: examples/list_books.py:40
+msgid "Books"
+msgstr "Libri"
+
+#: examples/admin_authors.py:52 templates/library/book_detail.js:26
+msgid "Genres"
+msgstr "Generi"
+
+#: examples/admin_books.py:31 examples/contrib_validator.py:29
+#: examples/list_books.py:61 templates/library/contrib_validator.js:68
+msgid "Author"
+msgstr "Autore"
+
+#: examples/contrib_extra_fields.py:21
+msgid "Members"
+msgstr "Soci"
+
+#: examples/contrib_filter.py:18
+msgid "Books with saved filters"
+msgstr "Libri con filtri salvati"
+
+#: examples/contrib_validator.py:28 examples/list_books.py:52
+#: templates/library/book_detail.js:41
+#: templates/library/contrib_validator.js:67
+msgid "Title"
+msgstr "Titolo"
+
+#: examples/contrib_validator.py:30 models.py:56
+#: templates/library/book_detail.js:27
+#: templates/library/contrib_validator.js:69
+msgid "ISBN"
+msgstr "ISBN"
+
+#: examples/contrib_validator.py:31 examples/list_books.py:69
+#: templates/library/book_detail.js:28
+#: templates/library/contrib_validator.js:70
+msgid "Published"
+msgstr "Pubblicato"
+
+#: examples/contrib_validator.py:32 examples/list_books.py:77
+#: templates/library/book_detail.js:29
+#: templates/library/contrib_validator.js:71
+msgid "Pages"
+msgstr "Pagine"
+
+#: examples/contrib_validator.py:33 examples/list_books.py:87
+#: templates/library/book_detail.js:30
+#: templates/library/contrib_validator.js:72
+msgid "Price"
+msgstr "Prezzo"
+
+#: examples/contrib_validator.py:39
+msgid "No author with this name in the library"
+msgstr "Nessun autore con questo nome nella biblioteca"
+
+#: examples/contrib_validator.py:46
+msgid "An ISBN is made of digits only"
+msgstr "Un ISBN è fatto solo di cifre"
+
+#: examples/contrib_validator.py:48
+msgid "A book with this ISBN is already in the library"
+msgstr "Un libro con questo ISBN è già nella biblioteca"
+
+#: examples/contrib_validator.py:66
+msgid "File"
+msgstr "File"
+
+#: examples/contrib_validator.py:68
+msgid "Mode"
+msgstr "Modalità"
+
+#: examples/contrib_validator.py:69
+msgid "Check only"
+msgstr "Solo controllo"
+
+#: examples/contrib_validator.py:69
+msgid "Check and import"
+msgstr "Controlla e importa"
+
+#: examples/form_books.py:37 examples/wizard_book.py:87
+msgid "Book"
+msgstr "Libro"
+
+#: examples/form_books.py:40
+msgid "Edition"
+msgstr "Edizione"
+
+#: examples/list_books.py:20
+msgid "Mark as unavailable"
+msgstr "Segna come non disponibile"
+
+#: examples/list_books.py:27
+#, python-format
+msgid "%(count)d book marked as unavailable."
+msgid_plural "%(count)d books marked as unavailable."
+msgstr[0] "%(count)d libro segnato come non disponibile."
+msgstr[1] "%(count)d libri segnati come non disponibili."
+
+#: examples/list_books.py:96
+msgid "Available"
+msgstr "Disponibile"
+
+#: examples/list_books.py:97
+msgid "Yes"
+msgstr "Sì"
+
+#: examples/list_books.py:98
+msgid "No"
+msgstr "No"
+
+#: examples/nested_admin.py:16
+msgid "Books with paragraphs"
+msgstr "Libri con paragrafi"
+
+#: examples/wizard_admin.py:15
+msgid "Books in steps"
+msgstr "Libri a passi"
+
+#: examples/wizard_book.py:88
+msgid "Title, author and ISBN are required; the next steps are optional"
+msgstr ""
+"Titolo, autore e ISBN sono obbligatori; i passi successivi sono facoltativi"
+
+#: examples/wizard_book.py:97
+msgid "Details"
+msgstr "Dettagli"
+
+#: examples/wizard_book.py:98
+msgid "The edition of the book"
+msgstr "L'edizione del libro"
+
+#: examples/wizard_book.py:107
+msgid "Chapters"
+msgstr "Capitoli"
+
+#: examples/wizard_book.py:108
+msgid "What the book tells and its chapters: Add a row for each chapter"
+msgstr ""
+"Di cosa parla il libro e i suoi capitoli: aggiungi una riga per ogni "
+"capitolo"
+
+#: examples/wizard_book.py:112
+msgid "Next: a review"
+msgstr "Avanti: una recensione"
+
+#: examples/wizard_book.py:119
+msgid "Review"
+msgstr "Recensione"
+
+#: examples/wizard_book.py:120
+msgid "A first review of the book, or No review to go on without it"
+msgstr ""
+"Una prima recensione del libro, oppure Nessuna recensione per proseguire "
+"senza"
+
+#: examples/wizard_book.py:124
+msgid "No review"
+msgstr "Nessuna recensione"
+
+#: examples/wizard_book.py:141
+msgid "Summary"
+msgstr "Riepilogo"
+
+#: examples/wizard_book.py:142
+msgid ""
+"Check the book: Edit opens a step, the button at the bottom right writes "
+"everything"
+msgstr ""
+"Controlla il libro: Modifica apre un passo, il pulsante in basso a destra "
+"scrive tutto"
+
+#: examples/wizard_book.py:155
+msgid "Save the book"
+msgstr "Salva il libro"
+
+#: models.py:9 models.py:27 models_contrib.py:13
+msgid "name"
+msgstr "nome"
+
+#: models.py:13
+msgid "genre"
+msgstr "genere"
+
+#: models.py:14 models.py:55
+msgid "genres"
+msgstr "generi"
+
+#: models.py:28
+msgid "birth year"
+msgstr "anno di nascita"
+
+#: models.py:29
+msgid "country"
+msgstr "paese"
+
+#: models.py:30
+msgid "biography"
+msgstr "biografia"
+
+#: models.py:34 models.py:54
+msgid "author"
+msgstr "autore"
+
+#: models.py:35
+msgid "authors"
+msgstr "autori"
+
+#: models.py:53 models.py:87 models.py:111
+msgid "title"
+msgstr "titolo"
+
+#: models.py:57
+msgid "published"
+msgstr "pubblicato"
+
+#: models.py:58
+msgid "pages"
+msgstr "pagine"
+
+#: models.py:59
+msgid "price"
+msgstr "prezzo"
+
+#: models.py:60
+msgid "available"
+msgstr "disponibile"
+
+#: models.py:61
+msgid "cover"
+msgstr "copertina"
+
+#: models.py:62
+msgid "description"
+msgstr "descrizione"
+
+#: models.py:66 models.py:85 models.py:130
+msgid "book"
+msgstr "libro"
+
+#: models.py:67
+msgid "books"
+msgstr "libri"
+
+#: models.py:86
+msgid "number"
+msgstr "numero"
+
+#: models.py:88
+msgid "summary"
+msgstr "riassunto"
+
+#: models.py:90
+msgid "position"
+msgstr "posizione"
+
+#: models.py:94 models.py:109
+msgid "chapter"
+msgstr "capitolo"
+
+#: models.py:95
+msgid "chapters"
+msgstr "capitoli"
+
+#: models.py:112
+msgid "lines"
+msgstr "righe"
+
+#: models.py:116
+msgid "paragraph"
+msgstr "paragrafo"
+
+#: models.py:117
+msgid "paragraphs"
+msgstr "paragrafi"
+
+#: models.py:131
+msgid "reviewer"
+msgstr "recensore"
+
+#: models.py:132
+msgid "rating"
+msgstr "voto"
+
+#: models.py:133
+msgid "date"
+msgstr "data"
+
+#: models.py:134
+msgid "comment"
+msgstr "commento"
+
+#: models.py:138
+msgid "review"
+msgstr "recensione"
+
+#: models.py:139
+msgid "reviews"
+msgstr "recensioni"
+
+#: models_contrib.py:14
+msgid "email"
+msgstr "email"
+
+#: models_contrib.py:15
+msgid "phone"
+msgstr "telefono"
+
+#: models_contrib.py:16
+msgid "city"
+msgstr "città"
+
+#: models_contrib.py:17
+msgid "joined"
+msgstr "iscritto dal"
+
+#: models_contrib.py:21
+msgid "member"
+msgstr "socio"
+
+#: models_contrib.py:22
+msgid "members"
+msgstr "soci"
+
+#: templates/library/book_detail.js:31
+msgid "Rating"
+msgstr "Voto"
+
+#: templates/library/book_detail.js:31
+#, python-format
+msgid "%(counter)s review"
+msgid_plural "%(counter)s reviews"
+msgstr[0] "%(counter)s recensione"
+msgstr[1] "%(counter)s recensioni"
+
+#: templates/library/book_detail.js:40
+msgid "Chapter"
+msgstr "Capitolo"
+
+#: templates/library/contrib_outbox.js:8
+msgid "Outbox"
+msgstr "Posta in uscita"
+
+#: templates/library/contrib_outbox.js:13
+msgid "Reload"
+msgstr "Ricarica"
+
+#: templates/library/contrib_outbox.js:65
+msgid "From"
+msgstr "Da"
+
+#: templates/library/contrib_outbox.js:66
+msgid "To"
+msgstr "A"
+
+#: templates/library/contrib_outbox.js:67
+msgid "Files"
+msgstr "File"
+
+#: templates/library/contrib_outbox.js:81
+msgid ""
+"No mail sent since the server started. Send a message from Sender or ask for"
+" a password reset."
+msgstr ""
+"Nessuna mail inviata dall'avvio del server. Invia un messaggio da Sender o "
+"chiedi un reset della password."
+
+#: templates/library/contrib_validator.js:11
+msgid "Import books from Excel or CSV"
+msgstr "Importa libri da Excel o CSV"
+
+#: templates/library/contrib_validator.js:12
+msgid ""
+"One book per row, with the columns title, author, isbn, published, pages and"
+" price. The author must already be in the library."
+msgstr ""
+"Un libro per riga, con le colonne title, author, isbn, published, pages e "
+"price. L'autore deve essere già nella biblioteca."
+
+#: templates/library/contrib_validator.js:14
+msgid "Sample file"
+msgstr "File di esempio"
+
+#: templates/library/contrib_validator.js:16
+msgid "Sample file with an error on every row"
+msgstr "File di esempio con un errore su ogni riga"
+
+#: templates/library/contrib_validator.js:34
+msgid "Read the file"
+msgstr "Leggi il file"
+
+#: templates/library/contrib_validator.js:60
+#, python-format
+msgid "%(counter)s book imported."
+msgid_plural "%(counter)s books imported."
+msgstr[0] "%(counter)s libro importato."
+msgstr[1] "%(counter)s libri importati."
+
+#: templates/library/contrib_validator.js:60
+#, python-format
+msgid ""
+"%(counter)s valid row, nothing saved: choose Check and import to add it."
+msgid_plural ""
+"%(counter)s valid rows, nothing saved: choose Check and import to add them."
+msgstr[0] ""
+"%(counter)s riga valida, niente salvato: scegli Controlla e importa per "
+"aggiungerla."
+msgstr[1] ""
+"%(counter)s righe valide, niente salvato: scegli Controlla e importa per "
+"aggiungerle."

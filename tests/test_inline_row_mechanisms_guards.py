@@ -293,39 +293,38 @@ def test_panel_stacked_inline_40_rows_with_initial_costs_as_much_as_without():
 
 
 @pytest.mark.django_db
-def test_le_righe_nascoste_dalla_paginazione_restano_nel_form_data():
+def test_rows_hidden_by_paging_stay_in_the_form_data():
     """
-    Il submit (``toolbar_form_save.js``) itera ``value.elements`` e fa
-    ``form_data.append(elementAttributes.name, el.getValue())`` per ognuno, senza nessun
-    filtro su visibilita'. Qui la prova e' che il template di submit non introduce un
-    filtro di questo tipo: se qualcuno lo aggiungesse in futuro (es. per "ottimizzare" il
-    payload), le righe fuori pagina o dentro un pannello chiuso smetterebbero di essere
-    salvate senza che nessun test esistente se ne accorga.
+    The submit (``toolbar_form_save.js``) iterates ``value.elements`` and runs
+    ``form_data.append(elementAttributes.name, el.getValue())`` for each of them, with no
+    filter on visibility. The proof here is that the submit template adds no such filter:
+    if someone added it in the future (e.g. to "optimize" the payload), the rows out of the
+    page or inside a closed panel would stop being saved without any existing test noticing.
     """
     js = render_to_string("django_webix/include/toolbar_form_save.js", {"form": ChapterForm()})
-    assert "isVisible" not in js, "un filtro di visibilita' qui farebbe perdere le righe fuori pagina"
+    assert "isVisible" not in js, "a visibility filter here would lose the rows out of the page"
     assert "form_data.append(elementAttributes.name, el.getValue())" in js
 
 
 @pytest.mark.django_db
-def test_label_ostile_nel_campo_non_viene_scappata_html_ma_e_preesistente():
+def test_hostile_field_label_is_not_html_escaped_as_before():
     """
-    Non e' un difetto introdotto da questa MR: la label di un campo finisce nel JSON del
-    form con json.dumps (che scappa la sintassi JS, non l'HTML), esattamente come faceva
-    prima del commit. Qui si documenta il comportamento con una prova, cosi' resta scritto
-    da qualche parte invece che nella sola nota di review.
+    Not a defect of this change: the label of a field ends in the JSON of the form through
+    json.dumps (which escapes the JS syntax, not the HTML), exactly as before. The test
+    documents the behavior with a proof, so that it is written somewhere and not only in a
+    review note.
     """
 
     class InjForm(WebixForm):
-        campo = django_forms.CharField(label="<img src=x onerror=alert(1)>", required=False)
+        field = django_forms.CharField(label="<img src=x onerror=alert(1)>", required=False)
 
     rendered = InjForm().as_webix()
     parsed = json.loads("[" + rendered + "]")
     assert parsed[0]["label"] == "<img src=x onerror=alert(1)>"
 
 
-def test_collapsible_group_group_id_non_iniettato_come_html():
-    """collapsible_group non introduce un canale nuovo di escaping rispetto al resto del framework."""
+def test_collapsible_group_group_id_not_injected_as_html():
+    """collapsible_group adds no new escaping channel compared with the rest of the framework."""
     from django_webix.forms import collapsible_group
 
     group = collapsible_group("<b>x</b>", [], group_id="mine")

@@ -53,6 +53,15 @@ function form_validate_show_invalid(form, names) {
 function form_validate(webix_id) {
     var form_data_webix_elements = [];
     form_data_webix_elements.push($$(webix_id));
+    // the nested rows in the windows of the rows: the window is not inside the form. Those of a row marked for
+    // deletion are not saved, their window is not checked nor opened
+    if (typeof dw_nested_forms === "function") {
+        $.each(dw_nested_forms(webix_id), function (index, nested_form) {
+            if (!dw_nested_form_deleted(nested_form)) {
+                form_data_webix_elements.push(nested_form);
+            }
+        });
+    }
 
     var status = true;
 
@@ -65,8 +74,14 @@ function form_validate(webix_id) {
         var valid = value.validate({hidden: true, disabled: true});
         value.detachEvent(event_id);
         if (valid == false) {
+            // the first window with an error opens: one window at a time
+            if (value.config.dw_main_form && status) {
+                value.getTopParentView().show();
+            }
+            if (status || !value.config.dw_main_form) {
+                form_validate_show_invalid(value, invalid);
+            }
             status = false;
-            form_validate_show_invalid(value, invalid);
         }
     });
 

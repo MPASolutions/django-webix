@@ -5,7 +5,6 @@ CONF is replaced with a configuration whose recipient is dwsender.Customer and w
 the keys apps.ready() would fill in."""
 
 import copy
-from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -166,7 +165,7 @@ class TestSend:
 
         message_sent = MessageSent.objects.create(send_method=STORAGE_SEND_METHOD, user=user)
         recipients = {"valids": [], "duplicates": [], "invalids": []}
-        with patch.object(send_utils, "settings", SimpleNamespace(INSTALLED_APPS=["django_webix"])):
+        with patch("django.apps.apps.is_installed", return_value=False):
             with pytest.raises(Exception, match="Django Webix Sender is not in INSTALLED_APPS"):
                 send_utils.send(recipients, "Oggetto", "Corpo", message_sent)
 

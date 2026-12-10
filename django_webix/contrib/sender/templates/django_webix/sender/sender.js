@@ -31,6 +31,26 @@ function DjangoWebixSender() {
         }
         sender_window = create_window(recipients, default_text);
         sender_window.show();
+        // typing, pasting and cutting all fire an input event, which bubbles up to the window
+        webix.event(sender_window.$view, "input", count_characters);
+        count_characters();
+    }
+
+    /**
+     * Writes under the text the characters of the message, attachments links included, and the SMS it takes
+     */
+    var count_characters = function () {
+        var count = $$("django-webix-sender-form-body").getValue().length;
+        if ($$('django-webix-sender-form-attachments_list') !== undefined) {
+            count += $$('django-webix-sender-form-attachments_list').count() * {{ lenght_attachment_url }};
+        }
+        var messaggi = "";
+        if ($$("django-webix-sender-form-send_methods").getValue().split(',').filter(function (e) {return e.startsWith('skebby.')}).length > 0) {
+            if ((count / 160) > 1) {
+                messaggi = " / " + (Math.floor(count / 153) + 1) + " {{ _("messages")|escapejs }}";
+            }
+        }
+        $$("django-webix-sender-form-length").setValue(count + " {{ _("characters")|escapejs }}" + messaggi);
     }
 
     /**
@@ -126,24 +146,7 @@ function DjangoWebixSender() {
             id: 'django-webix-sender-form-body',
             name: 'body',
             height: 150,
-            value: default_text !== undefined ? default_text : '',
-            on: {
-                onKeyPress: function () {
-                    webix.delay(function () {
-                        var count = $$("django-webix-sender-form-body").getValue().length;
-                        if($$('django-webix-sender-form-attachments_list') !== undefined){
-                            count += $$('django-webix-sender-form-attachments_list').count() * {{ lenght_attachment_url }};
-                        }
-                        var messaggi = "";
-                        if($$("django-webix-sender-form-send_methods").getValue().split(',').filter(function(e) {return e.startsWith('skebby.') }).length > 0) {
-                            if ((count / 160) > 1) {
-                                messaggi = " / " + (Math.floor(count / 153) + 1) + " {{ _("messages")|escapejs }}";
-                            }
-                        }
-                        $$("django-webix-sender-form-length").setValue(count + " {{ _("characters")|escapejs }}" + messaggi);
-                    });
-                }
-            }
+            value: default_text !== undefined ? default_text : ''
         });
         elements.push({
             view: "label",
@@ -161,7 +164,7 @@ function DjangoWebixSender() {
                 hidden: initialSendMethods.filter(function(e) {return e.startsWith('skebby.') || e.startsWith('email.') || e.startsWith('storage.')}).length === 0,
                 on: {
                     onAfterFileAdd: function () {
-                        $$('django-webix-sender-form-body').callEvent('onKeyPress');
+                        count_characters();
                     }
                 }
             });

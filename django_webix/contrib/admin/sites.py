@@ -6,6 +6,7 @@ from weakref import WeakSet
 
 from django.apps import apps
 from django.contrib.auth import REDIRECT_FIELD_NAME, get_user_model
+from django.contrib.auth.decorators import login_not_required
 from django.core.exceptions import ImproperlyConfigured
 from django.db.models import Q, QuerySet
 from django.db.models.base import ModelBase
@@ -199,7 +200,7 @@ class AdminWebixSite:
                     # Instantiate the admin class to save in the registry
                     self._registry[(model, prefix)] = admin_class(model, self)
                 # else:
-                #     raise Exception(model, 'errore swap')
+                #     raise Exception(model, 'swap error')
 
     def unregister(self, model_or_iterable: type | list[tuple[type, str | None]], prefix: str | None = None):
         """
@@ -307,8 +308,8 @@ class AdminWebixSite:
             out = queryset.values_list("pk", flat=True)
         else:
             out = []
-            # select_related("model"): sotto si legge el.model.app_label, che senza join
-            # costerebbe una query per voce di menu.
+            # select_related("model"): el.model.app_label is read below, which without a join
+            # would cost a query per menu item.
             for el in (
                 queryset.filter(enabled=True)
                 .filter(Q(active_all=True) | Q(groups__in=user.groups.all()))
@@ -322,18 +323,18 @@ class AdminWebixSite:
         return out
 
     def menu_children_map(self, available_ids: list[int]) -> dict[int | None, list]:
-        """``{parent_id: [voci figlie]}`` per tutte le voci disponibili, con UNA query.
+        """``{parent_id: [child items]}`` for all the available items, with ONE query.
 
-        Alternativa alla query-per-nodo che ``get_tree`` faceva in ricorsione (una per
-        voce, più una per la label tradotta e una per il ContentType: su un menu di 60
-        voci erano ~170 query, per lo più costo Python di Django, non SQL).
+        Replaces the query per node that ``get_tree`` ran in recursion (one per item,
+        plus one for the translated label and one for the ContentType: a menu of 60
+        items took ~170 queries, mostly Python cost of Django, not SQL).
 
-        ``select_related("model")`` copre ``node.model``/``get_url``,
-        ``prefetch_related("webixadminmenulanguage_set")`` copre ``get_label`` (che per
-        questo filtra la lingua in Python, vedi WebixAdminMenuAbstract.get_label).
-        L'iterazione in ordine ``(tree_id, lft)`` è ciò che conserva l'ordine MPTT: ogni
-        lista di figli lo eredita dall'ordine di inserimento. Le radici stanno sotto la
-        chiave ``None`` (parent_id nullo == level 0).
+        ``select_related("model")`` covers ``node.model``/``get_url``,
+        ``prefetch_related("webixadminmenulanguage_set")`` covers ``get_label`` (which for
+        this reason filters the language in Python, see WebixAdminMenuAbstract.get_label).
+        Iterating in ``(tree_id, lft)`` order is what keeps the MPTT order: every list of
+        children inherits it from the insertion order. The roots are under the key
+        ``None`` (null parent_id == level 0).
         """
         children_map: dict[int | None, list] = {}
         for node in (
@@ -460,7 +461,7 @@ class AdminWebixSite:
             # ################################################ user update ############################################
             path("account/update/", views.UserUpdate.as_view(), name="account_update"),
             # ############################################ Reset password by email ####################################
-            # nessuna di queste view deve essere sotto wrap perche si deve poter accedere anche non essendo loggati
+            # none of these views goes under wrap: they must be reachable without being logged in
             path("password_reset/", self.password_reset, name="password_reset"),
             # OLD
             # path('reset/<uidb64>/<token>/', self.password_reset_confirm, name='password_reset_confirm'),
@@ -607,6 +608,7 @@ class AdminWebixSite:
         request.current_app = self.name
         return PasswordChangeDoneView.as_view(**defaults)(request)
 
+    @login_not_required
     def password_reset(self, request: HttpRequest, extra_context: dict | None = None) -> HttpResponse:
         """
         Handle the "reset password" task -- both form display and validation.
@@ -636,12 +638,13 @@ class AdminWebixSite:
             "form_class": forms.WebixPasswordResetForm,
             "success_url": reverse_lazy(f"{self.urls_namespace}:password_reset_done"),
             "extra_context": {**self.each_context(request), **(extra_context or {})},
+            "extra_email_context": {**self.each_context(request), **(extra_context or {})},
         }
 
         request.current_app = self.name
-        PasswordResetView.extra_email_context = {**self.each_context(request), **(extra_context or {})}
         return PasswordResetView.as_view(**defaults)(request)
 
+    @login_not_required
     def password_reset_done(self, request: HttpRequest, extra_context: dict | None = None) -> HttpResponse:
         """
         Handle the "reset password" task -- both form display and validation.
@@ -681,6 +684,7 @@ class AdminWebixSite:
     #         template_name='django_webix/admin/account/password_reset_confirm.js'
     #     )(request)
 
+    @login_not_required
     def password_reset_complete(self, request: HttpRequest, extra_context: dict | None = None) -> HttpResponse:
 
         from django.contrib.auth.views import PasswordResetCompleteView
@@ -725,12 +729,13 @@ class AdminWebixSite:
                 "site_title": self.get_site_title(request),
                 **(extra_context or {}),
             },
+            "template_name": self.logout_template or "django_webix/admin/logged_out.html",
         }
         request.current_app = self.name
-        LogoutView.template_name = self.logout_template or "django_webix/admin/logged_out.html"
         return LogoutView.as_view(**defaults)(request)
 
     @method_decorator(never_cache)
+    @login_not_required
     def login(self, request: HttpRequest, extra_context: dict | None = None) -> HttpResponse:
         """
         Display the login form for the given HttpRequest.

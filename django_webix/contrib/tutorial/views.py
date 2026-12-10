@@ -86,7 +86,7 @@ class TutorialListView(ListView):
     def get_queryset(
         self, initial_queryset: QuerySet | None = None, apply_translations: bool = True, **kwargs
     ) -> QuerySet:
-        queryset = super(TutorialListView, self).get_queryset(initial_queryset=initial_queryset)
+        queryset = super().get_queryset(initial_queryset=initial_queryset)
 
         # Icon
         queryset = queryset.annotate(icon=F("tutorial_type"))

@@ -1,4 +1,5 @@
 {% load static i18n django_webix_utils %}
+{% blocktrans with username=user|escape_webix asvar title %}Password change for {{ username }}{% endblocktrans %}
 
 webix.ui([], $$("{{ webix_container_id }}"));
 
@@ -12,7 +13,7 @@ $$("{{ webix_container_id }}").addView({
             view: "template",
             type: "header",
             borderless: true,
-            template: '<div style="width:100%; text-align:center;"><strong>{{ _("Cambio password utente")|escapejs }} {{ user|escape_webix|escapejs }}</strong></div>'
+            template: '<div style="width:100%; text-align:center;"><strong>{{ title|escapejs }}</strong></div>'
         }
     ]
 }, 0);
@@ -91,7 +92,9 @@ $$("{{ webix_container_id }}").addView({
                             ]
                         }
                     ]
-                }
+                },
+                {# the layout fills the page under the form: the part left to the container is a white band #}
+                {}
             ]
         },
         {}

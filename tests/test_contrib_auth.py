@@ -7,8 +7,6 @@ from collections.abc import Generator
 
 import pytest
 from django.contrib.auth.models import User
-from django.test import RequestFactory
-
 from django_webix.contrib.auth.forms import WebixPasswordResetForm, WebixSetPasswordForm
 from django_webix.contrib.auth.urls import urlpatterns as auth_urlpatterns
 from django_webix.contrib.auth.views import (
@@ -55,6 +53,25 @@ class TestPasswordResetForm:
         users = list(form.get_users("shared@x.it"))
         assert len(users) == 1
         assert users[0].username == "rp_a"
+
+    def test_get_users_username_is_exact(self):
+        User.objects.create_user(username="rp_case", password="x", email="case@x.it")
+        form = WebixPasswordResetForm(data={"email": "case@x.it", "username": "RP_CASE"})
+        form.is_valid()
+        assert list(form.get_users("case@x.it")) == []
+
+    def test_get_users_username_keeps_the_rules_of_django(self):
+        """The username does not bring back a user that Django leaves out: unusable password, other email"""
+        user = User.objects.create_user(username="rp_nopw", email="nopw@x.it")
+        user.set_unusable_password()
+        user.save()
+        User.objects.create_user(username="rp_other", password="x", email="other@x.it")
+        form = WebixPasswordResetForm(data={"email": "nopw@x.it", "username": "rp_nopw"})
+        form.is_valid()
+        assert list(form.get_users("nopw@x.it")) == []
+        form = WebixPasswordResetForm(data={"email": "nopw@x.it", "username": "rp_other"})
+        form.is_valid()
+        assert list(form.get_users("nopw@x.it")) == []
 
     def test_get_users_excludes_inactive(self):
         User.objects.create_user(username="rp_inactive", password="x", email="ri@x.it", is_active=False)
@@ -114,9 +131,8 @@ class TestViewClasses:
 
 class TestConfirmViewGetUrlSend:
     def test_get_url_send_builds_url_with_kwargs(self, rf):
-        """Sub-repo include django_webix.contrib.auth.urls quindi reverse() funziona.
-        Il test POC originale aspettava NoReverseMatch perché lì le URL contrib.auth
-        non erano wired in testproject. Qui verifichiamo invece il path costruito.
+        """The test urls include django_webix.contrib.auth.urls, so reverse() works
+        and the test checks the path that is built.
         """
         v = WebixPasswordResetConfirmView()
         v.request = rf.get("/")

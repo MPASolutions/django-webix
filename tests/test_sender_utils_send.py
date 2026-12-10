@@ -4,6 +4,7 @@ the read required and visibility filters, the extra context.
 CONF is replaced with a configuration whose recipient is dwsender.Customer (a DjangoWebixSender) and whose
 email method has every key apps.ready() would fill in; the email goes to the locmem backend."""
 
+import ast
 import copy
 import datetime
 from decimal import Decimal
@@ -15,7 +16,7 @@ from django.contrib.auth.models import User
 from django.contrib.contenttypes.models import ContentType
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.utils import timezone
+from django.utils import timezone, translation
 from django_webix.contrib.sender import utils as sender_utils
 
 EMAIL_FUNCTION = "django_webix.contrib.sender.send_methods.email.send"
@@ -266,6 +267,43 @@ class TestSendMixin:
         assert message_sent.attachments.get().get_short_url() in message_sent.body
         statuses = sorted(message_sent.messagerecipient_set.values_list("status", flat=True))
         assert statuses == ["invalid", "success", "success"]
+
+    @pytest.mark.parametrize(
+        "language, notes",
+        [
+            (
+                "en",
+                [
+                    "Duplicate email Mario bis",
+                    "Email address missing (Senza email), not sent",
+                    "Email luigi@b.it (Luigi) sent successfully",
+                    "Email mario@b.it (Mario) sent successfully",
+                ],
+            ),
+            (
+                "it",
+                [
+                    "Email duplicata Mario bis",
+                    "Email luigi@b.it (Luigi) inviata con successo",
+                    "Email mario@b.it (Mario) inviata con successo",
+                    "Email non presente (Senza email), non inviata",
+                ],
+            ),
+        ],
+    )
+    def test_notes_of_the_recipients_in_the_language_of_the_sender(self, conf, user, customers, language, notes):
+        """The note of each recipient is written in the language of who sends: it is shown as it was saved"""
+        from django_webix.contrib.sender.models import Customer, MessageRecipient
+
+        customers.append(Customer.objects.create(name="Mario bis", email="mario@b.it", user=user))
+        with translation.override(language):
+            sender_utils.send_mixin(
+                EMAIL_SEND_METHOD, None, "Oggetto", "Testo", self.recipients(customers), "1", user=user
+            )
+
+        # extra is a text field: the dict is saved as its repr
+        extras = MessageRecipient.objects.values_list("extra", flat=True)
+        assert sorted(ast.literal_eval(extra)["status"] for extra in extras) == notes
 
     def test_send_without_user(self, conf, customers):
         result, status = sender_utils.send_mixin(

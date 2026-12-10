@@ -161,7 +161,7 @@ def _resolve_recipients_instances(recipients: dict[str, list[int]]) -> list:
     """Resolve the recipient instances (and their related contacts) from a
     `{'<app_label>.<model>': [<id>, ...]}` dict. No request needed, so it can run
     inside a celery task for a deferred (scheduled) send."""
-    # 1.a Recupero la lista delle istanze a cui inviare il messaggio (modello, lista destinatari)
+    # 1.a The instances to send the message to (model, list of recipients)
     _recipients_instance = []
     for key, value in recipients.items():
         app_label, model = key.lower().split(".")
@@ -171,7 +171,7 @@ def _resolve_recipients_instances(recipients: dict[str, list[int]]) -> list:
         _recipients_instance += list(model_class.objects.filter(pk__in=value))
     _recipients_instance = list(set(_recipients_instance))
 
-    # 1.b Recupero i contatti collegati ai destinatari principali
+    # 1.b The contacts linked to the main recipients
     # Iterate over a copy: appended related contacts must not be visited again (a cycle would grow forever)
     for _recipient in list(_recipients_instance):
         if hasattr(_recipient, "get_sms_related"):
@@ -291,7 +291,7 @@ def send_mixin(
     Function to send the message
 
     :param send_method: <skebby|email|storage>.<function>
-    (eg. "skebby.django_webix.contrib.sender.send_methods.email.send_utils")
+        (eg. "skebby.django_webix.contrib.sender.send_methods.email.send_utils")
     :param typology: MessageTypology ID
     :param subject: Subject of message
     :param body: Body of message (email, skebby or storage)
@@ -306,18 +306,18 @@ def send_mixin(
     user = kwargs.get("user")
     files = kwargs.get("files", {})
 
-    # 1. Recupero le istanze dei destinatari (modello, lista destinatari) e i contatti collegati
+    # 1. The instances of the recipients (model, list of recipients) and the linked contacts
     _recipients_instance = _resolve_recipients_instances(recipients)
 
-    # 2. Recupero la funzione per inviare e le sue impostazioni
+    # 2. The send function and its settings
     method, function, send_method_conf = _get_send_method_conf(send_method)
     if send_method_conf is None:
         return {"status": _("Invalid send method")}, 400
 
-    # 3. Creo dizionario dei destinatari
+    # 3. Dictionary of the recipients
     _recipients = _clean_recipients(_recipients_instance, send_method_conf, request)
 
-    # 4 Verifica prima dell'invio (opzionale) -> non crea MessageSent, lo scheduling non interferisce
+    # 4 Check before sending (optional) -> it creates no MessageSent, scheduling does not interfere
     if presend is None:
         presend_check = import_string(send_method_conf["presend_check"])
         result = presend_check(subject, body)
@@ -329,31 +329,31 @@ def send_mixin(
             "invalids": len(_recipients["invalids"]),
         }, 200
 
-    # 5. Creo istanza `MessageAttachment` senza collegarlo alla m2m -> da collegare al passo 5
+    # 5. `MessageAttachment` instances not yet linked to the m2m: the log below links them
     attachments = import_string(CONF["attachments"]["save_function"])(
         files, send_method=send_method, typology=typology, subject=subject, body=body, recipients=_recipients
     )
 
-    # 6. aggiungo il link del file in fondo al corpo
+    # 6. the link of the file at the end of the body
     if len(attachments) > 0:
         attachments_format = import_string(send_method_conf["attachments_format"])
         result = attachments_format(attachments, body)
         if result is not None:
             body = result
 
-    # 7. Creo il log e collego gli allegati
-    # Costo del messaggio
+    # 7. the log, with the attachments linked
+    # Cost of the message
     _cost = 0
     if hasattr(user, "get_cost"):
         _cost = user.get_cost(send_method, context=kwargs.get("extra"))
 
-    # Mittente del messaggio
+    # Sender of the message
     _sender = None
     if hasattr(user, "get_sender"):
         _sender = user.get_sender()
 
-    # Il contesto extra viene persistito subito: serve a risolvere la config (subaccount)
-    # anche senza request (invio schedulato, task di controllo stato)
+    # The extra context is stored at once: it resolves the config (subaccount)
+    # even without a request (scheduled send, status check task)
     message_sent = MessageSent(
         send_method=send_method,
         subject=subject,
@@ -366,7 +366,7 @@ def send_mixin(
     # if CONF['typology_model']['enabled']:
     message_sent.typology_id = typology
 
-    # 8a. Invio programmato: persisto il messaggio e creo il task periodico (one-off) dopo il commit
+    # 8a. Scheduled send: the message is stored and the periodic task (one-off) created after the commit
     if scheduled_at is not None:
         from django_webix.contrib.sender.tasks import schedule_message
 
@@ -385,7 +385,7 @@ def send_mixin(
             "scheduled_at": str(scheduled_at),
         }, 200
 
-    # 8b. Invio immediato
+    # 8b. Immediate send
     message_sent.save()
     message_sent.attachments.add(*attachments)
     return _perform_send(method, function, _recipients, message_sent, request, session_extra=kwargs.get("extra"))

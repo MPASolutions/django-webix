@@ -1,7 +1,6 @@
 from typing import TYPE_CHECKING
 
-import six
-from django.conf import settings
+from django.apps import apps
 
 if TYPE_CHECKING:
     from django.http import HttpRequest
@@ -24,7 +23,7 @@ def send(
 
     from django_webix.contrib.sender.models import MessageRecipient, MessageSent
 
-    if "django_webix.contrib.sender" not in settings.INSTALLED_APPS:
+    if not apps.is_installed("django_webix.contrib.sender"):
         raise Exception("Django Webix Sender is not in INSTALLED_APPS")
 
     # Check the correctness of parameters
@@ -38,9 +37,9 @@ def send(
         or not isinstance(recipients["invalids"], list)
     ):
         raise Exception("`recipients` must be a dict")
-    if not isinstance(subject, six.string_types):
+    if not isinstance(subject, str):
         raise Exception("`subject` must be a string")
-    if not isinstance(body, six.string_types):
+    if not isinstance(body, str):
         raise Exception("`body` must be a string")
     if not isinstance(message_sent, MessageSent):
         raise Exception("`message_sent` must be MessageSent instance")

@@ -26,6 +26,9 @@ if (!isListenerPopstateAdded) {
     isListenerPopstateAdded = true;
 }
 
+{# The messages (errors of a form, notices) open at the bottom right, above the buttons of the form (inlines.css): at the top they covered the commands of the title bar and the tabs under it #}
+webix.message.position = "bottom";
+
 {% cache None "dwx_html" VER %}
 {% include "django_webix/include/utils/html.js" %}
 {% endcache %}

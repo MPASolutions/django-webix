@@ -56,15 +56,17 @@ the filtered queryset of selected objects.
      - Text for the cancel button.
    * - ``form``
      - ``None``
-     - A ``WebixForm`` class to display before executing the action. The form receives
-       ``request`` and ``queryset`` as kwargs. If the form is valid, the action function
-       receives it as the 4th argument.
+     - A ``WebixForm`` class to display before executing the action. To draw the modal the
+       form is built with ``request`` only. When the action runs it is built again with the
+       posted data, ``request`` and ``queryset`` (the selected rows), so ``queryset`` can be
+       missing in ``__init__``. If the form is valid, the action function receives it as the
+       4th argument.
    * - ``icon``
      - ``None``
      - Font Awesome icon class (e.g., ``'fas fa-download'``).
    * - ``group``
      - ``None``
-     - An ``ActionGroup`` for organizing actions into submenus.
+     - An ``ActionsGroup`` for organizing actions into submenus.
    * - ``template_view``
      - ``None``
      - A ``WebixTemplateView`` subclass rendered before execution (e.g., to show
@@ -112,6 +114,18 @@ Additional ``json`` response keys:
     response['Content-Disposition'] = 'attachment; filename="report.pdf"'
     return response
 
+
+Log of the Actions
+------------------
+
+When ``django.contrib.admin`` is installed and the user is authenticated, an action writes a ``LogEntry`` with
+``CHANGE`` for every record it receives, before running, so each record shows it in its history. The message is
+``Action success: <short_description>``, followed by the cleaned data of the form for an action with a form.
+
+The records are read again for the log without the annotations and the ordering of the list and in chunks, so the log
+costs the same queries for 5 or 5000 records. The text of each entry is ``str()`` of the record: a ``__str__`` that
+reads a relation (``f"{self.title} ({self.author})"``) costs one query per record. On models with such a
+``__str__`` and actions on many records, keep ``__str__`` on the fields of the model.
 
 Action Examples
 ---------------
@@ -355,13 +369,13 @@ Download all file/image field attachments from selected objects as a ZIP file.
 Action Groups
 -------------
 
-Organize actions into submenus using ``ActionGroup``:
+Organize actions into submenus using ``ActionsGroup``:
 
 .. code-block:: python
 
-    from django_webix.views.generic.actions_groups import ActionGroup
+    from django_webix.views.generic.actions_groups import ActionsGroup
 
-    export_group = ActionGroup(name='Export', icon='fas fa-file-export', order=10)
+    export_group = ActionsGroup(name='Export', icon='fas fa-file-export', order=10)
 
     @action_config(
         action_key='export_csv',
@@ -391,41 +405,46 @@ Actions in the same group are displayed as a submenu in the actions dropdown.
 JavaScript Custom Actions
 -------------------------
 
-For actions that require a custom JavaScript UI (beyond the built-in modal), override the
-``toolbar_list_actions`` block in the list template:
+For actions that require a custom JavaScript UI (beyond the built-in modal), extend the template
+that builds the actions menu, ``django_webix/include/actions_list.js``, and keep its content with
+``{{ block.super }}``. Replacing the whole ``toolbar_list_actions`` block by hand would drop the
+action groups, the forms, the ``template_view`` and dynamic actions, and the WebGIS entries that
+the default template handles.
 
-.. code-block:: javascript
+``django_webix/include/actions_list.js`` has these blocks:
 
-    {% block toolbar_list_actions %}
-        {% if is_enable_actions %}
+- ``actions_list``: extra entries appended to the actions menu, as Webix menu items
+  (``{id: '...', value: '...'}``).
+- ``action_execute``: body of ``{{ view_prefix }}actions_execute(action, ids, all)``, the function
+  called with the action key, the selected ids and whether every row is selected.
+- ``action_execute_form``: body of the function that opens the modal of a form action. It is
+  inside the loop over the actions, so an override applies to every form action of the list.
 
-            var {{ view_prefix }}actions_list = [
-                {% for action_key,action in actions.items %}
-                    {id: '{{ action_key }}', value: '{{ action.short_description }}'}
-                    {% if not forloop.last %}, {% endif %}
-                {% endfor %}
-            ];
+Write the actions template, then include it from the list template that the view names in
+``template_name``:
 
-            function {{ view_prefix }}actions_execute(action, ids, all) {
-                {% for action_key, action in actions.items %}
-                    if (action == '{{ action_key }}') {
-                        _{{ view_prefix }}action_execute(
-                            '{{ action_key }}', ids, all,
-                            '{{ action.response_type }}',
-                            '{{ action.short_description }}',
-                            '{{ action.modal_title }}',
-                            '{{ action.modal_ok }}',
-                            '{{ action.modal_cancel }}'
-                        )
-                    }
-                    {% if not forloop.last %} else {% endif %}
-                {% endfor %}
-            }
-        {% else %}
-            var {{ view_prefix }}actions_list = undefined;
-            var {{ view_prefix }}actions_execute = undefined;
-        {% endif %}
+.. code-block:: js+django
+
+    {# myapp/product_actions_list.js #}
+    {% extends "django_webix/include/actions_list.js" %}
+
+    {% block action_execute %}
+        if (action == 'export_csv') {
+            open_my_export_window(ids, all);
+            return;
+        }
+        {{ block.super }}
     {% endblock %}
 
-The ``_{{ view_prefix }}action_execute`` function handles the standard confirm/submit flow.
-For custom UIs, replace the ``if`` block for your action with a call to your custom JS function.
+.. code-block:: js+django
+
+    {# myapp/product_list.js #}
+    {% extends "django_webix/generic/list.js" %}
+
+    {% block toolbar_list_actions %}
+        {% include "myapp/product_actions_list.js" %}
+    {% endblock %}
+
+The action stays declared on the view, so it is listed in the menu and the server still checks
+its permissions when your JS posts it. ``_{{ view_prefix }}action_execute(...)`` is the standard
+confirm and submit flow: your function can call it once its own UI is done.

@@ -49,6 +49,11 @@ coverage.xml
 
 # Local test artifacts
 db.sqlite3
+.venv
+demo/.venv
+demo/.vendor
+demo/db.sqlite3
+demo/media
 tests/media/
 media/
 

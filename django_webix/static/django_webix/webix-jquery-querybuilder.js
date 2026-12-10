@@ -14,6 +14,8 @@ webix.ui.jQueryQuerybuilder = webix.protoUI({
         select_placeholder: '------',
         lang_code: 'en',
         webgis_enable: false,
+        // labels of the field and operator of a rule: the templates pass them translated
+        labels: {field: 'Field', operator: 'Operator'},
         icons: {
             add_group: "glyphicon glyphicon-plus-sign",
             add_rule: "glyphicon glyphicon-plus",
@@ -156,6 +158,7 @@ webix.ui.jQueryQuerybuilder = webix.protoUI({
         this.queryBuilder.suggestUrl = this.config.suggestUrl;
         this.queryBuilder.limit_suggest = this.config.limit_suggest;
         this.queryBuilder.webgis_enable = this.config.webgis_enable;
+        this.queryBuilder.labels = this.config.labels;
 
         this.callEvent("onAfterRender", []);
         this._setEvents();
@@ -341,7 +344,7 @@ webix.ui.jQueryQuerybuilder = webix.protoUI({
             container.webix_combo({
                 id: "filter_" + rule.id,
                 options: options,
-                label: 'Campo',
+                label: this.queryBuilder.labels.field,
                 labelWidth: 100,
                 width: 300,
                 css: {"float": "left"},
@@ -360,24 +363,24 @@ webix.ui.jQueryQuerybuilder = webix.protoUI({
                             next = true;
                         }
                         var selectors = rule.$el.find("select[name^='" + rule_id + "_filter']")
-                        if (selectors.length > 1 && next == true) { //quasi di sicuro sono sempre entrambe vere
+                        if (selectors.length > 1 && next == true) { // almost surely both are always true
                             for (var i = 0; i < selectors.length; i++) {
                                 var names = selectors[i].name.split('__')
                                 if (names.length > 1) {
-                                    //significa che abbiamo preso uno che è nella forma __[n]
-                                    //controllo se il suo __[n] è maggiore
+                                    // it means we took one in the form __[n]
+                                    // check whether its __[n] is greater
                                     if (parseInt(names[1]) > my_number) {
-                                        //delete dell'elemento
+                                        // delete the element
                                         rule.$el.find("select[name='" + selectors[i].name + "']").remove()
                                         $$("filter_" + rule_id + "__" + names[1]).destructor()
                                     }
                                 } else {
-                                    //delete dell'elemento
+                                    // delete the element
                                     rule.$el.find("select[name='" + selectors[i].name + "']").remove()
                                     $$("filter_" + rule_id).destructor()
                                 }
                             }
-                            //cambio il mio id e il name dell'oggetto jqb
+                            // change my id and the name of the jqb object
                             var old_id = this.config.id;
                             this.id_setter('filter_' + rule_id); //webix component
                             this.config.id = 'filter_' + rule_id; //webix component
@@ -387,9 +390,9 @@ webix.ui.jQueryQuerybuilder = webix.protoUI({
                             var my_rule_select = rule.$el.find("select[name^='" + rule_id + "_filter" + posfix + "']");
                             my_rule_select[0].name = my_rule_select[0].name.split('__')[0];
                         }
-                        // da cambiare di nuovo tutti gli id superiori al mio .... come li prendo ?
+                        // all the ids above mine must change again .... how do I get them?
                         // var selector = selectors[0]
-                        // NB: non servirà più il posfix che tanto non ci sarà più
+                        // NB: the postfix will no longer be needed, it will not be there anymore
                         selectors = rule.$el.find("select[name='" + rule_id + "_filter']")
                         selectors.val(newv || "-1");
                         selectors.trigger("change");
@@ -430,7 +433,7 @@ webix.ui.jQueryQuerybuilder = webix.protoUI({
                 id: "operator_" + rule.id,
                 options: options,
                 css: {'margin-left': '20px'},
-                label: 'Operatore',
+                label: query.labels.operator,
                 labelWidth: 100,
                 width: 300,
                 value: operator_selected,
@@ -606,7 +609,7 @@ webix.ui.jQueryQuerybuilder = webix.protoUI({
                             var operator_selected = rule.operator.type;
                             if (type == 'integer') {
                                 if (operator_selected === 'in') {
-                                    // non reve piu
+                                    // no longer needed
                                     // webix_field.regex = new RegExp('\^((-{0,1}\\d*)' + rule.filter.value_separator + '{0,1})*\$');
                                 } else {
                                     webix_field.regex = new RegExp('\^-{0,1}\\d*\$');
@@ -614,7 +617,7 @@ webix.ui.jQueryQuerybuilder = webix.protoUI({
                             }
                             if (type == 'double') {
                                 if (operator_selected === 'in') {
-                                    // non reve piu
+                                    // no longer needed
                                     // webix_field.regex = new RegExp('\^((\\d+\(\\.\\d+\)\?)' + rule.filter.value_separator + '{0,1})*\$');
                                 } else {
                                     webix_field.regex = new RegExp('\^\\d+\(\\.\\d+\)\?\$');
@@ -685,7 +688,7 @@ webix.ui.jQueryQuerybuilder = webix.protoUI({
                                 container.webix_combo(webix_field);
                             } else {
                                 if (rule.operator.type == 'exact') {
-                                    // utilizzo il data feed
+                                    // use the data feed
                                     webix_field.suggest = {
                                         dynamic: true,
                                         // autofocus: true,
@@ -795,9 +798,9 @@ webix.ui.jQueryQuerybuilder = webix.protoUI({
                         }
                     });
 
-                    //cambio i nomi delle due select
-                    //devo cambiare in due parti l'id, con il medoto, per farlo riconosce a webix
-                    //e al config che cosi ci posso accedere tranquillamente
+                    // rename the two selects
+                    // the id changes in two places, with the method, so that webix recognizes it
+                    // and in the config, so that it can be accessed safely
                     $$("filter_" + rule.id).config.id = "filter_" + rule.id + "__" + next_number;
                     $$("filter_" + rule.id).id_setter("filter_" + rule.id + "__" + next_number);
                     // $$("filter_" + rule.id).define('id', "filter_" + rule.id + "__" + next_number);
@@ -810,7 +813,7 @@ webix.ui.jQueryQuerybuilder = webix.protoUI({
                     var old_name = input_for_mod.name
                     input_for_mod.name = old_name + "__" + next_number
 
-                    // creo la nuova select per il jquerybuilder
+                    // create the new select for the jquerybuilder
                     var new_select = $('<select/>')
                             .attr('name', old_name)
                             .attr('class', 'form-control')
@@ -819,7 +822,7 @@ webix.ui.jQueryQuerybuilder = webix.protoUI({
                                     $('<option/>').attr('value', -1).text('------')
                             )
 
-                    // metto le opzioni appena scaricate, e le devo anche mettere dentro al querybuilder
+                    // set the options just downloaded, and put them into the querybuilder too
                     fields.forEach(function (b, index, array) {
                        new_select.append(
                                $('<option/>').attr('value', b.id).text(b.label)
@@ -866,24 +869,24 @@ webix.ui.jQueryQuerybuilder = webix.protoUI({
                                     next = true;
                                 }
                                 var selectors = rule.$el.find("select[name^='" + rule_id + "_filter']")
-                                if (selectors.length > 1 && next == true) { //quasi di sicuro sono sempre entrambe vere
+                                if (selectors.length > 1 && next == true) { // almost surely both are always true
                                     for (var i = 0; i < selectors.length; i++) {
                                         var names = selectors[i].name.split('__')
                                         if (names.length > 1) {
-                                            //significa che abbiamo preso uno che è nella forma __[n]
-                                            //controllo se il suo __[n] è maggiore
+                                            // it means we took one in the form __[n]
+                                            // check whether its __[n] is greater
                                             if (parseInt(names[1]) > my_number) {
-                                                //delete dell'elemento
+                                                // delete the element
                                                 rule.$el.find("select[name='" + selectors[i].name + "']").remove()
                                                 $$("filter_" + rule_id + "__" + names[1]).destructor()
                                             }
                                         } else {
-                                            //delete dell'elemento
+                                            // delete the element
                                             rule.$el.find("select[name='" + selectors[i].name + "']").remove()
                                             $$("filter_" + rule_id).destructor()
                                         }
                                     }
-                                    //cambio il mio id e il name dell'oggetto jqb
+                                    // change my id and the name of the jqb object
                                     var old_id = this.config.id;
                                     this.id_setter('filter_' + rule_id); //webix component
                                     this.config.id = 'filter_' + rule_id; //webix component
@@ -893,9 +896,9 @@ webix.ui.jQueryQuerybuilder = webix.protoUI({
                                     var my_rule_select = rule.$el.find("select[name^='" + rule_id + "_filter" + posfix + "']");
                                     my_rule_select[0].name = my_rule_select[0].name.split('__')[0];
                                 }
-                                // da cambiare di nuovo tutti gli id superiori al mio .... come li prendo ?
+                                // all the ids above mine must change again .... how do I get them?
                                 // var selector = selectors[0]
-                                // NB: non servirà più il posfix che tanto non ci sarà più
+                                // NB: the postfix will no longer be needed, it will not be there anymore
                                 selectors = rule.$el.find("select[name='" + rule_id + "_filter']")
                                 selectors.val(newv || "-1")
                                 selectors.trigger("change");
@@ -906,11 +909,11 @@ webix.ui.jQueryQuerybuilder = webix.protoUI({
                     $('[view_id=filter_' + rule.id + ']').css("z-index", "1100");
 
                     // controllo se devo andare in cascata...
-                    // devo capire che regola sono che non lo so, [0, 1, 2, ....
+                    // find out which rule this is, it is not known, [0, 1, 2, ....
                     // rule.id
                     var my_index = 0
                     var rules = query.$el.find("div[id*='_rule_']");
-                    // trovo che indice sono, l'unico modo e un ciclo su tutti
+                    // find which index this is, the only way is a loop over all of them
                     for(var i=0; i < rules.length; i++){
                         if(rules[i].id === rule.id){
                             break;
@@ -919,7 +922,7 @@ webix.ui.jQueryQuerybuilder = webix.protoUI({
                     }
 
                     if(my_index in extra){
-                        // uso lo shift per una un pop della lista
+                        // shift used as a pop from the front of the list
                         var next_hop = extra[my_index]['hops'].shift();
 
                         if(next_hop === undefined){
@@ -1187,7 +1190,7 @@ webix.ui.jQueryQuerybuilder = webix.protoUI({
                                 container_input.webix_combo(webix_field);
                             } else {
                                 if (rule.operator.type == 'exact') {
-                                    // utilizzo il data feed
+                                    // use the data feed
                                     webix_field.suggest = {
                                         dynamic: true,
                                         body: {
@@ -1333,7 +1336,7 @@ function tree_visit(tree, rules, index, filters) {
             var rule_selections = $(rules[index]).find("select[name*='" + rules[index].id + "_filter']")
             var id_composed = '';
             if(rule_selections.length > 1){
-                //significa che ho più di una selection cioè dei passaggi con FK
+                // it means there is more than one selection, i.e. steps through FKs
                 //devo prendere i nomi e metterli in concatenazione
                 rule_selections.each(function () {
                     var name_split = $(this).val().split('.')

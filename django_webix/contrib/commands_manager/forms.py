@@ -23,6 +23,12 @@ class CommandParametersMixin:
             )
         return parameters
 
+    def set_parameters_element(self, fs: dict) -> None:
+        """The parameters are edited in the fields built from the command: their JSON stays hidden behind them."""
+        # the package writes a JSON field as JSON text only on PostgreSQL: here it is written on every database
+        value = self["parameters"].value()
+        fs["parameters"].update({"value": "" if value == "null" else value, "hidden": True})
+
 
 class CommandExecutionFormCreate(CommandParametersMixin, WebixModelForm):
     """Form to create a command execution, with the parameters built from the command parser."""
@@ -36,12 +42,13 @@ class CommandExecutionFormCreate(CommandParametersMixin, WebixModelForm):
 
     def get_fieldsets(self, **kwargs) -> list[dict]:
         fs = self.get_elements
+        self.set_parameters_element(fs)
 
         return [
             {"cols": [fs["description"]]},
             {"cols": [fs["command_name"]]},
             {"cols": [{"id": "command_help", "height": 20, "rows": []}]},
-            {"cols": [{"id": "form_parameters", "rows": [{}]}, {"width": 100}, fs["parameters"]]},
+            {"cols": [{"id": "form_parameters", "rows": [{}]}, fs["parameters"]]},
         ]
 
 
@@ -57,6 +64,7 @@ class CommandExecutionFormUpdate(CommandParametersMixin, WebixModelForm):
 
     def get_fieldsets(self, **kwargs) -> list[dict]:
         fs = self.get_elements
+        self.set_parameters_element(fs)
 
         for field_name in ["last_execution_date", "last_execution_state"]:
             fs[field_name].update({"readonly": "readonly", "disabled": True})
@@ -73,7 +81,7 @@ class CommandExecutionFormUpdate(CommandParametersMixin, WebixModelForm):
                             {"cols": [fs["description"]]},
                             {"cols": [fs["command_name"]]},
                             {"cols": [{"id": "command_help", "height": 20, "rows": []}]},
-                            {"cols": [{"id": "form_parameters", "rows": [{}]}, {"width": 100}, fs["parameters"]]},
+                            {"cols": [{"id": "form_parameters", "rows": [{}]}, fs["parameters"]]},
                             {"cols": [fs["last_execution_date"], fs["last_execution_state"]]},
                         ],
                     },

@@ -1,13 +1,13 @@
 from decimal import Decimal
 from typing import TYPE_CHECKING
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
 from django.db.models import F, JSONField, Q
-from django.urls import reverse
+from django.urls import NoReverseMatch, reverse
 from django.utils.translation import gettext_lazy as _
 
 try:
@@ -333,16 +333,25 @@ class MessageAttachment(Model):
         return "{}".format(self.file.url)
 
     @staticmethod
-    def _get_short_url(uuid):
-        return reverse("dwsender.attachment_download", kwargs={"uuid": uuid})
+    def _get_short_url(uuid: UUID) -> str | None:
+        """Short link of the attachment, None when the project does not mount the sender urls_shorts"""
+        try:
+            return reverse("dwsender.attachment_download", kwargs={"uuid": uuid})
+        except NoReverseMatch:
+            return None
 
     def get_short_url(self) -> str:
-        return self._get_short_url(self.uuid)
+        """Short link of the attachment, or the url of its file without the sender urls_shorts"""
+        return self._get_short_url(self.uuid) or self.get_url()
 
     @staticmethod
-    def get_lenght_short_url():
-        # il +1 serve per il a capo messo negli SMS
-        return len(MessageAttachment._get_short_url(uuid4())) + 1
+    def get_lenght_short_url() -> int:
+        """Characters an attachment adds to an SMS: 0 without short links, the length of a file url is not known"""
+        url = MessageAttachment._get_short_url(uuid4())
+        if url is None:
+            return 0
+        # +1 for the line break before the link in an SMS
+        return len(url) + 1
 
     @staticmethod
     def get_file_fieldpath() -> str:

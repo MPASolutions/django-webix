@@ -2,6 +2,17 @@
 {% load static i18n %}
 
 /**
+ * Closes the errors of a form (form_errors_message.js, form_errors_popup.js): the page they belong to is replaced or
+ * sent again
+ */
+function form_errors_close() {
+    webix.message.hide("form_errors_message");
+    if ($$('popup_form_errors_win') != undefined) {
+        $$('popup_form_errors_win').destructor();
+    }
+}
+
+/**
  * Helper to send request (ajax or http redirect)
  *
  * @param lnk url of the new request
@@ -79,6 +90,10 @@ function load_js(lnk, hide, area, method, data, headers, dataType, abortAllPendi
         })
     } else {
         if (lnk != null && lnk !== '') {
+            {# a new page in the main area: the errors of the form left behind close with it #}
+            if (area == '{{ webix_container_id }}') {
+                form_errors_close();
+            }
 
             if ($$('{{ webix_overlay_container_id }}') !== undefined && $$('{{ webix_overlay_container_id }}') !== null && $$('{{ webix_overlay_container_id }}').showOverlay !== undefined)
                 $$('{{ webix_overlay_container_id }}').showOverlay("<img src='{% static 'django_webix/loading.gif' %}'>");
@@ -276,7 +291,7 @@ function loading(url, blank, move_focus) {
     }
 }
 
-{# webix.ajax si fa riconoscere da WebixAjaxLoginRedirectMiddleware, solo sullo stesso dominio per non cambiare le chiamate verso servizi esterni #}
+{# webix.ajax makes itself known to WebixAjaxLoginRedirectMiddleware, only on the same domain so that calls to external services do not change #}
 webix.attachEvent("onBeforeAjax", function (mode, url, data, xhr, headers) {
     if (new URL(url, window.location.href).origin === window.location.origin) {
         headers["X-Webix-Ajax"] = "1";
@@ -284,7 +299,7 @@ webix.attachEvent("onBeforeAjax", function (mode, url, data, xhr, headers) {
 });
 
 /**
- * Sessione scaduta: il middleware risponde 401 con login_url, si avvisa una volta sola e si torna al login
+ * Session expired: the middleware answers 401 with login_url, the user is warned once and goes back to the login
  *
  * @param xhr request answered by the server (webix.ajax or jQuery)
  */

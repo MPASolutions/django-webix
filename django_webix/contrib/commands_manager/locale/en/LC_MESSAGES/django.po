@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-22 16:07+0200\n"
+"POT-Creation-Date: 2026-11-26 12:29+0100\n"
 "PO-Revision-Date: 2026-03-18 16:00+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,83 +17,84 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: contrib/commands_manager/apps.py:10
+#: apps.py:10
 msgid "Django Webix Commands Manager"
 msgstr "Django Webix Commands Manager"
 
-#: contrib/commands_manager/forms.py:20
+#: forms.py:20
 #, python-format
 msgid "Required parameters missing: %(parameters)s"
 msgstr ""
 
-#: contrib/commands_manager/forms.py:71 contrib/commands_manager/models.py:11
+#: forms.py:79 models.py:17
 msgid "Parameters"
 msgstr "Parameters"
 
-#: contrib/commands_manager/forms.py:81 contrib/commands_manager/models.py:24
+#: forms.py:89 models.py:30
 msgid "Output"
 msgstr "Output"
 
-#: contrib/commands_manager/models.py:7 contrib/commands_manager/views.py:50
+#: models.py:15 views.py:50
 msgid "Description"
 msgstr "Description"
 
-#: contrib/commands_manager/models.py:9 contrib/commands_manager/views.py:36
+#: models.py:16 views.py:36
 msgid "Command name"
 msgstr "Command name"
 
-#: contrib/commands_manager/models.py:12
+#: models.py:18
 msgid "Insert date"
 msgstr "Insert date"
 
-#: contrib/commands_manager/models.py:13
+#: models.py:19
 msgid "Last Execution"
 msgstr "Last Execution"
 
-#: contrib/commands_manager/models.py:17
-#: contrib/commands_manager/templates/django_webix/commands_manager/list.js:18
-#: contrib/commands_manager/templates/django_webix/commands_manager/update.js:21
+#: models.py:23 templates/django_webix/commands_manager/list.js:18
+#: templates/django_webix/commands_manager/update.js:21
 msgid "Started"
 msgstr "Started"
 
-#: contrib/commands_manager/models.py:18
-#: contrib/commands_manager/templates/django_webix/commands_manager/list.js:9
+#: models.py:24 templates/django_webix/commands_manager/list.js:9
 msgid "Error"
 msgstr "Error"
 
-#: contrib/commands_manager/models.py:19
+#: models.py:25
 msgid "Finished"
 msgstr "Finished"
 
-#: contrib/commands_manager/models.py:20
+#: models.py:26
 msgid "Unknown"
 msgstr "Unknown"
 
-#: contrib/commands_manager/models.py:27
+#: models.py:33
 msgid "Command execution"
 msgstr "Command execution"
 
-#: contrib/commands_manager/models.py:28
+#: models.py:34
 msgid "Commands executions"
 msgstr "Commands executions"
 
-#: contrib/commands_manager/tasks.py:25
+#: tasks.py:38
 msgid "Command execution id is not valid"
 msgstr "Command execution ID is not valid"
 
-#: contrib/commands_manager/templates/django_webix/commands_manager/update.js:13
-#: contrib/commands_manager/views.py:96
+#: tasks.py:71 views_js.py:71
+msgid "Invalid command name"
+msgstr "Invalid command name"
+
+#: tasks.py:83
+msgid "Option not allowed: {}"
+msgstr ""
+
+#: templates/django_webix/commands_manager/update.js:13 views.py:96
 msgid "Execute"
 msgstr "Execute"
 
-#: contrib/commands_manager/views.py:68
+#: views.py:68
 msgid "Last ex. date"
 msgstr "Last ex. date"
 
-#: contrib/commands_manager/views.py:82
+#: views.py:82
 msgid "Last ex. state"
 msgstr "Last ex. state"
-
-#: contrib/commands_manager/views_js.py:69
-msgid "Invalid command name"
-msgstr "Invalid command name"

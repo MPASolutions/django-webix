@@ -3,11 +3,17 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 
+def get_command_choices() -> list[tuple[str, str]]:
+    """
+    Commands that can be executed, read from the setting when they are needed: the migrations keep this function
+    instead of the commands of the project that generated them
+    """
+    return [(i, i) for i in settings.COMMANDS_MANAGER_ENABLED]
+
+
 class CommandExecution(models.Model):
     description = models.CharField(_("Description"), max_length=64)
-    command_name = models.CharField(
-        _("Command name"), max_length=64, choices=[(i, i) for i in settings.COMMANDS_MANAGER_ENABLED]
-    )
+    command_name = models.CharField(_("Command name"), max_length=64, choices=get_command_choices)
     parameters = models.JSONField(_("Parameters"), blank=True, null=True)
     insert_date = models.DateTimeField(_("Insert date"), auto_now_add=True)
     last_execution_date = models.DateTimeField(_("Last Execution"), blank=True, null=True)

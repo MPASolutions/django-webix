@@ -61,7 +61,7 @@ function _{{ view_prefix }}action_execute(action, ids, all, response_type, short
                                 var responseJson = JSON.parse(jqXHR.responseText);
                                 show_errors(responseJson.errors);
                             } else if (jqXHR.status == 401) {
-                                {# sessione scaduta: l'avviso lo mostra il gestore ajaxError di ajax.js #}
+                                {# session expired: the ajaxError handler of ajax.js shows the notice #}
                             } else {
                                 {% if is_errors_on_popup %}
                                     webix.alert({
@@ -82,7 +82,7 @@ function _{{ view_prefix }}action_execute(action, ids, all, response_type, short
                             }
                             $$('{{ view_prefix }}datatable').hideOverlay();
                         },
-                        success: function (data) { // TODO gestire response
+                        success: function (data) { // TODO handle the response
                             if (response_type === 'json') {
                                 var title = "";
                                 var message = "";

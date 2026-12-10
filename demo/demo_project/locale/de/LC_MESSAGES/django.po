@@ -1,0 +1,656 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: django-webix\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-26 12:32+0100\n"
+"PO-Revision-Date: 2026-11-26 12:32+0100\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps.py:9 sites.py:10 sites.py:11 sites.py:12
+msgid "django-webix demo"
+msgstr "django-webix-Demo"
+
+#: menu.py:72
+msgid "Generic views"
+msgstr "Generische Views"
+
+#: menu.py:74
+msgid ""
+"List, create, update, delete and detail views of a model, each one a class "
+"with a few attributes."
+msgstr ""
+"Liste, Anlegen, Ändern, Löschen und Detail eines Modells: jede View ist eine"
+" Klasse mit wenigen Attributen."
+
+#: menu.py:78
+msgid "Inlines"
+msgstr "Inlines"
+
+#: menu.py:80
+msgid ""
+"The related rows of an object edited in the same form, as a table or as "
+"panels."
+msgstr ""
+"Die verknüpften Zeilen eines Objekts im selben Formular bearbeitet, als "
+"Tabelle oder als Bereiche."
+
+#: menu.py:84
+msgid "Nested inlines"
+msgstr "Verschachtelte Inlines"
+
+#: menu.py:86
+msgid ""
+"Inlines inside the rows of an inline: two levels of related rows in one "
+"form."
+msgstr ""
+"Inlines in den Zeilen einer Inline: zwei Ebenen verknüpfter Zeilen in einem "
+"Formular."
+
+#: menu.py:90
+msgid "Admin"
+msgstr "Admin"
+
+#: menu.py:92
+msgid ""
+"Every page of a model from one registration: list, filters, actions and "
+"forms with inlines."
+msgstr ""
+"Alle Seiten eines Modells aus einer Registrierung: Liste, Filter, Aktionen "
+"und Formulare mit Inlines."
+
+#: menu.py:96
+msgid "Wizard"
+msgstr "Assistent"
+
+#: menu.py:98
+msgid "A record filled in several steps, saved at every step or at the end."
+msgstr ""
+"Ein Datensatz in mehreren Schritten ausgefüllt, bei jedem Schritt oder am "
+"Ende gespeichert."
+
+#: menu.py:102
+msgid "Contrib"
+msgstr "Contrib"
+
+#: menu.py:104
+msgid "The optional applications of the package."
+msgstr "Die optionalen Anwendungen des Pakets."
+
+#: menu.py:111
+msgid "List"
+msgstr "Liste"
+
+#: menu.py:113
+msgid ""
+"Filters in the column headers, sort and paging on the server, a total in the"
+" footer."
+msgstr ""
+"Filter in den Spaltenköpfen, Sortierung und Seiten auf dem Server, eine "
+"Summe in der Fußzeile."
+
+#: menu.py:114
+msgid "Type in a filter, pick an author, select some rows and open Actions."
+msgstr ""
+"Geben Sie einen Filter ein, wählen Sie einen Autor, markieren Sie einige "
+"Zeilen und öffnen Sie die Aktionen."
+
+#: menu.py:119
+msgid "Create and update"
+msgstr "Anlegen und ändern"
+
+#: menu.py:121
+msgid "A model form with sections and columns, written in get_fieldsets."
+msgstr ""
+"Ein Modellformular mit Abschnitten und Spalten, in get_fieldsets "
+"geschrieben."
+
+#: menu.py:122
+msgid "Press Save on the empty form: the required fields turn red."
+msgstr ""
+"Klicken Sie im leeren Formular auf Speichern: Die Pflichtfelder werden rot."
+
+#: menu.py:127
+msgid "Delete"
+msgstr "Löschen"
+
+#: menu.py:129
+msgid "The confirmation page lists what goes away with the object."
+msgstr "Die Bestätigungsseite listet auf, was mit dem Objekt gelöscht wird."
+
+#: menu.py:130
+msgid ""
+"Look at the chapters and reviews listed: they are deleted with the book."
+msgstr ""
+"Sehen Sie sich die aufgelisteten Kapitel und Rezensionen an: Sie werden mit "
+"dem Buch gelöscht."
+
+#: menu.py:136
+msgid "Detail"
+msgstr "Detail"
+
+#: menu.py:138
+msgid "A read only page drawn by a template of the project."
+msgstr ""
+"Eine schreibgeschützte Seite, gezeichnet von einem Template des Projekts."
+
+#: menu.py:139
+msgid "Open Code: book_detail.js extends django_webix/generic/detail.js."
+msgstr ""
+"Öffnen Sie Code: book_detail.js erweitert django_webix/generic/detail.js."
+
+#: menu.py:145
+msgid "Tabular, drag to sort"
+msgstr "Tabelle, sortieren durch Ziehen"
+
+#: menu.py:147
+msgid "Chapters as rows of a table; sortable_field keeps their order."
+msgstr ""
+"Kapitel als Zeilen einer Tabelle; sortable_field speichert ihre Reihenfolge."
+
+#: menu.py:148
+msgid ""
+"Drag a row by its handle, then save: the position of every chapter is "
+"rewritten."
+msgstr ""
+"Ziehen Sie eine Zeile an ihrem Griff und speichern Sie: Die Position jedes "
+"Kapitels wird neu geschrieben."
+
+#: menu.py:154
+msgid "Stacked"
+msgstr "Gestapelt"
+
+#: menu.py:156
+msgid "Reviews as panels, each with the whole form of the review."
+msgstr ""
+"Rezensionen als Bereiche, jeder mit dem ganzen Formular der Rezension."
+
+#: menu.py:157
+msgid "Add a review, collapse a panel, delete one with its checkbox and save."
+msgstr ""
+"Fügen Sie eine Rezension hinzu, klappen Sie einen Bereich zu, löschen Sie "
+"einen mit seinem Kontrollkästchen und speichern Sie."
+
+#: menu.py:163
+msgid "Row panel and pages"
+msgstr "Zeilenbereich und Seiten"
+
+#: menu.py:165
+msgid ""
+"panel_fields puts the summary in a panel; rows_per_page shows five rows at a"
+" time."
+msgstr ""
+"panel_fields legt die Zusammenfassung in einen Bereich; rows_per_page zeigt "
+"fünf Zeilen auf einmal."
+
+#: menu.py:166
+msgid ""
+"Open a summary with the button at the end of a row, then turn the page."
+msgstr ""
+"Öffnen Sie eine Zusammenfassung mit der Schaltfläche am Ende einer Zeile und"
+" blättern Sie dann um."
+
+#: menu.py:172
+msgid "Panels with a table"
+msgstr "Bereiche mit einer Tabelle"
+
+#: menu.py:174
+msgid ""
+"Chapters as panels: the panel of a chapter holds the table of its "
+"paragraphs."
+msgstr ""
+"Kapitel als Bereiche: Der Bereich eines Kapitels enthält die Tabelle seiner "
+"Absätze."
+
+#: menu.py:175
+msgid "Open a chapter, add a paragraph to its table and save."
+msgstr ""
+"Öffnen Sie ein Kapitel, fügen Sie seiner Tabelle einen Absatz hinzu und "
+"speichern Sie."
+
+#: menu.py:181
+msgid "Table with a window"
+msgstr "Tabelle mit einem Fenster"
+
+#: menu.py:183
+msgid ""
+"Chapters as rows: the button of a row opens the table of its paragraphs in a"
+" window."
+msgstr ""
+"Kapitel als Zeilen: Die Schaltfläche einer Zeile öffnet die Tabelle ihrer "
+"Absätze in einem Fenster."
+
+#: menu.py:184
+msgid ""
+"Press 3 Paragraphs on a row, change a title, close the window and save."
+msgstr ""
+"Klicken Sie in einer Zeile auf 3 Absätze, ändern Sie einen Titel, schließen "
+"Sie das Fenster und speichern Sie."
+
+#: menu.py:190
+msgid "Table with panels in a window"
+msgstr "Tabelle, Bereiche im Fenster"
+
+#: menu.py:192
+msgid "Chapters as rows: the window of a row shows its paragraphs as panels."
+msgstr ""
+"Kapitel als Zeilen: Das Fenster einer Zeile zeigt ihre Absätze als Bereiche."
+
+#: menu.py:193
+msgid ""
+"Press 3 Paragraphs on a row and add one: its panel opens, the others close."
+msgstr ""
+"Klicken Sie in einer Zeile auf 3 Absätze und fügen Sie einen hinzu: Sein "
+"Bereich öffnet sich, die anderen schließen sich."
+
+#: menu.py:199
+msgid "Panels in panels"
+msgstr "Bereiche in Bereichen"
+
+#: menu.py:201
+msgid ""
+"The paragraphs as smaller panels inside the panel of their chapter, one "
+"panel open per level."
+msgstr ""
+"Die Absätze als kleinere Bereiche im Bereich ihres Kapitels, ein offener "
+"Bereich pro Ebene."
+
+#: menu.py:202
+msgid ""
+"Open a chapter, then a paragraph: the closed headers count the paragraphs."
+msgstr ""
+"Öffnen Sie ein Kapitel, dann einen Absatz: Die geschlossenen Kopfzeilen "
+"zählen die Absätze."
+
+#: menu.py:208 menu.py:269
+msgid "In the admin"
+msgstr "Im Admin"
+
+#: menu.py:210
+msgid ""
+"Book registered a second time with a prefix: its form has the chapters with "
+"their paragraphs."
+msgstr ""
+"Buch ein zweites Mal mit einem Präfix registriert: Sein Formular enthält die"
+" Kapitel mit ihren Absätzen."
+
+#: menu.py:211
+msgid "Open a book, then press 3 Paragraphs on a chapter."
+msgstr ""
+"Öffnen Sie ein Buch und klicken Sie dann bei einem Kapitel auf 3 Absätze."
+
+#: menu.py:220
+msgid "Books"
+msgstr "Bücher"
+
+#: menu.py:222
+msgid ""
+"The books registered in the admin: the list and the form come from the "
+"attributes."
+msgstr ""
+"Die im Admin registrierten Bücher: Liste und Formular entstehen aus den "
+"Attributen."
+
+#: menu.py:223
+msgid ""
+"Filter by author, open a book: chapters and reviews are inlines of its form."
+msgstr ""
+"Filtern Sie nach Autor, öffnen Sie ein Buch: Kapitel und Rezensionen sind "
+"Inlines seines Formulars."
+
+#: menu.py:228
+msgid "Authors"
+msgstr "Autoren"
+
+#: menu.py:230
+msgid ""
+"A column computed by the queryset of the admin, a form written from the "
+"model fields."
+msgstr ""
+"Eine vom Queryset des Admins berechnete Spalte, ein aus den Modellfeldern "
+"geschriebenes Formular."
+
+#: menu.py:231
+msgid "Sort by number of books, or filter it with >3."
+msgstr "Sortieren Sie nach Anzahl der Bücher oder filtern Sie sie mit >3."
+
+#: menu.py:236
+msgid "Save at the end"
+msgstr "Am Ende speichern"
+
+#: menu.py:238
+msgid ""
+"A book in five steps: two on the book, its chapters, a review of another "
+"model, a summary."
+msgstr ""
+"Ein Buch in fünf Schritten: zwei zum Buch, seine Kapitel, eine Rezension "
+"eines anderen Modells, eine Zusammenfassung."
+
+#: menu.py:239
+msgid ""
+"Press Next on the empty Book, then fill it and go on; on Review try No "
+"review."
+msgstr ""
+"Klicken Sie beim leeren Buch auf Weiter, füllen Sie es dann aus und machen "
+"Sie weiter; bei Rezension probieren Sie Keine Rezension."
+
+#: menu.py:244
+msgid "Save at every step"
+msgstr "Bei jedem Schritt speichern"
+
+#: menu.py:246
+msgid ""
+"The same steps, but every Next writes its step: the book exists after the "
+"first one."
+msgstr ""
+"Dieselben Schritte, aber jedes Weiter speichert seinen Schritt: Das Buch "
+"existiert nach dem ersten."
+
+#: menu.py:247
+msgid "Fill Book, press Next, then Save: the book is already in the list."
+msgstr ""
+"Füllen Sie Buch aus, klicken Sie auf Weiter und dann auf Speichern: Das Buch"
+" steht schon in der Liste."
+
+#: menu.py:252
+msgid "Steps that depend"
+msgstr "Abhängige Schritte"
+
+#: menu.py:254
+msgid ""
+"The chapters depend on the pages of Details: a change asks to check them "
+"again."
+msgstr ""
+"Die Kapitel hängen von den Seiten in Details ab: Eine Änderung verlangt, sie"
+" erneut zu prüfen."
+
+#: menu.py:255
+msgid ""
+"Go up to the summary, open Details in the bar, change Pages, press Next: "
+"Chapters turns orange."
+msgstr ""
+"Gehen Sie bis zur Zusammenfassung, öffnen Sie Details in der Leiste, ändern "
+"Sie Seiten, klicken Sie auf Weiter: Kapitel wird orange."
+
+#: menu.py:260
+msgid "Nested inlines in a step"
+msgstr "Verschachtelt im Schritt"
+
+#: menu.py:262
+msgid ""
+"A saved book opens on its summary: chapters with a table of their "
+"paragraphs."
+msgstr ""
+"Ein gespeichertes Buch öffnet sich in seiner Zusammenfassung: Kapitel mit "
+"einer Tabelle ihrer Absätze."
+
+#: menu.py:263
+msgid ""
+"Scroll to the paragraphs, press Edit on Chapters, add a paragraph and press "
+"Next."
+msgstr ""
+"Scrollen Sie zu den Absätzen, klicken Sie bei Kapitel auf Bearbeiten, fügen "
+"Sie einen Absatz hinzu und klicken Sie auf Weiter."
+
+#: menu.py:271
+msgid "A registration with the wizard as its add and change pages."
+msgstr ""
+"Eine Registrierung mit dem Assistenten als Seiten zum Hinzufügen und Ändern."
+
+#: menu.py:272
+msgid "Press Add, or open a book: the steps replace the form of the admin."
+msgstr ""
+"Klicken Sie auf Hinzufügen oder öffnen Sie ein Buch: Die Schritte ersetzen "
+"das Formular des Admins."
+
+#: menu.py:277
+msgid "Saved filters"
+msgstr "Gespeicherte Filter"
+
+#: menu.py:279
+msgid ""
+"filter: a query builder over the list, its filters saved and shared with the"
+" other users."
+msgstr ""
+"filter: ein Abfrage-Editor über der Liste, seine Filter gespeichert und mit "
+"den anderen Benutzern geteilt."
+
+#: menu.py:280
+msgid ""
+"Open Advanced filter, check a saved filter, then create one with Create new "
+"filter."
+msgstr ""
+"Öffnen Sie Erweiterter Filter, markieren Sie einen gespeicherten Filter und "
+"erstellen Sie dann einen mit Neuen Filter erstellen."
+
+#: menu.py:285
+msgid "Extra fields"
+msgstr "Zusätzliche Felder"
+
+#: menu.py:287
+msgid ""
+"extra_fields: fields added to the members from the admin, without a "
+"migration."
+msgstr ""
+"extra_fields: Felder, die den Mitgliedern im Admin hinzugefügt werden, ohne "
+"Migration."
+
+#: menu.py:288
+msgid ""
+"Show Card number and Newsletter from the menu of the header, then open a "
+"member to change them."
+msgstr ""
+"Blenden Sie Kartennummer und Newsletter über das Menü der Kopfzeile ein und "
+"öffnen Sie dann ein Mitglied, um sie zu ändern."
+
+#: menu.py:293
+msgid "Extra field definitions"
+msgstr "Zusatzfeld-Definitionen"
+
+#: menu.py:295
+msgid ""
+"extra_fields: the definitions, one row per field, with its type and its "
+"choices."
+msgstr ""
+"extra_fields: die Definitionen, eine Zeile pro Feld, mit Typ und "
+"Auswahlmöglichkeiten."
+
+#: menu.py:296
+msgid ""
+"Add a text field to library | member, then fill it on a member: no "
+"migration, no restart."
+msgstr ""
+"Fügen Sie library | member ein Textfeld hinzu und füllen Sie es dann bei "
+"einem Mitglied aus: keine Migration, kein Neustart."
+
+#: menu.py:301
+msgid "Import with validation"
+msgstr "Import mit Prüfung"
+
+#: menu.py:303
+msgid "validator: an Excel or CSV file checked row by row with a Django form."
+msgstr ""
+"validator: eine Excel- oder CSV-Datei, Zeile für Zeile mit einem Django-"
+"Formular geprüft."
+
+#: menu.py:304
+msgid ""
+"Download the sample with errors and read it: every row says what is wrong."
+msgstr ""
+"Laden Sie das Beispiel mit Fehlern herunter und lesen Sie es: Jede Zeile "
+"sagt, was falsch ist."
+
+#: menu.py:309
+msgid "Sender"
+msgstr "Sender"
+
+#: menu.py:311
+msgid "sender: a message to the selected members, by mail and online."
+msgstr ""
+"sender: eine Nachricht an die ausgewählten Mitglieder, per E-Mail und "
+"online."
+
+#: menu.py:312
+msgid ""
+"Check two members, choose Send under Action and press Go: the mail ends in "
+"the Outbox."
+msgstr ""
+"Markieren Sie zwei Mitglieder, wählen Sie unter Aktion Senden und klicken "
+"Sie auf Los: Die E-Mail landet im Postausgang."
+
+#: menu.py:317
+msgid "Outbox"
+msgstr "Postausgang"
+
+#: menu.py:319
+msgid ""
+"The mails of the sender and of the password reset: the demo keeps them in "
+"memory."
+msgstr ""
+"Die E-Mails des Senders und der Passwortrücksetzung: Die Demo hält sie im "
+"Speicher."
+
+#: menu.py:320
+msgid "Send a message from Sender, then reload this page."
+msgstr ""
+"Senden Sie eine Nachricht aus Sender und laden Sie dann diese Seite neu."
+
+#: menu.py:325
+msgid "Commands manager"
+msgstr "Befehlsverwaltung"
+
+#: menu.py:327
+msgid ""
+"commands_manager: a management command configured and run from the browser, "
+"no worker needed here."
+msgstr ""
+"commands_manager: ein Management-Befehl, im Browser konfiguriert und "
+"ausgeführt, hier ohne Worker."
+
+#: menu.py:328
+msgid ""
+"Press the play button of the report, then open it and read the Output tab."
+msgstr ""
+"Klicken Sie auf die Abspieltaste des Berichts, öffnen Sie ihn dann und lesen"
+" Sie den Tab Ausgabe."
+
+#: menu.py:333
+msgid "Tutorials"
+msgstr "Tutorials"
+
+#: menu.py:335
+msgid ""
+"tutorial: the manuals of the application, opened in a window or in a new "
+"tab."
+msgstr ""
+"tutorial: die Handbücher der Anwendung, in einem Fenster oder in einem neuen"
+" Tab geöffnet."
+
+#: menu.py:336
+msgid "Click a manual: the PDF opens in the viewer of Webix."
+msgstr ""
+"Klicken Sie auf ein Handbuch: Das PDF öffnet sich im Viewer von Webix."
+
+#: menu.py:341
+msgid "Password reset"
+msgstr "Passwort zurücksetzen"
+
+#: menu.py:343
+msgid "auth: the request of a new password, the link sent by mail."
+msgstr ""
+"auth: die Anforderung eines neuen Passworts, der per E-Mail gesendete Link."
+
+#: menu.py:344
+msgid ""
+"Send demo@demo.invalid, then open the link of the mail from the Outbox in a "
+"new tab."
+msgstr ""
+"Senden Sie demo@demo.invalid und öffnen Sie dann den Link der E-Mail aus dem"
+" Postausgang in einem neuen Tab."
+
+#: menu.py:349
+msgid "Change password"
+msgstr "Passwort ändern"
+
+#: menu.py:351
+msgid ""
+"admin: the password of the user logged in, changed by typing the old one."
+msgstr ""
+"admin: das Passwort des angemeldeten Benutzers, geändert durch Eingabe des "
+"alten."
+
+#: menu.py:352
+msgid ""
+"Try a wrong old password first; the old one is demo, keep demo as the new "
+"one too."
+msgstr ""
+"Probieren Sie zuerst ein falsches altes Passwort; das alte ist demo, "
+"behalten Sie demo auch als neues."
+
+#: settings.py:95
+msgid "English"
+msgstr "Englisch"
+
+#: settings.py:96
+msgid "German"
+msgstr "Deutsch"
+
+#: settings.py:97
+msgid "Italian"
+msgstr "Italienisch"
+
+#: settings_contrib.py:24
+msgid "Send email"
+msgstr "E-Mail senden"
+
+#: settings_contrib.py:31
+msgid "Store online"
+msgstr "Online speichern"
+
+#: templates/demo/code.js:26
+msgid "Copied to the clipboard"
+msgstr "In die Zwischenablage kopiert"
+
+#: templates/demo/code.js:60
+msgid "Copy"
+msgstr "Kopieren"
+
+#: templates/demo/code.js:67
+msgid "Close"
+msgstr "Schließen"
+
+#: templates/demo/home.js:14
+msgid ""
+"Django class-based views, forms, inlines and an admin, drawn in the browser "
+"by the Webix UI library. Every page of this demo is a working example on a "
+"small library: open it from the menu and press Code to read the source "
+"behind it."
+msgstr ""
+"Klassenbasierte Django-Views, Formulare, Inlines und ein Admin, im Browser "
+"von der UI-Bibliothek Webix gezeichnet. Jede Seite dieser Demo ist ein "
+"funktionierendes Beispiel an einer kleinen Bibliothek: Öffnen Sie sie im "
+"Menü und klicken Sie auf Code, um den Quelltext dahinter zu lesen."
+
+#: templates/demo/index.html:79
+msgid "Home"
+msgstr "Startseite"
+
+#: templates/demo/index.html:131
+msgid "Code"
+msgstr "Code"
+
+#: templates/demo/login.html:9
+msgid ""
+"Demo user: demo, password: demo. Load it with: python manage.py demo_data"
+msgstr ""
+"Demo-Benutzer: demo, Passwort: demo. Laden mit: python manage.py demo_data"

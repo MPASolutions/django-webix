@@ -143,7 +143,7 @@ class TestFilterIds:
     def test_filters_by_ids(self, rf, author):
         b1 = baker.make("app_name.Book", author=author, isbn="x1")
         b2 = baker.make("app_name.Book", author=author, isbn="x2")
-        baker.make("app_name.Book", author=author, isbn="x3")  # terzo libro: deve restare fuori dal filtro
+        baker.make("app_name.Book", author=author, isbn="x3")  # third book: it must stay out of the filter
         v = _view(BookListView, rf.post("/", {"ids": f"{b1.pk},{b2.pk}"}))
         qs = v.filters_objects_datatable(Book.objects.all())
         assert qs.count() == 2

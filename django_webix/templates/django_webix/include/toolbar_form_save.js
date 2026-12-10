@@ -1,6 +1,8 @@
 {% load django_webix_utils static i18n %}
 
 if (form_validate('{{ form.webix_id }}')) {
+    // the errors of a previous attempt are stale: the answer shows its own
+    form_errors_close();
     if ($$('{{ webix_overlay_container_id }}') !== undefined && $$('{{ webix_overlay_container_id }}') !== null && $$('{{ webix_overlay_container_id }}').showOverlay !== undefined)
         $$('{{ webix_overlay_container_id }}').showOverlay("<img src='{% static 'django_webix/loading.gif' %}'>");
     else if ($$('{{ webix_container_id }}') !== undefined && $$('{{ webix_container_id }}') !== null && $$('{{ webix_container_id }}').showOverlay !== undefined)
@@ -12,6 +14,10 @@ if (form_validate('{{ form.webix_id }}')) {
     {% block pre_form_data %}{% endblock %}
 
     form_data_webix_elements.push($$('{{ form.webix_id }}'));
+    // the nested rows in the windows of the rows: the window is not inside the form
+    if (typeof dw_nested_forms === "function") {
+        form_data_webix_elements = form_data_webix_elements.concat(dw_nested_forms('{{ form.webix_id }}'));
+    }
     $.each(form_data_webix_elements, function (index, value) {
         $.each(value.elements, function (i, el) {
             var elementAttributes = typeof el.config !== "undefined" ? el.config : el.data;

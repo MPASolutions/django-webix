@@ -9,9 +9,13 @@ instead of standard HTML pages.
 Installation
 ------------
 
+.. image:: /static/screens/contrib_auth.png
+   :alt: The password reset page of the demo: the email field and the button that sends the link
+
+
 .. code-block:: bash
 
-    $ pip install django-webix[auth]
+    $ pip install django-webix
 
 
 Configuration
@@ -115,9 +119,9 @@ The admin site (``AdminWebixSite``) has built-in password change views. The auth
 useful when you need standalone password reset functionality outside the admin, for example
 on a public-facing login page:
 
-.. code-block:: python
+.. code-block:: html+django
 
-    # In your login template, add a link to the password reset
+    {# In your login template, add a link to the password reset #}
     <a href="{% url 'dwauth.password_reset.base' %}">Forgot password?</a>
 
 

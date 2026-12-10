@@ -13,6 +13,86 @@ The format is based on KeepAChangelog_ and this project adheres to SemanticVersi
 [Unreleased]
 ++++++++++++
 
+Added
+~~~~~
+* Wizard: steps of forms in sequence, one page per step, each step with its own form, model and inlines
+  (``WebixWizardView``, ``WebixWizardStep``, ``WebixWizardTemplateStep``, ``WebixWizardSummaryStep``).
+  By default the steps are kept in the session and Finish validates all of them, then writes them in one
+  transaction, with uploaded files kept in the storage until Finish; ``save_each_step = True`` saves every step.
+  ``post_finish_valid`` of the wizard runs at Finish with the forms and the records of every step. Back, Next and
+  Save sit at the bottom right, with the texts of Finish and Save in ``label_finish`` and ``label_save``; Next, Back
+  and the steps bar send the step only when the user changed it, or when it
+  is not done and the user moves forward. A step can be skipped with its Skip button (``skippable``) or from the
+  JavaScript of a page (``<prefix>wizard_skip()``): it no longer blocks the steps after it and Finish does not write
+  it. The steps bar shows every step with its number in a circle, a check when it is done, the number in red on the
+  steps that stopped Finish, a grey mark on the skipped ones (``step_label`` chooses number, name or both); the title
+  bar of every step shows the root. A step the user cannot save is drawn read only, inlines included. A wizard in
+  ``create_view`` or ``update_view`` of ``ModelWebixAdmin`` opens on the add page, the change page or both, with the
+  urls and permissions of the admin. New command
+  ``django_webix_wizard_clean_files`` for the files of runs left without Finish
+* Wizard: steps that depend on the steps before them (``depends_on`` of ``WebixWizardStep``, with the fields and
+  inline prefixes that count or any change). A step sent with those fields changed marks the dependent steps already
+  filled as to check: an orange mark in the steps bar, a line that names the changed step, Next that sends the page
+  even without changes. Only Next or Finish, valid, confirm it; Finish opens a step still to check instead of writing.
+  ``on_dependency_changed(step_id, fields)`` of the step changes what happens; the state lives in the session with the
+  skips
+* Nested inlines: an inline can declare ``inlines`` of its own, a formset per row bound to the row, with the prefix
+  ``<row prefix>-<nested prefix>`` and ``__nested_prefix__`` in its empty row. Two levels at most.
+  ``nested_position`` draws the nested rows inside the panel of a stacked row (``"inline"``) or in a window opened by
+  a button of the row (``"window"``); by default (``None``) a tabular inline uses the window, a stacked one the
+  panel. ``accordion_multi`` of a stacked inline keeps one panel open per level when there are two. Invalid nested rows make the formset invalid; a row counts as changed
+  when only its nested rows are filled (a new nested row trashed before saving does not count) and saves them after
+  itself; a row that cannot be written makes them read
+  only. Works in the
+  generic views, in ``ModelWebixAdmin`` and in the wizard, whose summary shows the nested rows under their row.
+  A wrong configuration raises ``ImproperlyConfigured``
+* Wizard documentation: a step on a record with no field toward the root, found by the pk of the root
+  (``OneToOneField(primary_key=True)``), and why a forced autoincrement pk breaks the sequence
+* pdf.js 4.7.76 (Apache 2.0) in the static files, ``django_webix/pdfjs-4.7.76/``: the PDF viewer of the tutorials
+  opens its documents without reaching ``cdn.webix.com``. ``load_pdfjs(callback)`` of ``static_meta.html`` loads it
+  for any ``pdfviewer``. The ``.mjs`` files need a JavaScript content type from the web server
+* ``WEBIX_CDN``: where Webix loads its extras (``webix.env.cdn``), pdf.js of the PDF viewer included
+
+Changed
+~~~~~~~
+* Wizard, incompatible: ``keep_step(step, request, form, inlines)`` takes the validated form and inlines of the step,
+  whose file fields it keeps as their state says; a project that called ``keep_step(step, request)`` passes them.
+* The actions of the lists write one log entry per record, in the history of each record, instead of one entry for
+  the whole action. The records are read again for the log without the annotations and the ordering of the list, in
+  chunks; ``str()`` of each record is the cost left: a ``__str__`` that reads a relation costs one query per record.
+* Dependencies: ``pip install django-webix`` installs only what the core needs (``django``, ``django-extra-views``,
+  ``ua-parser``, ``python-dateutil``, ``python-magic``, ``six`` and ``django-filtersmerger``, whose tag
+  library the core templates load: add ``django_filtersmerger`` to ``INSTALLED_APPS``). The rest moved to extras:
+  ``admin`` (``django-mptt``, ``django-dal``), ``filter`` (``django-dal``, ``psycopg[binary]``: the filters need PostgreSQL), ``sender`` (``celery``, ``requests``,
+  ``phonenumbers``), ``commands_manager`` (``celery``), ``validator`` (``numpy``, ``pandas``, ``geopandas``,
+  ``xlrd``, ``openpyxl``), ``images`` (``sorl-thumbnail``, ``pillow``), ``twofactor``, ``hijack``,
+  ``modeltranslation``. For the behaviour of the previous releases: ``pip install django-webix[all]``;
+  ``django-webix[kora]`` is the same as ``all``
+* Dependencies: ``django-filtersmerger>=26.8.0`` and ``django-dal>=26.10.0`` are required by name and version, no
+  longer by repository URL, so the package metadata carries no direct URL and the package can be published on PyPI.
+  Install both from the MPA Solutions repositories before the package (the packages with the same names on PyPI stop
+  at 1.0.0); uv takes them from git for the ``dev`` extra only (``[tool.uv.sources]``), so a project that pins those
+  repositories at a commit gets no conflicting URLs
+* Dependencies: ``django-extra-views`` stays at 0.16.0: its support for Django 6.1 exists only on its unreleased
+  main branch, to check again when moving to 6.1
+* Admin: the templates no longer load the unused ``thumbnail`` tag library, so ``sorl.thumbnail`` is no longer
+  needed in ``INSTALLED_APPS``
+* Sender: without the ``sender`` extra the Skebby send method and its tasks raise an ``ImportError`` that names the
+  extra
+* Dependencies: ``django-user-agents`` and ``user-agents``, without releases since 2019 and 2020 and not aligned
+  with Django 6, are replaced by the ``django_user_agents`` module shipped with the package. Same app, middleware,
+  ``get_user_agent``, ``get_and_set_user_agent``, ``USER_AGENTS_CACHE`` and ``{% load user_agents %}`` filters, so
+  the settings and the code of the projects do not change; ``is_mobile`` and the other values come from ua-parser
+  (``ua-parser`` 1.0.2, ``ua-parser-builtins`` 202610, now dependencies of the package) as in the original, and the
+  tests compare them with the original on real user agents. Its cache keys start with ``django_user_agents.webix.``.
+  The original must not be installed together with django-webix: the system check ``django_user_agents.W001``
+  reports it
+* ``UserAgentLimitMiddleware``: same class and ``WEBIX_USER_AGENT_LIMIT_REDIRECT``. The lowest versions come from
+  what ``webix.min.js`` 11.4.1 and the JavaScript of the package use: Chrome 54, Edge 79, Opera 41, Samsung
+  Internet 6, Firefox 47, Safari 11, no Internet Explorer. On iOS Chrome, Firefox and Edge are judged by the iOS
+  version, bots are let through. The new ``WEBIX_USER_AGENT_LIMIT_VERSIONS`` changes the limits. The "browser not
+  supported" page opens without errors for a browser it does not recognize
+
 Removed
 ~~~~~~~
 * Sender: removed the ``telegram`` send method, the webhook view and its URL, the ``telegram_manage`` command
@@ -22,6 +102,20 @@ Removed
 
 Fixed
 ~~~~~
+* Create and update views and wizard: a file or image field has one state (``FileState`` and ``get_file_states(form)``
+  in ``django_webix.forms.files``) that the page, the save, the summary and the steps to check read. Its delete toggle
+  (``<prefix>-<field>_clean``) follows the last gesture of the user: a file chosen after it turns it off and is saved,
+  the toggle pressed after a file sets the file aside, the toggle released gives it back; a forged request with both
+  saves the file. The toggle no longer empties a disabled or read only field (a forged one raised ``ValueError``), a
+  required field (refused with its error) nor creates an empty new inline row from its default file. A name sent with
+  the data is never shown: the page draws the saved file, with its address and thumbnail only when it is in its
+  storage, or the files a wizard keeps, without address nor thumbnail; before, a forged name of another record showed
+  its image. A form drawn again after an error keeps the toggle as the user left it and says to choose again a file
+  it could not keep. Saving at the end, a kept file removed stays aside until Finish and comes back with the toggle
+  off; a removal sent again, a row file kept and a new row left empty no longer mark the steps that depend on them,
+  while a removal on a step not kept yet or saving at every step does; the summary no longer names a removed file.
+* Sender: the email notes saved on each recipient (sent, address missing, duplicate) are in English and translated
+  into the language of who sends, as they are shown as saved.
 * jQuery 4: same origin ``$.ajax`` requests with ``dataType: "script"`` go through XHR again, as in jQuery 3.
   jQuery 4 sent them through a ``<script>`` tag, so the POST of forms, actions and ``load_js`` became a GET
 * Date range filters no longer include the day after the end: when the end is moved to the next midnight the
@@ -41,9 +135,25 @@ Fixed
 * jQuery 4: ``query-builder.standalone.min.js`` and ``jquery.qtip.min.js`` no longer call ``$.isArray``,
   ``$.isFunction``, ``$.parseJSON``, ``$.trim`` and ``$.type``, removed from jQuery 4. The ``.min`` of QueryBuilder
   gets the same changes as its ``.js``; qTip gets local helpers and keeps working with jQuery 3
+* The messages of the pages (errors of a form, notices) open at the bottom right, above the toolbar with the save
+  buttons: at the top right they covered the reload button of the title bar and the tabs under it
+* The badge of an inline tab counts the rows with data: a form sent back with its errors showed 0 on a creation with
+  rows filled. New method ``get_rows_count()`` of the inline formsets
+* The label of a file or image field starts where the labels of the other fields start, not 3px to the right
+* A management form missing or tampered with in a POST is an error of its inline (``non_form_errors()``), as in
+  Django, and the page comes back with it: ``management_form`` of the Webix formsets raised ``ValidationError``,
+  so the request failed with a 500
+* ``WebixGenericStackedInlineFormSet`` and ``WebixGenericTabularInlineFormSet`` without ``form_class`` build their
+  rows on ``WebixModelForm``: they failed with "metaclass conflict"
 
 Security
 ~~~~~~~~
+* The permissions of the inlines are applied on the server, not only in the page: a POST built by hand could delete
+  a row without ``has_delete_permission()``, create rows without ``has_add_permission()`` (or fail with a 500 on
+  read only rows) and save rows without ``has_change_permission()`` again or clear their files. Now, on the rows
+  and on the nested rows, without add only the saved rows are built, without change the saved rows are not written,
+  without delete a saved row is not deleted (a new row marked for deletion is still dropped). New
+  ``InlinePermissionsFormSetMixin`` of the Webix formsets, generic ones included
 * Text written by users no longer runs as code or HTML in the browser. Webix compiles string ``template``,
   ``tooltip`` and accordion ``header`` with ``Function()``, so a name like ``#constructor.constructor(...)()#``
   ran in the session of whoever opened the page. New filter ``escape_webix`` (``django_webix_utils``, function
