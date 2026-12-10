@@ -222,6 +222,47 @@ individual fields.
 
         return elements
 
+A ``richselect``, ``combo`` or ``select`` with ``fitOptions`` is as wide as its longest option or its placeholder,
+measured in the browser in the style of the field and in the language of the page, plus its label, paddings, arrow
+and a margin of 8 pixels; a label on top is read whole too. The field gives that width to the layout as its
+``maxWidth`` and keeps its gravity: in a row with other views it shares the row as before, up to its need. To give
+it all the room it needs, put next to it a spacer with a small gravity, ``{'gravity': 0.001}``: the field takes what
+it needs and the spacer the rest. A row narrower than the need narrows the field with it. Without ``fitOptions`` the
+field keeps the width the layout gives it.
+
+- It works among columns. In a layout of rows (the fields of a form one under the other) Webix gives every field the
+  whole width, with or without ``fitOptions``.
+- ``minWidth`` and ``maxWidth`` bound the width, also a ``maxWidth`` defined after the draw, unless it equals the
+  one ``fitOptions`` wrote; a ``minWidth`` defined after the draw counts from the next fit. A field narrower than
+  its text cuts it and shows the chosen option whole in its tooltip.
+- A ``width`` or ``inputWidth`` of the field wins: ``fitOptions`` does nothing. It does nothing in the rows of a
+  tabular inline either, whose columns are laid out by their headings; ``multicombo`` and ``multiselect`` are not
+  resized.
+- The width follows options loaded later, also from a ``url``. A list that searches on the server while the user
+  types (``dataFeed``, the autocomplete of the package) is measured on its placeholder and first options only: give
+  it a ``minWidth``. A field with nothing to measure keeps its width. The text is measured, not the HTML around it:
+  an icon in the template of the options or in a label on top needs a ``minWidth``.
+- A resize redraws the views of the row, so the field does not resize while the focus is on it or on a box of its
+  row where the user types: what is being typed is kept. It fits when the focus leaves them, also for a click outside
+  Webix or in a frame: after the end of the press that moved the focus, or half a second after the keyboard moved it.
+  Any other view the resize redraws while it has the focus gets it back, with the caret.
+- No field resizes while a popup is open (the list of a combo, a calendar), so a control does not move away from the
+  list it opened: the fields fit when it closes. A popup or a sidemenu that holds the field does not stop it.
+- A field drawn in a hidden tab fits when it is shown. The fields waiting to fit are measured together and each row
+  that changes is arranged once; every fit measures all the options of the field.
+
+.. code-block:: python
+
+    @property
+    def get_elements(self):
+        elements = super().get_elements
+        elements[self.add_prefix('strategy')].update({'fitOptions': True, 'maxWidth': 600})
+        return elements
+
+    def get_fieldsets(self, **kwargs):
+        fs = self.get_elements
+        return [{'cols': [fs['strategy'], {'gravity': 0.001}]}]
+
 **Key:** Always use ``self.add_prefix('field_name')`` to reference fields. This ensures correct
 behavior when the form is used as an inline (where each form gets a unique prefix like
 ``inlinemodel_set-0-field_name``).

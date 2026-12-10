@@ -222,3 +222,26 @@ def test_the_paragraphs_of_a_new_chapter_show_their_headings_after_add(page, boo
     assert len(headers) == 1
     assert "<strong>Title</strong>" in headers[0]
     assert page.errors == []
+
+
+def test_the_rows_of_a_tabular_inline_of_the_package_are_marked(page, book, chapters):  # noqa: F811
+    """Every row of a real tabular inline, the one added with Add included, sits in the marked container"""
+    open_step(page, reverse("app_name:book.update_inlines", kwargs={"pk": book.pk}))
+    click(page, "chapters-add")
+
+    marked = page.evaluate(
+        """() => {
+            var total = Number($$('id_chapters-TOTAL_FORMS').getValue());
+            var rows = [];
+            for (var n = 0; n < total; n++) {
+                var view = $$('chapters-' + n + '-inline');
+                var found = false;
+                for (var parent = view; parent; parent = parent.getParentView())
+                    found = found || !!parent.config.dw_tabular;
+                rows.push(found);
+            }
+            return rows;
+        }"""
+    )
+    assert len(marked) >= 2
+    assert all(marked)
