@@ -31,6 +31,11 @@ def read_required(request):
     return MessageRecipient.objects.filter(message_sent__user=request.user)
 
 
+def attachments_read_not_required(message_sent):
+    """attachments_read_not_required hook used by the tests: the attachments named "mine"."""
+    return message_sent.attachments.filter(file__contains="/mine")
+
+
 @pytest.fixture(autouse=True)
 def media_tmp(settings, tmp_path):
     settings.MEDIA_ROOT = tmp_path / "media"
@@ -140,6 +145,24 @@ class TestMessageUnread:
         response = client.post(reverse("dwsender.message_unread"), {"message_read_id": recipient.pk})
         assert response.status_code == 200
         assert MessageUserRead.objects.filter(user=admin, message_sent=message_sent).count() == 1
+
+    def test_every_attachment_must_be_opened_without_the_hook(self, client, conf, admin, customers):
+        message_sent = message(admin, customers[0])
+        message_sent.attachments.add(attachment("mine.png"), attachment("reply.pdf"))
+        response = client.get(reverse("dwsender.message_unread"))
+        assert response.context["attachments_read_not_required"] == []
+        assert response.content.decode().count("'read':false") == 2
+
+    def test_hook_attachments_start_as_already_opened(self, client, conf, admin, customers):
+        conf["attachments_read_not_required"] = "tests.test_sender_views_behaviour.attachments_read_not_required"
+        mine = attachment("mine.png")
+        message_sent = message(admin, customers[0])
+        message_sent.attachments.add(mine, attachment("reply.pdf"))
+        response = client.get(reverse("dwsender.message_unread"))
+        content = response.content.decode()
+        assert response.context["attachments_read_not_required"] == [mine.pk]
+        assert content.count("'read':true") == 1
+        assert content.count("'read':false") == 1
 
     def test_post_with_unknown_id_marks_nothing(self, client, conf, admin, customers):
         from django_webix.contrib.sender.models import MessageUserRead

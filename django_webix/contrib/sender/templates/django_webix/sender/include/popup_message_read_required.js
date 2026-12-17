@@ -3,7 +3,7 @@
 var message_attachments = [
     {% for a in message_unread.message_sent.attachments.all %}
         {% if a.file.name and a.file.name != '' %}
-            {'id':'{{ a.pk }}','file':'{{ a.get_short_url|default:a.file.url|escapejs }}','filename': '{{ a.file.name|escapejs }}', 'read':false},
+            {'id':'{{ a.pk }}','file':'{{ a.get_short_url|default:a.file.url|escapejs }}','filename': '{{ a.file.name|escapejs }}', 'read':{% if a.pk in attachments_read_not_required %}true{% else %}false{% endif %}},
         {% endif %}
     {% endfor %}
 ];

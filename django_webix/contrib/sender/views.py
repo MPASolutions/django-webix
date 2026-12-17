@@ -96,7 +96,15 @@ class GetMessageUnreadView(WebixTemplateView):
     def get_context_data(self, **kwargs) -> dict:
         context = super().get_context_data(**kwargs)
         get_messages_read_required = import_string(CONF["read_required"])
-        context["message_unread"] = get_messages_read_required(self.request).first()
+        message_unread = get_messages_read_required(self.request).first()
+        context["message_unread"] = message_unread
+        # Attachments the user does not have to open before confirming, e.g. the files the user sent
+        context["attachments_read_not_required"] = []
+        if message_unread is not None and CONF.get("attachments_read_not_required"):
+            get_attachments_read_not_required = import_string(CONF["attachments_read_not_required"])
+            context["attachments_read_not_required"] = [
+                attachment.pk for attachment in get_attachments_read_not_required(message_unread.message_sent)
+            ]
         return context
 
     def post(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:

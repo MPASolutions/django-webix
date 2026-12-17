@@ -15,6 +15,9 @@ The format is based on KeepAChangelog_ and this project adheres to SemanticVersi
 
 Added
 ~~~~~
+* Sender: ``WEBIX_SENDER["attachments_read_not_required"]``, dotted path of a function ``(message_sent)`` returning
+  the attachments the user does not have to open before confirming a message that must be read (for example the
+  files the user sent). They stay in the list of the popup.
 * ``fitOptions`` on a ``richselect``, ``combo`` or ``select``: the field is as wide as its longest option or
   placeholder in the language of the page, within ``minWidth`` and ``maxWidth``. It gives that width to the layout
   as ``maxWidth``; a spacer with ``gravity: 0.001`` next to it leaves it all the room it needs. Narrower than its text
