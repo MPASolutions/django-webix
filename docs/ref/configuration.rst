@@ -11,16 +11,8 @@ Installation
     $ pip install django-webix
 
 ``pip install django-webix`` installs what the generic views, forms, inlines and wizard need, ``django-filtersmerger``
-included: the core templates load its ``filtersmerger_utils`` tag library. The package requires
-``django-filtersmerger>=26.8.0`` and, in the ``admin`` and ``filter`` extras, ``django-dal>=26.10.0``. Both come from
-the MPA Solutions repositories: the packages with the same names on PyPI stop at 1.0.0 and do not work with current
-Django. Install them first, then the package:
-
-.. code-block:: bash
-
-    $ pip install "git+ssh://git@gitlab.mpasol.it:11222/devel/django-filtersmerger.git"
-    $ pip install "git+ssh://git@gitlab.mpasol.it:11222/devel/django-dal.git"  # admin and filter only
-    $ pip install django-webix
+included: the core templates load its ``filtersmerger_utils`` tag library. The ``admin`` and ``filter`` extras add
+``django-dal``.
 
 The contrib apps under ``django_webix.contrib`` and the optional integrations have their own extras:
 
@@ -29,7 +21,8 @@ The contrib apps under ``django_webix.contrib`` and the optional integrations ha
 - ``sender``: ``celery``, ``requests`` and ``phonenumbers``, for the scheduled sends and the Skebby SMS method of
   ``django_webix.contrib.sender``
 - ``commands_manager``: ``celery``, for ``django_webix.contrib.commands_manager``
-- ``validator``: ``numpy``, ``pandas``, ``geopandas``, ``xlrd`` and ``openpyxl``, for ``django_webix.contrib.validator``
+- ``validator``: ``numpy``, ``pandas``, ``geopandas``, ``xlrd`` and ``openpyxl``, for
+  ``django_webix.contrib.validator``
 - ``images``: ``sorl-thumbnail`` and ``pillow``, for the thumbnails of the ``sorl`` image fields in forms and views
 - ``twofactor``, ``hijack``, ``modeltranslation``: ``django-two-factor-auth``, ``django-hijack`` and
   ``django-modeltranslation``, used when their app is in ``INSTALLED_APPS``
@@ -132,8 +125,8 @@ These settings **must** be defined in your ``settings.py``:
      - ``'PRO'``
      - Webix license type. Set to ``'PRO'`` for Webix PRO features (required for
        ``ModelMultipleChoiceField`` / ``multicombo`` widget) or ``'FREE'`` for the open-source version.
-       The pages of the package need Webix PRO all the same: on Webix Standard (GPL) they stop at load, see
-       :doc:`../demo_and_tests`.
+       The pages of the package need Webix PRO all the same: on Webix Standard (GPL) they stop right after the
+       login, see :doc:`../demo_and_tests`.
    * - ``WEBIX_VERSION``
      - ``'9.4.0'``
      - The version of the Webix JS library being used. This affects date picker behavior and

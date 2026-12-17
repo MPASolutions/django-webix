@@ -8,17 +8,6 @@ Django Webix
     :target: https://badge.fury.io/py/django-webix
     :alt: Version
 
-.. image:: https://travis-ci.org/MPASolutions/django-webix.svg?branch=master
-    :target: https://travis-ci.org/MPASolutions/django-webix
-    :alt: Build
-
-.. image:: https://readthedocs.org/projects/django-webix/badge/?version=latest
-    :target: http://django-webix.readthedocs.org/en/latest/?badge=latest
-
-.. image:: https://codecov.io/gh/MPASolutions/django-webix/branch/master/graph/badge.svg
-    :target: https://codecov.io/gh/MPASolutions/django-webix
-    :alt: Codecov
-
 .. image:: https://img.shields.io/github/issues/MPASolutions/django-webix.svg
     :target: https://github.com/MPASolutions/django-webix/issues
     :alt: Issues
@@ -28,7 +17,7 @@ Django Webix
     :alt: Py versions
 
 .. image:: https://img.shields.io/badge/license-GPLv3-blue.svg
-    :target: https://raw.githubusercontent.com/MPASolutions/django-webix/master/LICENSE
+    :target: https://github.com/MPASolutions/django-webix/blob/main/LICENSE
     :alt: License
 
 Use the Webix_ JavaScript UI library with Django
@@ -36,7 +25,21 @@ Use the Webix_ JavaScript UI library with Django
 Documentation
 -------------
 
-The full documentation is at https://django-webix.readthedocs.io.
+The documentation is in the ``docs`` folder of the repository:
+https://github.com/MPASolutions/django-webix/tree/main/docs.
+
+
+Webix edition
+-------------
+
+django-webix needs **Webix PRO 11.4.1**, a commercial product sold at https://webix.com. The package does not ship
+Webix: the static files step of the quickstart serves the ``codebase`` folder of your PRO build.
+
+Webix Standard (the GPL edition, ``webix`` on npm) is not supported: it registers placeholders that print "GPL version
+doesn't support ... You need Webix PRO" in place of the PRO components the templates use. With Webix Standard 11.4.0
+the login works, but the page after it stays blank (``dateRangeFilter`` and ``CustomScroll`` are missing), the lists
+draw no rows (``headerMenu`` is missing) and ``multicombo``, ``checksuggest`` and the PDF viewer are placeholders. The
+details are in the page "Demo and tests" of the documentation (``docs/demo_and_tests.rst``).
 
 
 Quickstart
@@ -57,16 +60,8 @@ Install Django Webix (it requires Python 3.12 and Django 6.0):
     $ pip install django-webix
 
 ``pip install django-webix`` installs what the generic views, forms, inlines and wizard need, ``django-filtersmerger``
-included: the core templates load its ``filtersmerger_utils`` tag library. The package requires
-``django-filtersmerger>=26.8.0`` and, in the ``admin`` and ``filter`` extras, ``django-dal>=26.10.0``. Both come from
-the MPA Solutions repositories: the packages with the same names on PyPI stop at 1.0.0 and do not work with current
-Django. Install them first, then the package:
-
-.. code-block:: bash
-
-    $ pip install "git+ssh://git@gitlab.mpasol.it:11222/devel/django-filtersmerger.git"
-    $ pip install "git+ssh://git@gitlab.mpasol.it:11222/devel/django-dal.git"  # admin and filter only
-    $ pip install django-webix
+included: the core templates load its ``filtersmerger_utils`` tag library. The ``admin`` and ``filter`` extras add
+``django-dal``.
 
 The contrib apps under ``django_webix.contrib`` and the optional integrations have their own extras:
 
@@ -75,7 +70,8 @@ The contrib apps under ``django_webix.contrib`` and the optional integrations ha
 - ``sender``: ``celery``, ``requests`` and ``phonenumbers``, for the scheduled sends and the Skebby SMS method of
   ``django_webix.contrib.sender``
 - ``commands_manager``: ``celery``, for ``django_webix.contrib.commands_manager``
-- ``validator``: ``numpy``, ``pandas``, ``geopandas``, ``xlrd`` and ``openpyxl``, for ``django_webix.contrib.validator``
+- ``validator``: ``numpy``, ``pandas``, ``geopandas``, ``xlrd`` and ``openpyxl``, for
+  ``django_webix.contrib.validator``
 - ``images``: ``sorl-thumbnail`` and ``pillow``, for the thumbnails of the ``sorl`` image fields in forms and views
 - ``twofactor``, ``hijack``, ``modeltranslation``: ``django-two-factor-auth``, ``django-hijack`` and
   ``django-modeltranslation``, used when their app is in ``INSTALLED_APPS``
@@ -148,7 +144,7 @@ settings the first page that loads ``django_webix/static_meta.html`` fails:
 .. code-block:: python
 
     WEBIX_VERSION = '11.4.1'
-    WEBIX_LICENSE = 'PRO'  # the pages of the package need Webix PRO: Webix Standard (GPL) lacks parts they use
+    WEBIX_LICENSE = 'PRO'  # Webix Standard (GPL) is not supported: see "Webix edition"
     WEBIX_CONTAINER_ID = 'content_right'
     WEBIX_FONTAWESOME_CSS_URL = 'fontawesome/css/all.min.css'
     WEBIX_FONTAWESOME_VERSION = '6.4.2'
@@ -176,9 +172,7 @@ documentation (``docs/demo_and_tests.rst``).
 Sponsors
 --------
 
-.. image:: https://mpasolutions.it/img/logo.png
-    :target: https://mpasolutions.it
-    :alt: MPA Solutions
+`MPA Solutions <https://mpasolutions.it>`_
 
 .. image:: https://www.enogis.it/wp-content/uploads/2020/09/enogis_flat_logo.png
     :target: https://enogis.it
