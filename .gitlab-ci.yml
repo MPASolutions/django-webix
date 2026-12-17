@@ -44,11 +44,13 @@ build-sphinx:
     - apt install -y --no-install-recommends git python3 python3-venv python3-pip exiftool
     - python3 -m venv venv
     - . venv/bin/activate
-    - pip install -U sphinx django sphinx-jsonschema
+    # Sphinx and the package dependencies, core and extras: docs/conf.py starts Django with tests.settings, whose
+    # INSTALLED_APPS needs the extras (sorl.thumbnail and others). The same file serves Read the Docs
+    - pip install -r docs/requirements.txt
     # django-dal and django-filtersmerger from their repositories, as in the test job
     - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.mpasol.it/".insteadOf "ssh://git@gitlab.mpasol.it:11222/"
     - pip install "git+ssh://git@gitlab.mpasol.it:11222/devel/django-dal.git" "git+ssh://git@gitlab.mpasol.it:11222/devel/django-filtersmerger.git"
-    - pip install .
+    - pip install --no-deps .
     - sphinx-build -b html ./docs public
   pages: true
   artifacts:
