@@ -550,6 +550,33 @@ def test_server_error_on_a_paragraph_opens_its_window(page, library, posted):  #
     assert visible(page, "chapters-1-row-nested-window")
 
 
+def marked(page, prefix):  # noqa: F811
+    """True when a row is drawn as marked for deletion, as its trash draws it"""
+    return page.evaluate("(id) => $$(id).getNode().className.indexOf('deleted-inline') !== -1", f"{prefix}-inline")
+
+
+@pytest.mark.parametrize("combination", ["a", "b"])
+def test_rows_marked_for_deletion_stay_marked_after_a_server_error(page, library, posted, combination):  # noqa: F811
+    """The page refused by the server draws the rows marked for deletion as marked, and the trash takes them back"""
+    open_step(page, update_url(combination, library))
+    trash(page, "chapters-0")
+    trash(page, "chapters-2-paragraphs-0")
+    set_value(page, "id_chapters-1-paragraphs-0-lines", "-5")
+    save(page)
+
+    assert len(posted) == 1
+    assert page.errors == []
+    assert Chapter.objects.filter(title="Introduzione").exists()
+    assert value(page, "id_chapters-0-DELETE") == "2"
+    assert value(page, "id_chapters-2-paragraphs-0-DELETE") == "2"
+    assert marked(page, "chapters-0")
+    assert marked(page, "chapters-2-paragraphs-0")
+    assert not marked(page, "chapters-1")
+
+    assert trash(page, "chapters-0") == ""
+    assert not marked(page, "chapters-0")
+
+
 WINDOW_SIZE = """(prefix) => {
   var form = $$(prefix + '-form');
   return {window: $$(prefix + '-window').$height, form: form.$height,
