@@ -9,6 +9,11 @@ build:
   os: ubuntu-24.04
   tools:
     python: "3.12"
+  # docs/conf.py starts Django: contrib.admin imports django.contrib.gis, which loads GDAL, and contrib.validator
+  # loads libmagic through python-magic
+  apt_packages:
+    - gdal-bin
+    - libmagic1
   jobs:
     # without its dependencies: django-dal and django-filtersmerger come from a repository Read the Docs cannot reach
     # (docs/conf.py mocks them), the others are in docs/requirements.txt
