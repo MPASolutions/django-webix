@@ -197,19 +197,22 @@ Webix Standard is not enough
 ----------------------------
 
 Webix Standard 11.4.0, the GPL edition published on npm as ``webix``, was tried in place of Webix PRO with the demo,
-and the package does not run on it. The JavaScript that ``django_webix/static_meta.html`` loads on every page uses
-parts that exist only in Webix PRO:
+and the package does not run on it. Webix Standard registers the PRO views only as placeholders that print "GPL
+version doesn't support ... You need Webix PRO", and it lacks other PRO parts that the templates use:
 
-- ``webix.ui.datafilter.dateRangeFilter`` and ``serverDateRangeFilter``, extended by
-  ``django_webix/include/utils.js`` as soon as it loads, so every page stops there;
-- the PRO select filters (``richSelectFilter``, ``serverRichSelectFilter``, ``serverMultiSelectFilter``,
-  ``serverMultiComboFilter``), the default filters of the lists and of the admin;
-- ``webix.CustomScroll``, started by the admin site (``django_webix/admin/base_site.html``);
-- the select-all row of ``checksuggest``, patched by ``django_webix/include/utils/_fix_checksuggest_select_all.js``;
-- the column menu (``headermenu``) of the lists.
+- the login form draws and the login works, but the page after it stays blank. ``django_webix/include/utils.js``
+  extends ``webix.ui.datafilter.dateRangeFilter`` as soon as it loads and ``django_webix/admin/base_site.html``
+  starts ``webix.CustomScroll``: both are missing, so the scripts of every page stop with a ``TypeError``;
+- with those two errors bypassed in the browser for the trial, the forms draw but the lists and the admin lists draw
+  no rows: the column menu of the lists (``headerMenu``) and the PRO header filters (``richSelectFilter``,
+  ``serverRichSelectFilter``, ``serverMultiSelectFilter``, ``serverDateRangeFilter``) are unknown to Webix Standard;
+- ``multicombo``, ``checksuggest`` and ``daterangepicker`` in the forms and the PDF viewer (``pdfviewer``,
+  ``pdfbar``) of the tutorial and sender apps are placeholders, and the select-all row that
+  ``django_webix/include/utils/_fix_checksuggest_select_all.js`` adds to ``checksuggest`` raises a ``TypeError``.
 
-With Webix Standard the login page itself fails, so neither the demo, the browser tests nor the screenshots can run
-on it. Font Awesome Free works in place of the Pro edition: the pages are complete, a few icons of the Pro set
+So neither the demo, the browser tests nor the screenshots can run on Webix Standard.
+
+Font Awesome Free works in place of the Pro edition: the pages are complete, a few icons of the Pro set
 (``far fa-filter``, ``fal`` light icons, ``fa-inbox-in``, ``fa-arrow-to-bottom``, ``fa-globe-pointer``,
 ``fa-map-marker-alt-slash``) show as empty squares.
 
@@ -224,8 +227,8 @@ Problems
 
 **The browser of playwright is missing.** ``playwright cannot start chromium`` or ``Missing: the browser of
 playwright``: run ``.venv/bin/python -m playwright install --only-shell chromium`` for the tests,
-``demo/.venv/bin/python -m playwright install --only-shell chromium`` for the screenshots. On a Linux without the libraries of
-Chromium, ``sudo .venv/bin/python -m playwright install-deps chromium`` installs them.
+``demo/.venv/bin/python -m playwright install --only-shell chromium`` for the screenshots. On a Linux without the
+libraries of Chromium, ``sudo .venv/bin/python -m playwright install-deps chromium`` installs them.
 
 **uv is missing.** ``Missing: uv``: install it with ``curl -LsSf https://astral.sh/uv/install.sh | sh`` (or see
 https://docs.astral.sh/uv/getting-started/installation/), open a new shell and run the command again.

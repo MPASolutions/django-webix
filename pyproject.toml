@@ -1,32 +1,36 @@
 [build-system]
-requires = ["setuptools>=61.0.0", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "django-webix"
 dynamic = ["version"]
-description = ""
+description = "Django views, forms, inlines, wizards, lists and an admin site rendered with the Webix PRO UI library"
 authors = [
-    {name = "MPA Solutions soc coop, Enogis srl", email = "info@mpasol.it"},
+    {name = "MPA Solutions soc. coop.", email = "info@mpasol.it"},
+    {name = "Enogis srl", email = "info@enogis.it"},
+    {name = "Arwa", email = "a.regolini@arwa.it"},
 ]
-license = {text = "GNU GPLv3 License"}
-readme = "README.md"
+maintainers = [
+    {name = "Alessio Bazzanella", email = "bazzanella@mpasol.it"},
+    {name = "Alessandro Regolini", email = "a.regolini@arwa.it"},
+]
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+readme = {file = "README.rst", content-type = "text/x-rst"}
 requires-python = ">=3.12"
 classifiers = [
     "Environment :: Web Environment",
     "Framework :: Django",
     "Framework :: Django :: 6.0",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3.12",
     "Topic :: Internet :: WWW/HTTP",
     "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
 ]
-# django-dal and django-filtersmerger come from the MPA Solutions repositories, not from PyPI: the packages with
-# the same names on PyPI stop at 1.0.0 and use ugettext (removed in Django 4.0). The minimum versions keep those out;
-# the project installs them from git first (pip) or through [tool.uv.sources] (uv)
+# django-dal and django-filtersmerger 1.0.0 use ugettext (removed in Django 4.0): the minimum versions keep them out
 dependencies = [
     "django>=6.0,<6.1",
     # Django 6.1 is supported only on the unreleased main branch of django-extra-views
@@ -118,6 +122,7 @@ browser = [
 
 [project.urls]
 Homepage = "https://github.com/MPASolutions/django-webix"
+Changelog = "https://github.com/MPASolutions/django-webix/blob/main/CHANGELOG.rst"
 
 # Used by uv only, never written in the package metadata. Limited to the dev extra: uv also reads the sources of a
 # package installed from git or from a path, and a project that pins these repositories at a commit (kora) would
@@ -137,7 +142,6 @@ namespaces = false
 
 [tool.setuptools.dynamic]
 version = {attr = "django_webix.__init__.__version__"}
-readme = {file = ["README.md"], content-type = "text/markdown"}
 
 [tool.isort]
 profile = "black"
