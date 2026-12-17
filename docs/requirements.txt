@@ -1,9 +1,11 @@
 sphinx==9.1.1
 # django.contrib.postgres, imported by contrib.filter
 psycopg[binary]==3.3.9
-# The package is installed with --no-deps (.readthedocs.yml): django-dal and django-filtersmerger are not reachable
-# from Read the Docs and docs/conf.py mocks them. These are the other dependencies, core and extras, with the same
-# versions as pyproject.toml
+# The package is installed with --no-deps (.readthedocs.yml): these are its dependencies, core and extras, with the
+# same versions as pyproject.toml. With django-dal and django-filtersmerger installed autodoc documents the classes
+# built on them (contrib.filter, contrib.admin) instead of mocking them
+django-dal==26.12.1
+django-filtersmerger==26.12.1
 django>=6.0,<6.1
 django-extra-views==0.16.0
 six==1.17.0

@@ -8,6 +8,10 @@ Django Webix
     :target: https://badge.fury.io/py/django-webix
     :alt: Version
 
+.. image:: https://readthedocs.org/projects/django-webix/badge/?version=latest
+    :target: https://django-webix.readthedocs.io/en/latest/
+    :alt: Documentation
+
 .. image:: https://img.shields.io/github/issues/MPASolutions/django-webix.svg
     :target: https://github.com/MPASolutions/django-webix/issues
     :alt: Issues
@@ -25,8 +29,7 @@ Use the Webix_ JavaScript UI library with Django
 Documentation
 -------------
 
-The documentation is in the ``docs`` folder of the repository:
-https://github.com/MPASolutions/django-webix/tree/main/docs.
+The full documentation is at https://django-webix.readthedocs.io.
 
 
 Webix edition

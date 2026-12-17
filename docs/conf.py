@@ -26,9 +26,10 @@ import django_webix  # noqa: E402
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "tests.settings")
 
-# django-dal and django-filtersmerger are on a private GitLab and feincms serves only the tests: Read the Docs has none
-# of them. Where they are missing autodoc mocks them, and Django starts without the apps whose models cannot be
-# defined on a mock: those are documented from their mocked bases, apart from the forms and views of contrib.filter.
+# feincms serves only the tests and Read the Docs does not install it; django-dal and django-filtersmerger come from
+# docs/requirements.txt. Where a package is missing autodoc mocks it, and Django starts without the apps whose models
+# cannot be defined on a mock: those are documented from their mocked bases, apart from the forms and views of
+# contrib.filter.
 autodoc_mock_imports = [
     name for name in ["django_dal", "django_filtersmerger", "feincms"] if importlib.util.find_spec(name) is None
 ]

@@ -122,6 +122,7 @@ browser = [
 
 [project.urls]
 Homepage = "https://github.com/MPASolutions/django-webix"
+Documentation = "https://django-webix.readthedocs.io"
 Changelog = "https://github.com/MPASolutions/django-webix/blob/main/CHANGELOG.rst"
 
 # Used by uv only, never written in the package metadata. Limited to the dev extra: uv also reads the sources of a

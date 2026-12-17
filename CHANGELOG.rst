@@ -9,6 +9,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on KeepAChangelog_. This project uses calendar versioning (YY.M.PATCH).
 
+[Unreleased]
+++++++++++++
+
+Changed
+~~~~~~~
+* The documentation is published on Read the Docs at https://django-webix.readthedocs.io,
+  built from ``.readthedocs.yml`` and ``docs/requirements.txt``. The project URLs and the README link to it.
+* Read the Docs installs django-dal and django-filtersmerger from PyPI, so the reference of ``contrib.filter`` and
+  ``contrib.admin`` documents the classes built on them instead of mocks, and installs GDAL and libmagic, which
+  ``docs/conf.py`` needs to start Django.
+
 [26.12.1] 2026-12-17
 ++++++++++++++++++++
 
