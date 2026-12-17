@@ -166,6 +166,12 @@ Settings Reference
     ``(request)`` that returns the unread messages the user must confirm. The built-in one is
     ``django_webix.contrib.sender.utils.get_messages_read_required``.
 
+``attachments_read_not_required``
+    Optional. Dotted path of a function ``(message_sent)`` that returns the attachments of
+    the message the user does not have to open before confirming the reading, for example
+    the files the user sent. They stay in the list of the popup. Without this key every
+    attachment must be opened.
+
 ``USER_COST``
     Optional. Dotted path of a function attached to the user model as ``get_cost(self,
     send_method, context=None, *args, **kwargs)``. It returns the cost of one message. The
