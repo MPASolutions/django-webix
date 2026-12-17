@@ -634,6 +634,10 @@ function add_rule(field_id) {
  */
 function delete_trigger(prefix) {
     if ($$(prefix + "-DELETE-icon")!=undefined) {
+        // a row sent back marked for deletion (the page drawn again with the errors) looks as its trash leaves it
+        if (dw_delete_checked(prefix)) {
+            webix.html.addCss($$(prefix + "-inline").getNode(), "deleted-inline");
+        }
         $$(prefix + "-DELETE-icon").attachEvent("onItemClick", function () {
             if ($$("id_" + prefix + "-DELETE").getValue() === "") {
                 webix.html.addCss($$(prefix + "-inline").getNode(), "deleted-inline");
