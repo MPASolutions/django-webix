@@ -16,6 +16,7 @@ Changed
 ~~~~~~~
 * The documentation is published on Read the Docs at https://django-webix.readthedocs.io,
   built from ``.readthedocs.yml`` and ``docs/requirements.txt``. The project URLs and the README link to it.
+  Only the HTML edition is built: the PDF stopped on the SVG badges of the README, which LaTeX cannot include.
 * Read the Docs installs django-dal and django-filtersmerger from PyPI, so the reference of ``contrib.filter`` and
   ``contrib.admin`` documents the classes built on them instead of mocks, and installs GDAL and libmagic, which
   ``docs/conf.py`` needs to start Django.
